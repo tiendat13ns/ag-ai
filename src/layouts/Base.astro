@@ -39,5 +39,36 @@ const { title, description } = Astro.props;
   </head>
   <body class="min-h-screen antialiased">
     <slot />
+    <!-- Chặn điện thoại: màn hình hẹp (dọc) hoặc màn cảm ứng thấp (điện thoại xoay ngang). -->
+    <div class="mobile-block" role="alert" aria-live="assertive">
+      <p>vào bằng mtinh đi</p>
+    </div>
   </body>
 </html>
+
+<style is:global>
+  .mobile-block { display: none; }
+
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+    html, body { overflow: hidden !important; }
+    .mobile-block {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      background: color-mix(in srgb, var(--background) 55%, transparent);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    .mobile-block p {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+  }
+</style>

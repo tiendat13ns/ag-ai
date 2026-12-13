@@ -94,6 +94,18 @@ function gatePage(next, error) {
   }
   button:hover { filter: brightness(1.06); }
   button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  /* Chặn điện thoại, giống lớp phủ trong src/layouts/Base.astro. */
+  .mobile-block { display: none; }
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+    html, body { overflow: hidden !important; }
+    .mobile-block {
+      position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
+      padding: 24px; text-align: center;
+      background: color-mix(in srgb, var(--bg) 55%, transparent);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    }
+    .mobile-block p { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  }
 </style>
 </head>
 <body>
@@ -111,6 +123,7 @@ function gatePage(next, error) {
     <button type="submit">Vào đọc</button>
   </form>
 </main>
+<div class="mobile-block" role="alert"><p>vào bằng mtinh đi</p></div>
 </body>
 </html>`;
   return new Response(html, {
