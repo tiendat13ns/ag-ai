@@ -1,0 +1,236 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+
+const ragSteps = [
+  { name: 'Thu thập tài liệu', plain: 'Gom hết tài liệu của công ty: PDF, Word, trang web, bảng giá.' },
+  { name: 'Parse (đọc tài liệu)', plain: 'Lấy chữ ra khỏi file, bỏ phần thừa như số trang, khung viền.' },
+  { name: 'Chunking (cắt đoạn)', plain: 'Cắt tài liệu dài thành từng đoạn nhỏ, như xé cuốn sổ ra thành từng trang.' },
+  { name: 'Embedding (mã hóa ý nghĩa)', plain: 'Biến mỗi đoạn thành một dãy số thể hiện ý nghĩa. Đoạn nói cùng một chuyện sẽ có dãy số gần nhau.' },
+  { name: 'Vector store (kho vector)', plain: 'Lưu các dãy số đó vào một cơ sở dữ liệu chuyên tìm “cái gì gần giống cái gì”.' },
+  { name: 'Retrieval (tìm)', plain: 'Khách hỏi một câu. Hệ thống tìm vài đoạn tài liệu có ý nghĩa gần nhất với câu hỏi.' },
+  { name: 'Augmentation (kẹp vào câu hỏi)', plain: 'Dán các đoạn tìm được vào prompt: “Dựa vào tài liệu sau, hãy trả lời…”.' },
+  { name: 'Generation (viết câu trả lời)', plain: 'Mô hình đọc tài liệu được đưa vào và viết câu trả lời, có thể kèm nguồn.' },
+];
+---
+<ArticleShell slug="rag-fine-tune">
+  <ArticleSection id="van-de" number="1" title="Vấn đề: AI không biết chuyện công ty bạn">
+    <p>
+      Ở bài 1 ta đã biết chatbot như ChatGPT, Gemini, Claude rất giỏi nói chuyện, nhưng có hai giới hạn: <strong>chỉ biết những gì có lúc huấn luyện</strong>, và <strong>không biết dữ liệu riêng</strong> của bạn hay công ty bạn.
+    </p>
+    <p>
+      Thử hình dung: Trung tâm tiếng Anh ABC muốn làm chatbot tư vấn trên website. Khách hỏi “Khóa IELTS 6.5 học phí bao nhiêu, tháng sau khai giảng ngày nào?”. Một chatbot bình thường không biết. Tệ hơn, nó có thể <strong>bịa</strong> ra một con số nghe rất hợp lý.
+    </p>
+    <p>
+      Vậy làm sao để AI trả lời được chuyện của trung tâm, công ty, doanh nghiệp? Có bốn cách. Phần lớn câu hỏi trong đề thi về chủ đề này chỉ xoay quanh một ý: <strong>tình huống này nên chọn cách nào</strong>.
+    </p>
+    <Callout tone="info" title="Từ cần biết trước">
+      <strong>Foundation model</strong> (mô hình nền tảng) là mô hình lớn đã được huấn luyện sẵn trên lượng dữ liệu khổng lồ, dùng được cho nhiều việc khác nhau. GPT, Gemini, Claude đều là foundation model. Doanh nghiệp gần như luôn bắt đầu từ một foundation model có sẵn, không tự làm từ đầu.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="bon-cach" number="2" title="Bốn cách “dạy” AI chuyện của công ty">
+    <p>
+      Cách dễ nhớ nhất: coi AI như <strong>một nhân viên mới</strong> vừa vào công ty. Nhân viên này thông minh, nói năng lưu loát, nhưng chưa biết gì về công ty. Có bốn cách giúp họ làm được việc:
+    </p>
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">1 · PROMPT ENGINEERING</p>
+        <p class="mt-3 font-semibold text-ink">Giao việc rõ ràng hơn</p>
+        <p class="mt-2 text-sm leading-6">Không đổi gì ở nhân viên, chỉ dặn dò kỹ hơn: “Trả lời ngắn, bằng tiếng Việt, xưng em, chia 3 ý”. Rẻ nhất, nhanh nhất, nên thử đầu tiên.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">2 · RAG</p>
+        <p class="mt-3 font-semibold text-ink">Cho thi “được mở tài liệu”</p>
+        <p class="mt-2 text-sm leading-6">Đưa cho nhân viên cuốn sổ tay công ty. Mỗi lần khách hỏi, họ lật đúng trang rồi trả lời theo đó. Sổ tay đổi thì chỉ cần thay trang mới.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">3 · FINE-TUNING</p>
+        <p class="mt-3 font-semibold text-ink">Gửi đi học khóa nghiệp vụ</p>
+        <p class="mt-2 text-sm leading-6">Cho nhân viên xem thật nhiều bài mẫu “khách hỏi thế này, mình trả lời thế kia” cho tới khi quen tay. Họ đổi <em>cách làm việc</em>: giọng văn, cách trình bày, kỹ năng chuyên môn.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">4 · TRAIN MODEL TỪ ĐẦU</p>
+        <p class="mt-3 font-semibold text-ink">Nuôi dạy một người từ lúc mới sinh</p>
+        <p class="mt-2 text-sm leading-6">Không dùng nhân viên có sẵn, tự tạo ra một bộ não mới. Với mô hình ngôn ngữ lớn, việc này tốn hàng triệu đô và hàng tháng trời, chỉ vài công ty lớn nhất làm được.</p>
+      </div>
+    </div>
+    <DataTable
+      head={['', 'Prompt engineering', 'RAG', 'Fine-tuning', 'Train từ đầu']}
+      rows={[
+        ['Thay đổi gì', 'Câu lệnh', 'Tài liệu đưa vào lúc hỏi', 'Bản thân mô hình (một phần)', 'Toàn bộ mô hình'],
+        ['Cần chuẩn bị', 'Vài câu chỉ dẫn, vài ví dụ', 'Kho tài liệu của công ty', 'Hàng trăm đến hàng nghìn cặp ví dụ hỏi–đáp mẫu', 'Dữ liệu khổng lồ, rất nhiều máy tính mạnh'],
+        ['Chi phí, thời gian', 'Rất thấp, vài phút', 'Thấp đến vừa', 'Vừa đến cao', 'Rất cao'],
+        ['Giỏi nhất ở', 'Định dạng, giọng điệu đơn giản', 'Kiến thức mới, hay đổi, cần dẫn nguồn', 'Phong cách, cấu trúc, kỹ năng chuyên biệt', 'Gần như không phải lựa chọn cho doanh nghiệp thường'],
+      ]}
+      minWidth={720}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="rag" number="3" title="RAG là gì?">
+    <p>
+      <strong>RAG (Retrieval-Augmented Generation)</strong>, dịch thô là “tạo câu trả lời có tìm tài liệu bổ trợ”. Trước khi mô hình trả lời, hệ thống <strong>tìm</strong> những đoạn tài liệu liên quan trong kho dữ liệu của công ty, <strong>kẹp</strong> chúng vào câu hỏi, rồi mới để mô hình <strong>viết</strong> câu trả lời dựa trên đó.
+    </p>
+    <p>
+      Nhờ vậy mô hình trả lời theo <strong>dữ liệu của doanh nghiệp</strong>, không chỉ dựa vào những gì nó tự nhớ được lúc huấn luyện. Mô hình thì không thay đổi gì cả: nó chỉ được đọc thêm tài liệu mỗi lần trả lời.
+    </p>
+    <h3>RAG chạy qua những bước nào?</h3>
+    <p>Hãy tưởng tượng một thư viện có thủ thư rất giỏi. Tám bước dưới đây chia làm hai phần: chuẩn bị thư viện (làm trước, một lần) và trả lời khách (làm mỗi lần có câu hỏi).</p>
+    <ol class="!list-none !pl-0 my-6 grid gap-3 sm:grid-cols-2">
+      {ragSteps.map((s, i) => (
+        <li class="!mt-0 flex gap-3 rounded-xl border border-border bg-card p-4">
+          <span class="section-number !h-7 !w-7 !text-xs">{i + 1}</span>
+          <span>
+            <span class="block text-sm font-bold text-ink">{s.name}</span>
+            <span class="mt-1 block text-sm leading-6">{s.plain}</span>
+            <span class="mt-2 block text-xs font-semibold text-primary">{i < 5 ? 'Chuẩn bị thư viện' : 'Trả lời khách'}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <p>Gọn lại thành một dòng để nhớ:</p>
+    <p class="rounded-xl border border-primary/20 bg-primary-soft px-5 py-4 text-sm font-semibold leading-7 text-primary-dark">
+      Thu thập → Parse → Chunking → Embedding → Vector store → Retrieval → Augmentation → Generation
+    </p>
+    <h3>Vài từ khóa hay gặp</h3>
+    <ul>
+      <li><strong>Embedding:</strong> dãy số đại diện cho ý nghĩa của một đoạn chữ. Câu “học phí bao nhiêu?” và đoạn “bảng giá khóa học” khác chữ nhưng gần nghĩa, nên embedding của chúng gần nhau.</li>
+      <li><strong>Vector database / vector store:</strong> nơi lưu và lập chỉ mục các embedding để tìm nhanh.</li>
+      <li><strong>Nearest-neighbor search</strong> (tìm hàng xóm gần nhất): cách vector store tìm những đoạn có embedding gần với câu hỏi nhất.</li>
+      <li><strong>Context:</strong> phần tài liệu được kẹp vào prompt để mô hình dựa vào khi trả lời.</li>
+    </ul>
+    <Callout tone="tip" title="Nếu đề nhắc tên dịch vụ AWS">
+      Đề có thể hỏi “lưu embeddings ở đâu”: các lựa chọn hay gặp là <strong>Amazon OpenSearch Service</strong>, <strong>OpenSearch Serverless</strong>, <strong>Aurora PostgreSQL</strong> hoặc <strong>RDS for PostgreSQL</strong> (có hỗ trợ tìm kiếm vector). Đọc kỹ đề đang hỏi về <em>nơi lưu embeddings</em>, <em>cách tìm kiếm</em>, <em>cả quy trình RAG</em>, hay <em>dịch vụ lo trọn việc nối dữ liệu với foundation model</em> (ví dụ Knowledge Bases của Amazon Bedrock).
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="khi-nao-rag" number="4" title="Khi nào chọn RAG?">
+    <p>Chọn RAG khi đề có một trong những dấu hiệu sau:</p>
+    <ul>
+      <li><strong>Dữ liệu nội bộ thay đổi thường xuyên:</strong> bảng giá, lịch học, chính sách, tài liệu sản phẩm.</li>
+      <li><strong>Phải trả lời dựa trên tài liệu của doanh nghiệp.</strong></li>
+      <li><strong>Cần dẫn nguồn:</strong> câu trả lời lấy từ tài liệu nào, trang nào.</li>
+      <li><strong>Muốn giảm bịa (hallucination)</strong> bằng cách đưa cho mô hình tài liệu đáng tin.</li>
+      <li><strong>Không muốn huấn luyện lại mô hình</strong> mỗi khi dữ liệu thay đổi.</li>
+      <li><strong>Muốn giới hạn phạm vi kiến thức:</strong> chỉ trả lời trong tài liệu được phép.</li>
+    </ul>
+    <p>
+      Ví dụ: một công ty có hàng nghìn tài liệu hướng dẫn sản phẩm, cập nhật mỗi tuần. Nếu dùng fine-tuning, cứ mỗi tuần lại phải huấn luyện lại mô hình. Với RAG, chỉ cần cập nhật tài liệu và chạy lại bước embedding cho phần thay đổi.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="fine-tune" number="5" title="Fine-tuning là gì? Khi nào chọn?">
+    <p>
+      <strong>Fine-tuning</strong> (tinh chỉnh) là lấy một mô hình có sẵn rồi <strong>huấn luyện thêm</strong> trên dữ liệu riêng, thường là rất nhiều cặp ví dụ “đầu vào → đầu ra mong muốn”. Sau khi fine-tune, bản thân mô hình đã thay đổi: nó quen làm theo kiểu mới mà không cần dặn lại.
+    </p>
+    <p>Fine-tuning hợp khi mục tiêu là <strong>đổi cách mô hình trả lời</strong>, không phải thêm kiến thức mới:</p>
+    <ul>
+      <li>Điều chỉnh <strong>phong cách viết</strong>, giọng thương hiệu.</li>
+      <li>Trả lời theo <strong>một cấu trúc cố định</strong> mà prompt không giữ nổi.</li>
+      <li>Làm tốt hơn <strong>một tác vụ chuyên biệt</strong>, ví dụ phân loại phiếu khiếu nại, trích thông tin từ hóa đơn.</li>
+      <li>Có sẵn <strong>nhiều cặp ví dụ hỏi–đáp mẫu</strong> để mô hình học theo.</li>
+      <li>Điều chỉnh hành vi cho <strong>một lĩnh vực cụ thể</strong>, như cách dùng thuật ngữ y khoa, pháp lý.</li>
+    </ul>
+    <Callout tone="warn" title="Bẫy hay gặp trong đề">
+      Fine-tuning <strong>không phải</strong> cách tốt để cập nhật dữ kiện hay thay đổi. Mô hình học kiểu “nhớ đại khái”, không nhớ chính xác từng con số, và mỗi lần dữ liệu đổi lại phải huấn luyện lại. Thấy đề nói “thông tin cập nhật hằng tuần”, “cần trích dẫn nguồn” mà có đáp án fine-tune: gần như chắc là đáp án sai.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="train" number="6" title="Train model từ đầu: khi nào mới cần?">
+    <p>
+      <strong>Train model từ đầu</strong> là tạo ra một mô hình mới hoàn toàn, học từ con số 0. Cần phân biệt hai trường hợp, vì đề thi có thể nhắc cả hai:
+    </p>
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">TRAIN MỘT LLM TỪ ĐẦU</p>
+        <p class="mt-3 text-sm leading-6">Tạo một mô hình ngôn ngữ như ChatGPT. Cần dữ liệu khổng lồ, hàng nghìn máy chuyên dụng, hàng triệu đô. Với trung tâm, công ty, doanh nghiệp bình thường: <strong>gần như không bao giờ là đáp án đúng</strong>.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">TRAIN MỘT MÔ HÌNH DỰ ĐOÁN NHỎ</p>
+        <p class="mt-3 text-sm leading-6">Bài toán không phải trò chuyện mà là <strong>dự đoán con số hoặc phân loại</strong> từ dữ liệu bảng của công ty. Ví dụ: đoán học viên nào sắp bỏ học, giao dịch nào là gian lận, tháng sau bán được bao nhiêu. Việc này hợp lý và rẻ (đây là Machine Learning ở bài 1).</p>
+      </div>
+    </div>
+  </ArticleSection>
+
+  <ArticleSection id="chon-cach-nao" number="7" title="Chọn cách nào? Cách đọc đề">
+    <p>Quy tắc chung: <strong>thử cách rẻ trước</strong>, chỉ lên nấc đắt hơn khi cách rẻ không đủ.</p>
+    <p class="rounded-xl border border-primary/20 bg-primary-soft px-5 py-4 text-sm font-semibold leading-7 text-primary-dark">
+      Prompt engineering → RAG → Fine-tuning → Train từ đầu &nbsp;(rẻ, nhanh → đắt, lâu)
+    </p>
+    <h3>Bảng nhớ nhanh: đề nói gì thì chọn gì</h3>
+    <DataTable
+      head={['Đề có dấu hiệu', 'Chọn']}
+      rows={[
+        ['Cần cập nhật hoặc bổ sung **kiến thức**, dữ liệu hay thay đổi', '**RAG**'],
+        ['Muốn giảm bịa bằng **dữ liệu doanh nghiệp**, cần **dẫn nguồn**', '**RAG**'],
+        ['Cập nhật kiến thức mà **không huấn luyện lại** mô hình', '**RAG**'],
+        ['Muốn đổi **phong cách, giọng văn, cấu trúc** câu trả lời', '**Fine-tuning**'],
+        ['Có **hàng nghìn cặp ví dụ** hỏi–đáp mẫu, cần làm tốt một **tác vụ chuyên biệt**', '**Fine-tuning**'],
+        ['Cải thiện câu trả lời **mà không đổi mô hình**, nhanh, ít tốn kém, chưa có dữ liệu', '**Prompt engineering**'],
+        ['Vừa cần **kiến thức mới** vừa cần **phong cách riêng**', '**Kết hợp RAG + fine-tuning**'],
+        ['**Dự đoán / phân loại** từ dữ liệu bảng của công ty (bỏ học, gian lận, doanh số)', '**Train mô hình học máy** trên dữ liệu đó'],
+      ]}
+      minWidth={520}
+    />
+    <h3>Áp vào tình huống doanh nghiệp</h3>
+    <DataTable
+      head={['Tình huống', 'Chọn', 'Vì sao']}
+      rows={[
+        ['Trung tâm tiếng Anh: chatbot trả lời học phí, lịch khai giảng, đổi mỗi tháng', 'RAG', 'Kiến thức hay đổi, cần đúng con số'],
+        ['Công ty bảo hiểm: trợ lý nội bộ trả lời theo bộ chính sách, phải nêu điều khoản', 'RAG', 'Cần dẫn nguồn, chính sách cập nhật'],
+        ['Chuỗi mỹ phẩm: chatbot phải nói đúng giọng thương hiệu, có 5.000 đoạn hội thoại mẫu', 'Fine-tuning', 'Đổi phong cách, có nhiều ví dụ mẫu'],
+        ['Bệnh viện: tóm tắt bệnh án theo đúng mẫu 6 mục, đã thử prompt nhưng hay lệch', 'Fine-tuning', 'Cấu trúc cố định, prompt không giữ nổi'],
+        ['Văn phòng nhỏ: muốn câu trả lời ngắn, xưng hô lịch sự, chưa có dữ liệu gì', 'Prompt engineering', 'Rẻ nhất, thử trước'],
+        ['Ngân hàng: chatbot dùng giọng ngân hàng, trả lời theo biểu lãi suất đổi hằng tuần', 'RAG + fine-tuning', 'Vừa phong cách vừa dữ liệu mới'],
+        ['Trường học: đoán học sinh nào có nguy cơ bỏ học từ điểm số, số buổi vắng', 'Train mô hình học máy', 'Bài toán dự đoán trên dữ liệu bảng, không phải trò chuyện'],
+      ]}
+      minWidth={680}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="danh-gia" number="8" title="Đánh giá chatbot RAG tốt hay chưa">
+    <p>
+      Chatbot RAG trả lời sai có thể do hỏng ở <strong>bước tìm</strong> (lấy nhầm tài liệu) hoặc ở <strong>bước viết</strong> (tài liệu đúng nhưng mô hình viết thêm thứ không có). Mỗi chỉ số dưới đây soi một chỗ:
+    </p>
+    <DataTable
+      head={['Chỉ số', 'Hỏi điều gì', 'Thấp nghĩa là']}
+      rows={[
+        ['Context relevance', 'Tài liệu tìm được có liên quan tới câu hỏi không?', 'Hỏng ở bước tìm: sửa cách cắt đoạn, embedding, tìm kiếm'],
+        ['Faithfulness', 'Câu trả lời có bám đúng tài liệu được đưa vào không?', 'Hỏng ở bước viết: mô hình thêm thông tin không có trong tài liệu'],
+        ['Human evaluation', 'Con người thấy câu trả lời có hữu ích, tự nhiên, đúng giọng thương hiệu không?', 'Những thứ máy khó tự chấm được'],
+      ]}
+      minWidth={620}
+    />
+    <p>Hai chỉ số chung cho mọi mô hình cũng hay xuất hiện cùng chủ đề này:</p>
+    <ul>
+      <li><strong>Recall:</strong> trong những trường hợp thật sự “có”, mô hình bắt được bao nhiêu. Ưu tiên recall khi <strong>bỏ sót rất nguy hiểm</strong>, ví dụ hệ thống phát hiện bệnh: thà kiểm tra thêm một người khỏe còn hơn bỏ sót một người bệnh.</li>
+      <li><strong>F1 score:</strong> cân bằng giữa precision (đoán “có” thì đúng bao nhiêu) và recall. Dùng khi cả báo nhầm lẫn bỏ sót đều quan trọng, hoặc khi dữ liệu lệch nhiều về một phía.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="C14" />
+    <Check id="C3" />
+    <Check id="C15" />
+    <Check id="C16" />
+    <Check id="C18" />
+    <Check id="C17" />
+    <Check id="C4" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài 2">
+    <ul>
+      <li>AI có sẵn không biết chuyện công ty bạn. Có bốn cách giúp nó: prompt engineering, RAG, fine-tuning, train từ đầu.</li>
+      <li>RAG = thi được mở tài liệu: tìm đoạn liên quan, kẹp vào câu hỏi, rồi mới trả lời. Mô hình không đổi.</li>
+      <li>Kiến thức mới, hay đổi, cần dẫn nguồn, giảm bịa → <strong>RAG</strong>.</li>
+      <li>Đổi phong cách, cấu trúc, kỹ năng chuyên biệt, có nhiều ví dụ mẫu → <strong>fine-tuning</strong>.</li>
+      <li>Cải thiện nhanh, không đổi mô hình → <strong>prompt engineering</strong>. Luôn thử cách rẻ trước.</li>
+      <li>Train LLM từ đầu gần như không bao giờ là đáp án cho doanh nghiệp thường. Bài toán dự đoán trên dữ liệu bảng thì train mô hình học máy.</li>
+      <li>RAG trả lời sai: context relevance thấp là hỏng bước tìm, faithfulness thấp là hỏng bước viết.</li>
+    </ul>
+  </ArticleSection>
+</ArticleShell>

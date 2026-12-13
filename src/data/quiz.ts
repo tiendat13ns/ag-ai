@@ -343,6 +343,61 @@ print([[int(c) for c in s[i:i+3]] for i in range(0, len(s), 3)])`,
     answer: 1,
     explanation: 'LLM tạo câu trả lời bằng cách đoán chữ tiếp theo nghe hợp lý nhất, nên đôi khi tạo ra thông tin sai mà vẫn trôi chảy. Giảm bằng cách cho nó đọc tài liệu thật (RAG), yêu cầu trích nguồn và cho phép trả lời “không biết”.',
   },
+  {
+    id: 'C14',
+    module: 'C',
+    question:
+      'Một trung tâm tiếng Anh muốn chatbot trả lời khách về học phí và lịch khai giảng. Hai thông tin này thay đổi mỗi tháng. Cách nào phù hợp nhất?',
+    options: [
+      'Train một mô hình ngôn ngữ mới từ đầu',
+      'Fine-tune mô hình lại mỗi tháng',
+      'RAG trên tài liệu học phí và lịch khai giảng',
+      'Tăng temperature để chatbot trả lời linh hoạt hơn',
+    ],
+    answer: 2,
+    explanation: 'Thông tin hay thay đổi và cần đúng con số: dùng RAG, chỉ cần cập nhật tài liệu mà không phải huấn luyện lại. Fine-tune mỗi tháng tốn kém và mô hình không nhớ chính xác con số. Train từ đầu quá đắt. Temperature không thêm được kiến thức.',
+  },
+  {
+    id: 'C15',
+    module: 'C',
+    question:
+      'Một chuỗi mỹ phẩm có 5.000 đoạn hội thoại mẫu do nhân viên giỏi viết. Họ muốn chatbot trả lời đúng giọng văn và cách trình bày của thương hiệu. Kiến thức sản phẩm ít thay đổi. Nên chọn:',
+    options: ['RAG', 'Fine-tuning trên các đoạn hội thoại mẫu', 'Train mô hình mới từ đầu', 'Không cần làm gì, mô hình tự học'],
+    answer: 1,
+    explanation: 'Mục tiêu là đổi phong cách, cách trình bày, và đã có sẵn rất nhiều cặp ví dụ mẫu: đó là việc của fine-tuning. RAG giỏi bổ sung kiến thức, không phải đổi giọng văn.',
+  },
+  {
+    id: 'C16',
+    module: 'C',
+    question:
+      'Một văn phòng nhỏ muốn chatbot trả lời ngắn gọn, bằng tiếng Việt, xưng hô lịch sự. Họ chưa có dữ liệu gì và muốn làm ngay hôm nay với chi phí thấp nhất. Nên bắt đầu bằng:',
+    options: ['Prompt engineering: viết chỉ dẫn rõ ràng cho mô hình', 'Fine-tuning', 'Xây dựng hệ thống RAG', 'Train mô hình riêng'],
+    answer: 0,
+    explanation: 'Muốn cải thiện câu trả lời mà không đổi mô hình, nhanh và rẻ: viết prompt tốt hơn. Fine-tuning cần dữ liệu mẫu; RAG dùng khi cần thêm kiến thức từ tài liệu. Luôn thử cách rẻ trước.',
+  },
+  {
+    id: 'C17',
+    module: 'C',
+    question:
+      'Chatbot RAG của công ty trả lời sai. Kiểm tra lại thì thấy các đoạn tài liệu hệ thống tìm được không hề liên quan đến câu hỏi. Chỉ số nào sẽ thấp?',
+    options: ['Faithfulness', 'Context relevance', 'F1 score', 'Temperature'],
+    answer: 1,
+    explanation: 'Context relevance đo tài liệu tìm được có liên quan tới câu hỏi không. Ở đây hỏng ở bước tìm: cần sửa cách cắt đoạn, embedding hoặc cách tìm kiếm. Faithfulness đo câu trả lời có bám tài liệu không, là chuyện của bước viết.',
+  },
+  {
+    id: 'C18',
+    module: 'C',
+    question:
+      'Một trường học muốn biết sớm học sinh nào có nguy cơ bỏ học, dựa trên bảng điểm số và số buổi vắng của các khóa trước (đã biết ai bỏ học). Cách nào phù hợp nhất?',
+    options: [
+      'RAG trên bảng điểm',
+      'Fine-tune chatbot để viết thư nhắc nhở',
+      'Train một mô hình học máy phân loại trên dữ liệu các khóa trước',
+      'Viết prompt hỏi chatbot từng học sinh',
+    ],
+    answer: 2,
+    explanation: 'Đây là bài toán dự đoán / phân loại trên dữ liệu bảng có sẵn đáp án, không phải trò chuyện. Train một mô hình học máy nhỏ trên dữ liệu đó là hợp lý và rẻ. RAG và fine-tune dành cho mô hình ngôn ngữ trả lời bằng chữ.',
+  },
 
   // ---------- Module D ----------
   {

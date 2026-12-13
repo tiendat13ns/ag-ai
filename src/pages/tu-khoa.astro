@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { noteGroups } from '../data/notes';
+
+---
+<Base
+  title="Ôn theo từ khóa | Ôn thi AI Thực Chiến"
+  description="Ghi chú gạch đầu dòng: mỗi từ khóa một câu giải thích ngắn để ôn nhanh trước kỳ thi AI Thực Chiến."
+>
+  <main class="article-reading-bg flex min-h-screen flex-col text-foreground transition-colors duration-300">
+    <SiteHeader />
+
+    <div class="mx-auto w-full max-w-6xl flex-1 px-5 pb-12 pt-4 sm:px-8 sm:pb-16">
+      <!-- Thanh công cụ: tìm kiếm, nhảy tới nhóm -->
+      <div class="sticky top-16 z-40 border-b border-border/80 bg-background/90 py-4 backdrop-blur-xl">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <input
+            id="note-search"
+            type="search"
+            placeholder="Tìm từ khóa… (gõ không dấu cũng được)"
+            autocomplete="off"
+            class="w-full rounded-xl border border-input bg-card px-4 py-2.5 text-sm text-ink outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/30 sm:w-80"
+          />
+          <nav class="flex flex-wrap gap-2 text-xs" aria-label="Nhóm từ khóa">
+            {noteGroups.map((g) => (
+              <a href={`#${g.id}`} class="rounded-full border border-primary/20 bg-primary-soft px-3 py-1.5 font-semibold text-primary-dark transition-colors hover:border-primary/60">
+                <span class="opacity-60">B{g.lesson} ·</span> {g.title}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      <div id="note-list" class="mt-10 space-y-12">
+        {noteGroups.map((g) => (
+          <section id={g.id} class="note-group scroll-mt-44" aria-labelledby={`${g.id}-title`}>
+            <p class="section-eyebrow">Bài {g.lesson}</p>
+            <h2 id={`${g.id}-title`} class="mt-1 flex items-baseline gap-2 text-xl font-bold tracking-tight text-ink">
+              {g.title}
+              <span class="text-sm font-medium text-muted-foreground">{g.notes.length}</span>
+            </h2>
+            <ul class="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card/80">
+              {g.notes.map((n) => (
+                <li
+                  class="note-item grid gap-1.5 px-5 py-4 sm:px-6 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8 md:py-5"
+                  data-search={`${n.term} ${n.def} ${n.ex ?? ''}`}
+                >
+                  <strong class="font-semibold leading-7 text-ink">{n.term}</strong>
+                  <div class="note-def leading-7">
+                    <p>{n.def}</p>
+                    {n.ex && (
+                      <p class="mt-1.5 text-sm leading-6 text-muted-foreground">
+                        <span class="font-semibold text-primary">Ví dụ:</span> {n.ex}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <p id="note-empty" class="hidden text-sm text-muted-foreground">Không có từ khóa nào khớp.</p>
+      </div>
+    </div>
+
+    <SiteFooter />
+  </main>
+</Base>
+
+<style>
+  .note-item[hidden], .note-group[hidden] { display: none; }
+</style>
+
+<script>
+  const fold = (s: string) =>
+    s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+
+  const search = document.getElementById('note-search') as HTMLInputElement;
+  const list = document.getElementById('note-list')!;
+  const empty = document.getElementById('note-empty')!;
+  const items = [...list.querySelectorAll<HTMLLIElement>('.note-item')];
+  const groups = [...list.querySelectorAll<HTMLElement>('.note-group')];
+  const index = items.map((li) => fold(li.dataset.search ?? ''));
+
+  search.addEventListener('input', () => {
+    const q = fold(search.value.trim());
+    items.forEach((li, i) => (li.hidden = q !== '' && !index[i].includes(q)));
+    let any = false;
+    groups.forEach((g) => {
+      const visible = [...g.querySelectorAll<HTMLLIElement>('.note-item')].some((li) => !li.hidden);
+      g.hidden = !visible;
+      any ||= visible;
+    });
+    empty.classList.toggle('hidden', any);
+  });
+</script>
