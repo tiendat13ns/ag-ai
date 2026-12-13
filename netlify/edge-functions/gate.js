@@ -1,13 +1,19 @@
 // Cổng vào: chạy trên máy chủ Netlify trước mọi trang.
-// Người xem phải nhập đúng tên mới được đọc. Tên không ghi trong code (repo công khai),
-// chỉ lưu mã băm SHA-256 của nó.
+// Người xem phải nhập đúng một trong các tên được phép mới được đọc. Tên không ghi trong code
+// (repo công khai), chỉ lưu mã băm SHA-256 của nó.
 //
-// Đổi tên cần nhập: chạy lệnh dưới (thay TEN_MOI, viết thường), dán hai dòng kết quả vào NAME_HASH và TOKEN_HASH.
-//   node -e "const c=require('crypto'),h=s=>c.createHash('sha256').update(s).digest('hex'),n='TEN_MOI';console.log(h(n));console.log(h(h('onthi-gate-token:'+n)))"
-// Đổi tên xong thì mọi người đã vào trước đó sẽ phải nhập lại.
+// Thêm tên: chạy lệnh dưới (thay TEN_MOI, viết thường), dán dòng kết quả vào danh sách ALLOWED.
+//   node -e "const c=require('crypto'),h=s=>c.createHash('sha256').update(s).digest('hex'),n='TEN_MOI';console.log(\"['\"+h(n)+\"', '\"+h(h('onthi-gate-token:'+n))+\"'],\")"
+// Xoá tên: xoá dòng của tên đó. Ai đã vào bằng tên đó sẽ bị hỏi lại.
 
-const NAME_HASH = 'a028da09991caa6ffa209b31e92bb67a897880848f28c0ae59802536e953d7ec';
-const TOKEN_HASH = '938c5ec8088b954918bfd0d2f79537c33aa34d8001823c5177eaad05989dbcd1';
+// Mỗi dòng: [mã băm của tên, mã băm của cookie đăng nhập ứng với tên đó]
+const ALLOWED = [
+  ['90c414f74f8eae50bd5f4fb4fe035446388b4189a6363cc98a97b829c1b69a46', 'ccdaa2baf72bb582ee18bf8de380b1e3171b4a4574d563ff22a67139384e6449'],
+  ['160fa11f4eb095a8db441445776194edbb0240477788ab52a3935937b8113d0a', 'a7f78c0611dce3e769425da89c37f9607a66b908bb41fbd09131b1b5fefb4a56'],
+  ['a8e3eea5d6296f9950ac04e3e08080caf6634ec94331286884132c9164666e87', 'b550a89ec6e2fe54467c5778faab00bc6ae9824af79cf61f32f755ddea2b1ef8'],
+];
+const NAME_HASHES = new Set(ALLOWED.map(([n]) => n));
+const TOKEN_HASHES = new Set(ALLOWED.map(([, t]) => t));
 
 const COOKIE = 'onthi_gate';
 const MAX_AGE = 60 * 60 * 24 * 30; // nhớ 30 ngày
@@ -94,7 +100,7 @@ function gatePage(next, error) {
 <main>
   <img class="mark" src="/favicon.svg" alt="" />
   <h1>Ôn thi AI Thực Chiến</h1>
-  <p>Trang này chỉ dành cho người quen. Nhập tên để vào đọc bài.</p>
+  <p>Ghi đúng tên thì vào.</p>
   <form method="post" action="${GATE_PATH}">
     <input type="hidden" name="next" value="${escapeHtml(next)}" />
     <label for="name">Tên của bạn</label>
@@ -125,7 +131,7 @@ export default async (request, context) => {
     const name = String(form.get('name') || '').trim().toLowerCase();
     const next = safeNext(String(form.get('next') || '/'));
 
-    if ((await sha256(name)) !== NAME_HASH) return gatePage(next, true);
+    if (!NAME_HASHES.has(await sha256(name))) return gatePage(next, true);
 
     const token = await sha256('onthi-gate-token:' + name);
     return new Response(null, {
@@ -140,7 +146,7 @@ export default async (request, context) => {
 
   // Đã nhập đúng trước đó: cho qua.
   const token = readCookie(request, COOKIE);
-  if (token && (await sha256(token)) === TOKEN_HASH) {
+  if (token && TOKEN_HASHES.has(await sha256(token))) {
     if (url.pathname === GATE_PATH) return Response.redirect(new URL('/', url), 303);
     return context.next();
   }
