@@ -1,0 +1,25 @@
+---
+// Ảnh minh họa lấy từ nguồn mở, kèm chú thích và dòng ghi nguồn.
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption: string;
+  credit: string;
+  creditUrl: string;
+  /** Ảnh nhỏ hoặc dọc thì giới hạn bề ngang cho dễ nhìn. */
+  maxWidth?: string;
+}
+
+const { src, alt, width, height, caption, credit, creditUrl, maxWidth } = Astro.props;
+---
+<figure class="my-6 overflow-hidden rounded-2xl border border-border bg-card">
+  <div class="bg-white p-3 sm:p-4">
+    <img class="mx-auto h-auto w-full rounded-lg" style={maxWidth ? `max-width:${maxWidth}` : undefined} src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </div>
+  <figcaption class="border-t border-border px-4 py-3 text-sm leading-6 text-muted-foreground">
+    {caption}
+    <span class="block text-xs">Nguồn ảnh: <a class="underline underline-offset-2 hover:text-primary" href={creditUrl} target="_blank" rel="noreferrer">{credit}</a></span>
+  </figcaption>
+</figure>

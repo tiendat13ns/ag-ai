@@ -1,0 +1,60 @@
+---
+// "Thử ngay": một câu trắc nghiệm lấy từ bộ luyện nhanh, chọn xong thấy giải thích.
+import { questions } from '../data/quiz';
+
+interface Props {
+  id: string;
+}
+
+const q = questions.find((item) => item.id === Astro.props.id);
+if (!q) throw new Error(`Không có câu hỏi ${Astro.props.id}`);
+const letters = ['A', 'B', 'C', 'D'];
+---
+<div class="check-item rounded-xl border border-border bg-card p-5" data-answer={q.answer}>
+  <p class="text-sm font-bold text-primary">Thử ngay</p>
+  <p class="mt-1 font-semibold leading-7 text-ink">{q.question}</p>
+  {q.code ? (
+    <pre class="mt-3 overflow-x-auto rounded-lg bg-code p-4 font-mono text-[0.8125rem] leading-6 text-code-foreground"><code>{q.code}</code></pre>
+  ) : null}
+  <div class="mt-4 grid gap-2">
+    {q.options.map((option, oi) => (
+      <button
+        type="button"
+        data-option={oi}
+        class="check-option flex items-start gap-3 rounded-lg border border-border bg-background/60 px-4 py-2.5 text-left text-[0.9375rem] leading-6 text-foreground transition-colors hover:border-primary/50 active:scale-[0.99]"
+      >
+        <span class="font-bold text-muted-foreground">{letters[oi]}</span>
+        <span>{option}</span>
+      </button>
+    ))}
+  </div>
+  <p class="check-explain mt-4 hidden rounded-lg bg-primary-soft px-4 py-3 text-[0.9375rem] leading-7 text-foreground">
+    <strong class="text-ink" data-verdict></strong> {q.explanation}
+  </p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.check-item').forEach((item) => {
+    if (item.dataset.ready) return;
+    item.dataset.ready = '1';
+    const answer = Number(item.dataset.answer);
+    const options = [...item.querySelectorAll<HTMLButtonElement>('.check-option')];
+    const explain = item.querySelector<HTMLElement>('.check-explain')!;
+    const verdict = item.querySelector<HTMLElement>('[data-verdict]')!;
+    options.forEach((btn) => btn.addEventListener('click', () => {
+      if (item.dataset.result) return;
+      const chosen = Number(btn.dataset.option);
+      const right = chosen === answer;
+      item.dataset.result = right ? 'right' : 'wrong';
+      options.forEach((o, i) => {
+        o.disabled = true;
+        o.classList.remove('hover:border-primary/50');
+        if (i === answer) o.classList.add('border-emerald-500', 'bg-emerald-500/10', 'text-ink', 'font-semibold');
+        else if (i === chosen) o.classList.add('border-rose-500', 'bg-rose-500/10');
+        else o.classList.add('opacity-60');
+      });
+      verdict.textContent = right ? 'Chính xác.' : 'Chưa đúng.';
+      explain.classList.remove('hidden');
+    }));
+  });
+</script>

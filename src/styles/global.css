@@ -1,0 +1,226 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-soft: var(--primary-soft);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-code: var(--code);
+  --color-code-border: var(--code-border);
+  --color-code-foreground: var(--code-foreground);
+}
+
+/* Bảng màu mặc định: hồng nhạt. */
+:root {
+  --background: #fff5f8;
+  --foreground: #3f2a33;
+  --card: #ffffff;
+  --card-foreground: #2d1720;
+  --primary: #db2777;
+  --primary-foreground: #ffffff;
+  --primary-dark: #9d174d;
+  --primary-soft: #fde7f0;
+  --muted: #fbeff4;
+  --muted-foreground: #7a5b68;
+  --accent: #fdf0f5;
+  --accent-foreground: #9d174d;
+  --border: #f6d5e2;
+  --input: #f6d5e2;
+  --ring: #ec4899;
+  --surface: #fff0f5;
+  --ink: #2d1720;
+  --code: #2a1520;
+  --code-border: #4a2636;
+  --code-foreground: #fdf2f7;
+  --glow-primary: rgba(236, 72, 153, 0.12);
+  --glow-secondary: rgba(244, 114, 182, 0.1);
+}
+
+.dark {
+  --background: #1d1117;
+  --foreground: #fbeef4;
+  --card: #281820;
+  --card-foreground: #fdf4f8;
+  --primary: #f9a8d4;
+  --primary-foreground: #3a0d22;
+  --primary-dark: #fbcfe8;
+  --primary-soft: #3b1d2b;
+  --muted: #321f29;
+  --muted-foreground: #d8bccb;
+  --accent: #43202f;
+  --accent-foreground: #fbcfe8;
+  --border: #4d2b3b;
+  --input: #5a3446;
+  --ring: #f9a8d4;
+  --surface: #22141b;
+  --ink: #ffffff;
+  --code: #140a0f;
+  --code-border: #4d2b3b;
+  --code-foreground: #fbeef4;
+  --glow-primary: rgba(244, 114, 182, 0.14);
+  --glow-secondary: rgba(190, 24, 93, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+::selection {
+  color: #831843;
+  background: #fbcfe8;
+}
+
+/* ---------- Khung trang ---------- */
+.article-toc {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.inline-code {
+  border-radius: 0.375rem;
+  color: var(--primary-dark);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  padding: 0.1rem 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Bài viết, theo blog mẫu ---------- */
+.article-reading-bg {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 88% 8%, var(--glow-primary), transparent 34rem),
+    radial-gradient(circle at 6% 62%, var(--glow-secondary), transparent 30rem);
+}
+
+.section-eyebrow {
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.article-section-title { display: flex; align-items: center; gap: 1rem; }
+.article-section-title h2 {
+  color: var(--ink);
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.section-number {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.article-copy { color: var(--foreground); }
+.article-copy strong { color: var(--ink); font-weight: 650; }
+.article-copy ul { list-style: disc; padding-left: 1.25rem; }
+.article-copy ol { list-style: decimal; padding-left: 1.4rem; }
+.article-copy li + li { margin-top: 0.4rem; }
+.article-copy li::marker { color: var(--primary); }
+.article-copy h3 { color: var(--ink); font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; padding-top: 0.5rem; scroll-margin-top: 6rem; }
+.article-copy a:not([class]) { color: var(--primary); font-weight: 600; text-underline-offset: 3px; }
+.article-copy a:not([class]):hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+
+/* ---------- Màu nhấn người đọc tự chọn (ThemeToggle). Thắng cả màu riêng của module. ---------- */
+:root[data-accent],
+:root[data-accent] [class*='-theme'] {
+  --background: oklch(0.975 calc(var(--user-chroma) * 0.07) var(--user-hue));
+  --foreground: oklch(0.34 calc(var(--user-chroma) * 0.17) var(--user-hue));
+  --card: oklch(0.995 calc(var(--user-chroma) * 0.02) var(--user-hue));
+  --card-foreground: oklch(0.24 calc(var(--user-chroma) * 0.2) var(--user-hue));
+  --primary: oklch(0.52 var(--user-chroma) var(--user-hue));
+  --primary-foreground: #ffffff;
+  --primary-dark: oklch(0.42 calc(var(--user-chroma) * 0.9) var(--user-hue));
+  --primary-soft: oklch(0.955 calc(var(--user-chroma) * 0.14) var(--user-hue));
+  --muted: oklch(0.955 calc(var(--user-chroma) * 0.08) var(--user-hue));
+  --muted-foreground: oklch(0.5 calc(var(--user-chroma) * 0.16) var(--user-hue));
+  --accent: oklch(0.955 calc(var(--user-chroma) * 0.14) var(--user-hue));
+  --accent-foreground: oklch(0.42 calc(var(--user-chroma) * 0.9) var(--user-hue));
+  --border: oklch(0.9 calc(var(--user-chroma) * 0.16) var(--user-hue));
+  --input: oklch(0.9 calc(var(--user-chroma) * 0.16) var(--user-hue));
+  --ring: oklch(0.62 var(--user-chroma) var(--user-hue));
+  --surface: oklch(0.965 calc(var(--user-chroma) * 0.09) var(--user-hue));
+  --ink: oklch(0.24 calc(var(--user-chroma) * 0.2) var(--user-hue));
+  --code: oklch(0.21 calc(var(--user-chroma) * 0.2) var(--user-hue));
+  --code-border: oklch(0.33 calc(var(--user-chroma) * 0.3) var(--user-hue));
+  --code-foreground: oklch(0.97 calc(var(--user-chroma) * 0.05) var(--user-hue));
+  --glow-primary: oklch(0.6 var(--user-chroma) var(--user-hue) / 0.12);
+  --glow-secondary: oklch(0.52 var(--user-chroma) var(--user-hue) / 0.075);
+  --grid-line: oklch(0.52 var(--user-chroma) var(--user-hue) / 0.055);
+}
+
+:root.dark[data-accent],
+:root.dark[data-accent] [class*='-theme'] {
+  --background: oklch(0.18 calc(var(--user-chroma) * 0.13) var(--user-hue));
+  --foreground: oklch(0.96 calc(var(--user-chroma) * 0.05) var(--user-hue));
+  --card: oklch(0.215 calc(var(--user-chroma) * 0.16) var(--user-hue));
+  --card-foreground: oklch(0.97 calc(var(--user-chroma) * 0.04) var(--user-hue));
+  --primary: oklch(0.76 calc(var(--user-chroma) * 0.85) var(--user-hue));
+  --primary-foreground: oklch(0.2 calc(var(--user-chroma) * 0.25) var(--user-hue));
+  --primary-dark: oklch(0.85 calc(var(--user-chroma) * 0.55) var(--user-hue));
+  --primary-soft: oklch(0.29 calc(var(--user-chroma) * 0.3) var(--user-hue));
+  --muted: oklch(0.26 calc(var(--user-chroma) * 0.18) var(--user-hue));
+  --muted-foreground: oklch(0.8 calc(var(--user-chroma) * 0.13) var(--user-hue));
+  --accent: oklch(0.3 calc(var(--user-chroma) * 0.3) var(--user-hue));
+  --accent-foreground: oklch(0.85 calc(var(--user-chroma) * 0.55) var(--user-hue));
+  --border: oklch(0.35 calc(var(--user-chroma) * 0.25) var(--user-hue));
+  --input: oklch(0.39 calc(var(--user-chroma) * 0.27) var(--user-hue));
+  --ring: oklch(0.76 calc(var(--user-chroma) * 0.85) var(--user-hue));
+  --surface: oklch(0.2 calc(var(--user-chroma) * 0.14) var(--user-hue));
+  --ink: #ffffff;
+  --code: oklch(0.14 calc(var(--user-chroma) * 0.1) var(--user-hue));
+  --code-border: oklch(0.35 calc(var(--user-chroma) * 0.25) var(--user-hue));
+  --code-foreground: oklch(0.96 calc(var(--user-chroma) * 0.05) var(--user-hue));
+  --glow-primary: oklch(0.72 var(--user-chroma) var(--user-hue) / 0.09);
+  --glow-secondary: oklch(0.52 var(--user-chroma) var(--user-hue) / 0.08);
+  --grid-line: oklch(0.78 var(--user-chroma) var(--user-hue) / 0.035);
+}
+
+:root[data-accent] ::selection {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}

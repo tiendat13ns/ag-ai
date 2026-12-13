@@ -1,0 +1,217 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import Figure from '../../components/Figure.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+---
+<ArticleShell slug="ai-chatbot-agent">
+  <ArticleSection id="ai-la-gi" number="1" title="AI là gì?">
+    <p>
+      <strong>AI (Artificial Intelligence, trí tuệ nhân tạo)</strong> là khi máy tính làm được những việc trước đây cần đến trí thông minh của con người: nhìn và nhận ra khuôn mặt, nghe hiểu lời nói, dịch, viết, đưa ra gợi ý.
+    </p>
+    <p>
+      Bạn đang dùng AI hằng ngày: điện thoại mở khóa bằng khuôn mặt, Google Dịch, YouTube gợi ý video tiếp theo, hộp thư tự đẩy thư rác vào mục Spam.
+    </p>
+    <p>
+      Người ta hay nhắc tới AI, Machine Learning và Deep Learning như ba thứ khác nhau. Thật ra chúng lồng vào nhau: vòng nhỏ nằm trong vòng lớn.
+    </p>
+    <Figure
+      src="/images/bai-1/ai-ml-dl.png"
+      alt="Ba vòng tròn lồng nhau: Artificial Intelligence ngoài cùng, Machine Learning ở giữa, Deep Learning trong cùng"
+      width={859}
+      height={972}
+      maxWidth="420px"
+      caption="Vòng ngoài là AI: bắt chước trí thông minh của con người. Vòng giữa là Machine Learning: máy học từ dữ liệu. Vòng trong là Deep Learning: học bằng mạng nơ-ron mô phỏng não người."
+      credit="“AI-ML-DL”, Avimanyu786, CC BY-SA 4.0, Wikimedia Commons"
+      creditUrl="https://commons.wikimedia.org/wiki/File:AI-ML-DL.png"
+    />
+    <DataTable
+      head={['Khái niệm', 'Hiểu đơn giản', 'Ví dụ']}
+      rows={[
+        ['AI', 'Mọi cách làm cho máy “thông minh”, kể cả luật do người viết sẵn', 'Máy chơi cờ, robot hút bụi tránh vật cản'],
+        ['Machine Learning', 'Máy tự rút ra quy luật từ dữ liệu', 'Lọc thư rác, gợi ý phim'],
+        ['Deep Learning', 'Machine Learning dùng mạng nơ-ron nhiều lớp, giỏi với ảnh, âm thanh, chữ', 'Mở khóa bằng khuôn mặt, chuyển giọng nói thành chữ'],
+        ['LLM', 'Deep Learning luyện trên lượng chữ khổng lồ, đọc hiểu và viết được như người', 'ChatGPT, Gemini, Claude'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="may-hoc" number="2" title="Máy “học” nghĩa là gì?">
+    <p>
+      Hãy nghĩ tới cách dạy một em bé nhận ra con mèo. Bạn không đưa định nghĩa “bốn chân, có ria, tai nhọn”. Bạn chỉ cho em xem thật nhiều con mèo, và em tự nhận ra.
+    </p>
+    <p>
+      Máy học cũng vậy. Thay vì người viết luật cho máy, ta đưa cho máy rất nhiều ví dụ có sẵn đáp án, và máy tự tìm ra quy luật.
+    </p>
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">LẬP TRÌNH THƯỜNG</p>
+        <p class="mt-3 font-semibold text-ink">Dữ liệu + luật do người viết → kết quả</p>
+        <p class="mt-2 text-sm leading-6">Ví dụ: “Email có chữ <em>trúng thưởng</em> thì là thư rác.” Kẻ gian đổi cách viết là luật hết tác dụng.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">MACHINE LEARNING</p>
+        <p class="mt-3 font-semibold text-ink">Rất nhiều ví dụ có đáp án → máy tự tìm ra luật</p>
+        <p class="mt-2 text-sm leading-6">Ví dụ: cho máy xem 100.000 email đã được đánh dấu “rác” hoặc “không rác”. Máy tự nhận ra dấu hiệu của thư rác.</p>
+      </div>
+    </div>
+    <p>
+      Thứ máy học được gọi là <strong>mô hình</strong> (model). Quá trình cho máy học gọi là <strong>huấn luyện</strong> (training). Dùng mô hình đã học xong để trả lời câu hỏi mới gọi là <strong>suy luận</strong> (inference).
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="chatbot" number="3" title="Chatbot là gì?">
+    <p>
+      <strong>Chatbot</strong> là chương trình trò chuyện với người bằng chữ hoặc giọng nói. Bạn hỏi, nó trả lời.
+    </p>
+    <p>
+      Chatbot không mới. Chatbot đầu tiên tên là ELIZA, ra đời năm 1966. ELIZA không hiểu gì cả: nó chỉ bắt từ khóa trong câu của bạn rồi lắp vào câu trả lời có sẵn.
+    </p>
+    <Figure
+      src="/images/bai-1/eliza-conversation.png"
+      alt="Màn hình chữ trắng nền đen, cuộc trò chuyện giữa người dùng và chương trình ELIZA"
+      width={751}
+      height={487}
+      caption="Trò chuyện với ELIZA. Người dùng nói “bạn trai bắt tôi đến đây”, ELIZA chỉ lặp lại: “Việc bạn trai bắt bạn đến đây có quan trọng với bạn không?”"
+      credit="“ELIZA conversation”, phạm vi công cộng, Wikimedia Commons"
+      creditUrl="https://commons.wikimedia.org/wiki/File:ELIZA_conversation.png"
+    />
+    <p>
+      Chatbot ngày nay như ChatGPT, Gemini, Claude thì khác hẳn: chúng chạy trên một <strong>LLM</strong> (Large Language Model, mô hình ngôn ngữ lớn) và tự viết ra câu trả lời mới cho từng câu hỏi.
+    </p>
+    <Figure
+      src="/images/bai-1/chatbot-arena-main-ui.png"
+      alt="Giao diện hai chatbot trả lời cùng một câu hỏi bằng tiếng Anh, đặt cạnh nhau"
+      width={1920}
+      height={1144}
+      caption="Hai chatbot LLM cùng trả lời câu hỏi “Wiki nào tốt nhất thế giới?”. Mỗi chatbot tự viết một câu trả lời dài, có cấu trúc, khác nhau."
+      credit="“Chatbot Arena main UI”, LMSYS Org, phạm vi công cộng, Wikimedia Commons"
+      creditUrl="https://commons.wikimedia.org/wiki/File:Chatbot_Arena_main_UI.png"
+    />
+    <DataTable
+      head={['', 'Chatbot kịch bản', 'Chatbot dùng LLM']}
+      rows={[
+        ['Cách hoạt động', 'Chạy theo kịch bản viết sẵn: bắt từ khóa, cho bấm nút chọn', 'Tự viết câu trả lời mới cho từng câu hỏi'],
+        ['Ví dụ', 'ELIZA; tổng đài “bấm 1 để tra số dư”', 'ChatGPT, Gemini, Claude'],
+        ['Điểm mạnh', 'Dễ kiểm soát', 'Hiểu câu hỏi tự nhiên, trả lời được rất nhiều chủ đề'],
+        ['Điểm yếu', 'Hỏi lệch kịch bản là không hiểu', 'Có thể bịa thông tin'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="chatbot-tra-loi" number="4" title="Chatbot LLM trả lời bằng cách nào?">
+    <p>
+      Bạn đã thấy bàn phím điện thoại gợi ý từ tiếp theo khi đang gõ. LLM làm đúng việc đó: <strong>đoán từ tiếp theo</strong>. Nó được luyện trên lượng chữ khổng lồ (sách, báo, trang web) nên đoán giỏi đến mức viết được cả đoạn văn mạch lạc.
+    </p>
+    <p>
+      Ví dụ, với câu “Thủ đô của Việt Nam là…”, từ có khả năng cao nhất là “Hà Nội”. Mô hình chọn từ đó, nối vào câu, rồi lại đoán từ tiếp theo. Cứ thế cho tới khi viết xong câu trả lời.
+    </p>
+    <Callout tone="warn" title="Vì vậy chatbot có thể bịa">
+      LLM không tra cứu câu trả lời trong một cuốn sổ nào. Nó viết ra chữ nghe hợp lý nhất. Khi không chắc, nó vẫn viết trôi chảy, kể cả tên sách, số liệu, điều luật không có thật. Hiện tượng này gọi là <strong>hallucination</strong> (ảo giác). Với thông tin quan trọng, luôn kiểm tra lại ở nguồn gốc.
+    </Callout>
+    <p>Ngoài chuyện có thể bịa, chatbot còn mấy giới hạn khác:</p>
+    <ul>
+      <li><strong>Kiến thức có hạn:</strong> chỉ biết những gì có trong dữ liệu lúc huấn luyện, trừ khi được cho công cụ tìm kiếm.</li>
+      <li><strong>Không biết dữ liệu riêng</strong> của bạn hay công ty bạn, trừ khi được đưa tài liệu vào.</li>
+      <li><strong>Chỉ nói, không làm:</strong> chatbot trả lời bằng chữ, không tự đặt lịch, gửi email hay mua hàng.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="agent" number="5" title="AI agent là gì?">
+    <p>
+      Chatbot giống một <strong>nhân viên tư vấn</strong>: bạn hỏi, họ trả lời. <strong>AI agent</strong> giống một <strong>trợ lý được giao việc</strong>: bạn nói mục tiêu, họ tự lên kế hoạch, dùng các công cụ được phép và làm cho tới khi xong.
+    </p>
+    <Figure
+      src="/images/bai-1/genai-agent.png"
+      alt="Sơ đồ GenAI Agent: prompt đi vào, qua bước tiền xử lý, LLM, hậu xử lý; các bước này nối với dữ liệu, công cụ và mô hình khác"
+      width={744}
+      height={480}
+      caption="Bên trong một agent: yêu cầu (Prompt) đi vào, LLM là “bộ não” quyết định làm gì, và agent được nối với dữ liệu (Data), công cụ (Tools) và các mô hình khác (Other models). Đường nét đứt cho thấy agent có thể lặp lại nhiều vòng."
+      credit="“GenAI Agent”, Marxav, CC BY-SA 4.0, Wikimedia Commons"
+      creditUrl="https://commons.wikimedia.org/wiki/File:GenAI_Agent.png"
+    />
+    <h3>Cùng một yêu cầu, hai cách xử lý</h3>
+    <p>Yêu cầu: <em>“Đặt giúp mình một bàn cho 4 người tối thứ Bảy ở quán lẩu gần công ty, rồi báo cho cả nhóm.”</em></p>
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">CHATBOT</p>
+        <p class="mt-3 text-sm leading-7">“Mình không đặt bàn được, nhưng bạn có thể tìm quán lẩu trên Google Maps, gọi điện hỏi bàn trống, rồi nhắn vào nhóm chat.”</p>
+        <p class="mt-3 text-sm leading-6 text-muted-foreground">Chỉ trả lời bằng chữ. Phần việc còn lại bạn tự làm.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">AI AGENT</p>
+        <ol class="mt-3 space-y-1 text-sm leading-6">
+          <li>Tra địa chỉ công ty.</li>
+          <li>Tìm quán lẩu gần đó, đánh giá tốt.</li>
+          <li>Kiểm tra quán nào còn bàn 4 người lúc 19h thứ Bảy.</li>
+          <li>Hỏi bạn: “Quán cần đặt cọc 200.000đ, bạn đồng ý không?”</li>
+          <li>Đặt bàn, gửi tin vào nhóm chat.</li>
+          <li>Báo lại cho bạn: đã xong.</li>
+        </ol>
+      </div>
+    </div>
+    <p>
+      Agent làm việc theo một vòng lặp: <strong>nghĩ</strong> bước tiếp theo, <strong>làm</strong> bằng một công cụ, <strong>xem kết quả</strong>, rồi lại nghĩ tiếp. Cách làm này hay được gọi là <strong>ReAct</strong> (Reason + Act: suy nghĩ xen kẽ hành động).
+    </p>
+    <DataTable
+      head={['Thành phần của agent', 'Giống như', 'Làm gì']}
+      rows={[
+        ['Mô hình (LLM)', 'Bộ não', 'Hiểu yêu cầu, quyết định bước tiếp theo'],
+        ['Công cụ (tools)', 'Tay chân', 'Tìm kiếm, đọc lịch, gửi email, chạy code'],
+        ['Bộ nhớ', 'Sổ ghi chép', 'Nhớ đã làm gì, kết quả ra sao'],
+        ['Luật kiểm soát', 'Quy định công ty', 'Được dùng công cụ nào, việc gì phải hỏi người'],
+      ]}
+      minWidth={520}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="so-sanh" number="6" title="So sánh nhanh">
+    <DataTable
+      head={['', 'AI nói chung', 'Chatbot', 'AI agent']}
+      rows={[
+        ['Là gì', 'Máy làm việc cần trí thông minh', 'Chương trình hỏi gì đáp nấy', 'AI được giao mục tiêu, tự làm nhiều bước'],
+        ['Kết quả', 'Nhãn, con số, ảnh, chữ…', 'Câu trả lời bằng chữ', 'Việc đã được làm xong'],
+        ['Dùng công cụ', 'Tùy hệ thống', 'Thường không', 'Có, đây là điểm cốt lõi'],
+        ['Rủi ro chính', 'Sai lệch do dữ liệu', 'Bịa thông tin', 'Làm sai việc thật, khó hoàn tác'],
+      ]}
+      minWidth={600}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="rui-ro" number="7" title="Agent mạnh hơn nên cũng cần cẩn thận hơn">
+    <p>
+      Chatbot trả lời sai thì bạn đọc rồi bỏ qua. Agent làm sai thì có thể là một email gửi nhầm cho khách, hay một khoản tiền chuyển nhầm không lấy lại được. Vì vậy khi dùng agent, người ta luôn đặt mấy giới hạn:
+    </p>
+    <ul>
+      <li><strong>Quyền tối thiểu:</strong> chỉ cho agent đúng những công cụ cần cho việc đó.</li>
+      <li><strong>Con người duyệt</strong> mọi việc không hoàn tác được: chuyển tiền, xóa dữ liệu, gửi ra ngoài.</li>
+      <li><strong>Giới hạn số bước và chi phí</strong>, để agent không chạy mãi.</li>
+      <li><strong>Ghi lại nhật ký</strong> mọi việc agent đã làm để kiểm tra.</li>
+    </ul>
+    <Callout tone="tip" title="Trong đề thi">
+      Câu hỏi về agent thường hỏi: “Trước khi cho agent dùng công cụ hoàn tiền (hay xóa, gửi email), biện pháp nào quan trọng nhất?” Chọn phương án có <strong>con người duyệt</strong> và <strong>quyền tối thiểu</strong>.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="8" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="C11" />
+    <Check id="C13" />
+    <Check id="C12" />
+    <Check id="C7" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="9" title="Tóm tắt bài 1">
+    <ul>
+      <li>AI ⊃ Machine Learning ⊃ Deep Learning ⊃ LLM: vòng sau nằm trong vòng trước.</li>
+      <li>Lập trình thường: người viết luật. Machine Learning: máy tự tìm ra luật từ rất nhiều ví dụ.</li>
+      <li>Chatbot hiện đại chạy trên LLM, viết câu trả lời bằng cách đoán từ tiếp theo, nên có thể bịa.</li>
+      <li>Chatbot trả lời; agent làm việc: tự lên kế hoạch, dùng công cụ, xem kết quả rồi làm tiếp.</li>
+      <li>Agent càng nhiều quyền càng cần giới hạn: quyền tối thiểu và con người duyệt.</li>
+    </ul>
+  </ArticleSection>
+</ArticleShell>
