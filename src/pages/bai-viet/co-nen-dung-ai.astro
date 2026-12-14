@@ -1,0 +1,254 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+
+const steps = [
+  { name: 'Soạn bộ câu hỏi mẫu', plain: 'Gom 50–100 câu khách hay hỏi nhất, kèm câu trả lời đúng do người có kinh nghiệm viết.' },
+  { name: 'Chấm thử trong nội bộ', plain: 'Cho AI trả lời bộ câu hỏi đó, người trong công ty chấm đúng sai. Chưa đạt thì sửa rồi chấm lại.' },
+  { name: 'Mở cho một nhóm nhỏ', plain: 'Ví dụ 5% khách, hoặc một chi nhánh. Nếu có lỗi thì chỉ ít người bị ảnh hưởng.' },
+  { name: 'Theo dõi sát', plain: 'Xem các con số đã chọn ở bước đo. Đọc những cuộc trò chuyện bị khách chấm “không hài lòng”.' },
+  { name: 'Mở rộng dần', plain: 'Ổn thì tăng lên 20%, 50%, rồi tất cả. Có vấn đề thì quay về cách cũ ngay.' },
+];
+---
+<ArticleShell slug="co-nen-dung-ai">
+  <ArticleSection id="bat-dau" number="1" title="Bắt đầu từ vấn đề, không bắt đầu từ AI">
+    <p>
+      Tình huống rất hay gặp: sếp nói <em>“Đối thủ có chatbot AI rồi, mình cũng phải làm một cái.”</em> Nghe hợp lý, nhưng đây là bắt đầu từ <strong>công cụ</strong>, chưa phải từ <strong>vấn đề</strong>. Làm kiểu này dễ tốn tiền mà không ai dùng.
+    </p>
+    <p>Trước khi nghĩ tới AI, trả lời ba câu:</p>
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-3">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">CÂU 1</p>
+        <p class="mt-3 font-semibold text-ink">Vấn đề là gì?</p>
+        <p class="mt-2 text-sm leading-6">Cụ thể, đo được. Không phải “muốn hiện đại hơn”.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">CÂU 2</p>
+        <p class="mt-3 font-semibold text-ink">Ai đang gặp vấn đề đó?</p>
+        <p class="mt-2 text-sm leading-6">Khách hàng, nhân viên, hay quản lý? Họ đang khổ ở bước nào?</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">CÂU 3</p>
+        <p class="mt-3 font-semibold text-ink">Làm sao biết đã tốt hơn?</p>
+        <p class="mt-2 text-sm leading-6">Chọn trước một con số để đo, đo ngay từ bây giờ.</p>
+      </div>
+    </div>
+    <p>Quay lại Trung tâm tiếng Anh ABC ở bài 2:</p>
+    <DataTable
+      head={['', 'Nói mơ hồ', 'Nói rõ']}
+      rows={[
+        ['Vấn đề', '“Cần chatbot AI cho bằng người ta”', 'Tư vấn viên mất 3 giờ mỗi ngày trả lời đi trả lời lại câu hỏi về học phí, lịch học. Khách nhắn sau 21h không ai trả lời, sáng hôm sau đã đăng ký chỗ khác.'],
+        ['Ai gặp', '“Công ty”', 'Phụ huynh nhắn tin buổi tối; 3 tư vấn viên ban ngày'],
+        ['Đo bằng gì', '“Khách hài lòng hơn”', 'Thời gian chờ được trả lời; số khách nhắn tối mà đăng ký; số giờ tư vấn viên tiết kiệm được'],
+      ]}
+      minWidth={620}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="khong-can-ai" number="2" title="Không phải việc gì cũng cần AI">
+    <p>
+      Có vấn đề rõ ràng rồi, câu tiếp theo là: <strong>cách đơn giản nhất để giải quyết là gì?</strong> Nhiều khi câu trả lời không phải AI.
+    </p>
+    <DataTable
+      head={['Việc cần làm', 'Cách hợp lý', 'Vì sao']}
+      rows={[
+        ['Tính học phí theo bảng giá, giảm 10% nếu đóng cả năm', '**Công thức Excel**, phần mềm thường', 'Quy tắc cố định, phải đúng 100%. AI có thể tính sai.'],
+        ['Khách hỏi 10 câu lặp đi lặp lại', 'Trang **câu hỏi thường gặp (FAQ)**, tin nhắn trả lời tự động', 'Rẻ, đúng tuyệt đối, làm trong một buổi'],
+        ['Khách hỏi đủ kiểu, cách viết khác nhau, nhắn cả ban đêm', '**Chatbot AI** có tài liệu của trung tâm (RAG, bài 2)', 'Câu hỏi đa dạng, cần hiểu ngôn ngữ tự nhiên'],
+        ['Viết nháp email, tóm tắt cuộc họp, gợi ý nội dung bài đăng', '**AI tạo sinh** (ChatGPT, Gemini, Claude)', 'Sai một chút vẫn được vì có người đọc lại trước khi gửi'],
+        ['Đoán học viên nào sắp bỏ học từ điểm và số buổi vắng', '**Mô hình học máy** (bài 2)', 'Dự đoán trên dữ liệu bảng, không phải trò chuyện'],
+      ]}
+      minWidth={680}
+    />
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">AI HỢP KHI</p>
+        <ul class="mt-3 space-y-1 text-sm leading-6">
+          <li>Việc lặp lại nhiều, tốn nhiều giờ công</li>
+          <li>Đầu vào lộn xộn: chữ viết tự do, ảnh, giọng nói</li>
+          <li>Sai một chút vẫn chấp nhận được, hoặc có người kiểm tra lại</li>
+          <li>Có đủ tài liệu, dữ liệu để AI làm theo</li>
+        </ul>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">CHƯA NÊN DÙNG AI KHI</p>
+        <ul class="mt-3 space-y-1 text-sm leading-6">
+          <li>Quy tắc rõ ràng, viết ra được thành công thức</li>
+          <li>Phải đúng 100% mà không ai kiểm tra</li>
+          <li>Việc ít, làm tay còn nhanh hơn</li>
+          <li>Dữ liệu không được phép đưa vào công cụ AI (bài 3)</li>
+        </ul>
+      </div>
+    </div>
+  </ArticleSection>
+
+  <ArticleSection id="do-luong" number="3" title="Đo trước, đo sau">
+    <p>
+      Muốn biết AI có giúp được gì không, phải biết <strong>tình hình trước khi có AI</strong>. Con số của cách làm cũ gọi là <strong>baseline</strong> (mốc so sánh). Không có mốc thì không biết tốt lên hay tệ đi.
+    </p>
+    <DataTable
+      head={['Con số', 'Trước (cách cũ)', 'Sau 1 tháng có chatbot']}
+      rows={[
+        ['Thời gian chờ trả lời trung bình', '4 giờ', '1 phút'],
+        ['Tỉ lệ câu hỏi xong mà không cần người', '0%', '60%'],
+        ['Giờ tư vấn viên trả lời câu lặp lại mỗi ngày', '3 giờ', '1 giờ'],
+        ['Khách nhắn sau 21h có đăng ký', '5 người/tháng', '12 người/tháng'],
+      ]}
+      minWidth={560}
+    />
+    <p>
+      Rồi so <strong>lợi ích với chi phí</strong>. Ví dụ chatbot tốn 5 triệu đồng mỗi tháng, còn lợi ích (giờ công tiết kiệm được cộng học phí của khách mới) khoảng 8 triệu: mỗi tháng lời 3 triệu, đáng làm. Tỉ lệ lời so với chi phí bỏ ra gọi là <strong>ROI</strong> (lợi tức đầu tư): ở đây là 3 ÷ 5 = 60%.
+    </p>
+    <Callout tone="warn" title="Bẫy: “có chatbot xong doanh số tăng, vậy là nhờ chatbot”">
+      Có thể tháng đó đang mùa thi, đang khuyến mãi, hoặc đối thủ đóng cửa. Xảy ra <strong>sau</strong> chưa chắc là <strong>do</strong>. Muốn biết chắc, chia khách ngẫu nhiên làm hai nhóm <strong>trong cùng thời gian</strong>: một nhóm được chatbot trả lời, nhóm kia vẫn như cũ, rồi so hai nhóm. Cách này gọi là <strong>A/B test</strong>.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="thu-nho" number="4" title="Thử nhỏ trước, làm lớn sau">
+    <p>
+      Không bao giờ bật AI cho toàn bộ khách hàng ngay ngày đầu. Làm từng bước, bước nào cũng có đường lui:
+    </p>
+    <ol class="!list-none !pl-0 my-6 grid gap-3">
+      {steps.map((s, i) => (
+        <li class="!mt-0 flex gap-3 rounded-xl border border-border bg-card p-4">
+          <span class="section-number !h-7 !w-7 !text-xs">{i + 1}</span>
+          <span>
+            <span class="block text-sm font-bold text-ink">{s.name}</span>
+            <span class="mt-1 block text-sm leading-6">{s.plain}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <p>Mấy từ khóa đề hay dùng cho các bước này:</p>
+    <DataTable
+      head={['Từ khóa', 'Nghĩa là']}
+      rows={[
+        ['Golden set', 'Bộ câu hỏi mẫu có sẵn đáp án đúng (bước 1). Mỗi lần sửa chatbot lại chấm trên đúng bộ này để so trước sau.'],
+        ['Pilot', 'Chạy thử ở quy mô nhỏ trước khi làm thật'],
+        ['Canary', 'Mở bản mới cho một phần nhỏ người dùng trước (bước 3). Tên lấy từ chuyện thợ mỏ ngày xưa mang chim hoàng yến (canary) xuống hầm: chim có dấu hiệu lạ là biết có khí độc, kịp chạy ra.'],
+        ['Rollback', 'Quay về cách cũ hoặc bản cũ khi bản mới có vấn đề'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="nguoi-kiem-tra" number="5" title="Luôn có người kiểm tra">
+    <p>
+      AI có thể bịa (bài 1), có thể bị lừa (bài 3). Vì vậy câu hỏi không phải “có cần người không” mà là <strong>người tham gia ở mức nào</strong>, tùy theo sai thì hậu quả lớn tới đâu. Cách làm có con người trong quy trình gọi là <strong>human-in-the-loop</strong>.
+    </p>
+    <DataTable
+      head={['Sai thì hậu quả', 'Ví dụ', 'Cách làm']}
+      rows={[
+        ['**Nhỏ**', 'Gợi ý tiêu đề bài đăng, phân loại email vào thư mục', 'AI tự làm, thỉnh thoảng người xem lại vài mẫu'],
+        ['**Vừa**', 'Trả lời khách về học phí, lịch học', 'AI trả lời, có nút “gặp tư vấn viên”, câu khó tự chuyển sang người'],
+        ['**Lớn**', 'Hoàn tiền, quyết định tuyển ai, chẩn đoán bệnh, cho vay', 'AI chỉ gợi ý, **người quyết định**'],
+      ]}
+      minWidth={600}
+    />
+    <p>Thêm hai điều nên có với mọi chatbot gặp khách:</p>
+    <ul>
+      <li><strong>Nói rõ đây là AI</strong>, không giả làm người (bài 3: mức “cần minh bạch”).</li>
+      <li><strong>Luôn có đường gặp người thật</strong> khi khách cần.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="theo-doi" number="6" title="Chạy rồi vẫn phải theo dõi">
+    <p>
+      Chatbot tốt ở tháng đầu chưa chắc còn tốt ở tháng thứ sáu. Không phải AI tự hỏng, mà <strong>thế giới xung quanh thay đổi</strong>:
+    </p>
+    <ul>
+      <li>Bảng giá, lịch học đổi mà chưa ai cập nhật tài liệu cho chatbot.</li>
+      <li>Trung tâm mở khóa học mới, khách hỏi những câu chưa từng có.</li>
+      <li>Mùa tuyển sinh, khách hỏi kiểu khác hẳn mọi khi.</li>
+    </ul>
+    <p>
+      Hiện tượng dữ liệu thực tế dần khác với lúc làm AI gọi là <strong>drift</strong> (trôi dạt). Cách giữ chất lượng:
+    </p>
+    <ul>
+      <li>Giao cho <strong>một người cụ thể</strong> cập nhật tài liệu mỗi khi có thay đổi.</li>
+      <li>Cho khách <strong>chấm hài lòng / không hài lòng</strong> sau mỗi cuộc trò chuyện, đọc kỹ những lần bị chấm thấp.</li>
+      <li>Định kỳ <strong>chấm lại trên bộ câu hỏi mẫu</strong>, thêm vào đó các câu hỏi mới.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="tinh-huong" number="7" title="Tình huống mẫu: chatbot chỉ đúng 6 trên 10 câu">
+    <p>
+      <em>Trung tâm ABC chấm thử chatbot trên bộ 100 câu hỏi mẫu: đúng 60 câu. Sếp hỏi bạn nên làm gì tiếp.</em>
+    </p>
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">PHẢN XẠ HAY GẶP (SAI)</p>
+        <ul class="mt-3 space-y-1 text-sm leading-6">
+          <li>Đổi ngay sang mô hình AI đắt nhất</li>
+          <li>Bỏ luôn dự án, “AI không dùng được”</li>
+          <li>Vẫn bật cho tất cả khách, “dùng dần sẽ tốt”</li>
+          <li>Fine-tune mô hình ngay (bài 2: đắt, chậm, chưa chắc đúng chỗ)</li>
+        </ul>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">CÁCH LÀM ĐÚNG</p>
+        <ol class="mt-3 space-y-1 text-sm leading-6">
+          <li><strong>Đọc 40 câu sai</strong>, xếp theo lý do sai.</li>
+          <li><strong>Sửa nhóm lỗi nhiều nhất trước.</strong></li>
+          <li><strong>Chấm lại</strong> trên đúng 100 câu đó để so.</li>
+          <li>Trong lúc chờ: câu nào chatbot không chắc thì <strong>chuyển cho người</strong>.</li>
+        </ol>
+      </div>
+    </div>
+    <p>Xếp 40 câu sai theo lý do thường ra mấy nhóm sau, mỗi nhóm một cách sửa:</p>
+    <DataTable
+      head={['Lý do sai', 'Cách sửa']}
+      rows={[
+        ['Tài liệu không có thông tin đó', 'Bổ sung tài liệu'],
+        ['Có tài liệu nhưng chatbot tìm nhầm đoạn', 'Sửa bước tìm (bài 2: context relevance thấp)'],
+        ['Tìm đúng tài liệu nhưng chatbot viết thêm thứ không có', 'Dặn chặt hơn trong prompt, bắt trích nguồn (bài 2: faithfulness thấp)'],
+        ['Câu hỏi ngoài phạm vi (hỏi chuyện visa, chuyện khác)', 'Cho chatbot lịch sự từ chối và chuyển cho người'],
+      ]}
+      minWidth={560}
+    />
+    <Callout tone="tip" title="Hỏi thêm một câu: 60% là tốt hay tệ?">
+      So với mốc nào? Nếu tư vấn viên mới vào làm cũng chỉ trả lời đúng khoảng 70%, thì 60% không quá xa. Nếu trang câu hỏi thường gặp đã giải quyết 80% thắc mắc, chatbot chưa đáng thay nó. <strong>Con số chỉ có nghĩa khi đặt cạnh mốc so sánh.</strong>
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="chon-dap-an" number="8" title="Cách chọn đáp án dạng này">
+    <DataTable
+      head={['Đáp án đúng thường', 'Đáp án sai thường']}
+      rows={[
+        ['Bắt đầu từ vấn đề và cách đo', 'Bắt đầu từ công cụ: “dùng AI vì đối thủ có”'],
+        ['Thử cách đơn giản, rẻ trước', 'Chọn ngay mô hình to nhất, đắt nhất'],
+        ['Có mốc so sánh, có nhóm đối chứng', 'Kết luận từ một con số trước – sau'],
+        ['Thử nhỏ, mở rộng dần, có đường lui', 'Bật cho tất cả cùng lúc'],
+        ['Xem lỗi cụ thể rồi sửa đúng chỗ', 'Đoán mò, đổi cả hệ thống'],
+        ['Có người kiểm tra, mức độ tùy rủi ro', 'AI tự quyết hết, kể cả việc lớn'],
+      ]}
+      minWidth={600}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="C19" />
+    <Check id="C20" />
+    <Check id="D8" />
+    <Check id="C21" />
+    <Check id="C9" />
+    <Check id="C22" />
+    <Check id="C23" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài 4">
+    <ul>
+      <li>Bắt đầu từ vấn đề, không bắt đầu từ AI. Ba câu: vấn đề gì, ai gặp, đo bằng gì.</li>
+      <li>Quy tắc cố định, cần đúng 100% thì dùng công thức, phần mềm thường. AI hợp với việc lặp lại, đầu vào lộn xộn, sai một chút vẫn chấp nhận được.</li>
+      <li>Đo cách cũ trước (baseline). So lợi ích với chi phí (ROI). Muốn biết chắc là do AI thì so hai nhóm cùng lúc (A/B test).</li>
+      <li>Thử nhỏ trước: bộ câu hỏi mẫu (golden set) → chấm nội bộ → mở cho nhóm nhỏ (canary) → mở rộng dần, luôn có đường lui (rollback).</li>
+      <li>Con người tham gia nhiều hay ít tùy hậu quả khi sai. Việc lớn thì người quyết định.</li>
+      <li>Chạy rồi vẫn theo dõi, vì giá cả, khách hàng, câu hỏi luôn thay đổi (drift).</li>
+      <li>Chatbot đúng 60%: đọc câu sai, xếp theo lý do, sửa nhóm lỗi nhiều nhất, chấm lại trên cùng bộ câu hỏi.</li>
+    </ul>
+  </ArticleSection>
+</ArticleShell>
