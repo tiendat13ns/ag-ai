@@ -1,0 +1,209 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import Check from '../../components/Check.astro';
+
+const fullPrompt = `Vai trò: Bạn là tư vấn viên của Trung tâm tiếng Anh ABC.
+
+Bối cảnh: Chị Lan hỏi học phí khóa IELTS cho con
+từ tuần trước nhưng chưa đăng ký.
+
+Nhiệm vụ: Viết tin nhắn hỏi thăm và mời bé học thử miễn phí.
+
+Định dạng: Tối đa 4 câu, xưng "em", gọi "chị".
+
+Giới hạn: Không nhắc số tiền, không hứa chắc điểm đầu ra.
+Thiếu thông tin thì hỏi lại, không tự đoán.`;
+
+const fewShot = `Xếp tin nhắn của khách vào một nhóm:
+HỌC PHÍ, LỊCH HỌC, KHIẾU NẠI.
+Chỉ trả lời tên nhóm.
+
+Tin: "Khóa này bao nhiêu tiền vậy em?"
+Nhóm: HỌC PHÍ
+
+Tin: "Tối thứ Bảy có lớp không?"
+Nhóm: LỊCH HỌC
+
+Tin: "Gọi ba lần không ai bắt máy, quá tệ."
+Nhóm: KHIẾU NẠI
+
+Tin: "Đóng cả năm có được giảm không?"
+Nhóm:`;
+---
+<ArticleShell slug="viet-prompt">
+  <ArticleSection id="vi-sao" number="1" title="Cùng một AI, sao người dùng được, người không?">
+    <p>
+      <strong>Prompt</strong> là những gì bạn viết cho AI: câu hỏi, yêu cầu, tài liệu dán kèm. Viết prompt cho tốt gọi là <strong>prompt engineering</strong>, cách rẻ nhất và nên thử đầu tiên trong bốn cách ở bài 2.
+    </p>
+    <p>
+      Hãy nhớ lại hình ảnh ở bài 2: AI giống một nhân viên mới, thông minh nhưng chưa biết gì về công ty. Nói “viết tin nhắn cho khách đi” thì người đó phải đoán: khách nào, chuyện gì, dài hay ngắn. AI cũng vậy, và khi phải đoán, nó hay đoán sai.
+    </p>
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">PROMPT MƠ HỒ</p>
+        <p class="mt-3 font-semibold text-ink">“Viết tin nhắn cho khách.”</p>
+        <p class="mt-2 text-sm leading-6">AI viết một đoạn dài, chung chung, ai cũng gửi được mà không hợp với ai.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">PROMPT RÕ RÀNG</p>
+        <p class="mt-3 font-semibold text-ink">“Viết tin nhắn 4 câu, hỏi thăm chị Lan đã hỏi học phí IELTS tuần trước, mời bé học thử miễn phí.”</p>
+        <p class="mt-2 text-sm leading-6">AI viết đúng người, đúng việc, gần như gửi được ngay.</p>
+      </div>
+    </div>
+  </ArticleSection>
+
+  <ArticleSection id="nam-phan" number="2" title="Một prompt tốt có năm phần">
+    <DataTable
+      head={['Phần', 'Trả lời câu hỏi', 'Ví dụ']}
+      rows={[
+        ['Vai trò', 'AI đang đóng vai ai?', 'Tư vấn viên của trung tâm'],
+        ['Bối cảnh', 'Chuyện gì đang xảy ra?', 'Khách hỏi giá tuần trước, chưa đăng ký'],
+        ['Nhiệm vụ', 'Cần làm đúng việc gì?', 'Viết tin nhắn mời học thử'],
+        ['Định dạng', 'Kết quả trông thế nào?', 'Tối đa 4 câu, xưng “em”'],
+        ['Giới hạn', 'Không được làm gì?', 'Không nhắc số tiền, không tự đoán'],
+      ]}
+      minWidth={540}
+    />
+    <p>Ghép lại thành một prompt hoàn chỉnh:</p>
+    <CodeBlock title="prompt" code={fullPrompt} />
+    <p>
+      Không phải lúc nào cũng cần đủ năm phần. Việc nhỏ như “dịch câu này sang tiếng Anh” thì chỉ cần nhiệm vụ. Việc càng quan trọng, kết quả càng phải đúng khuôn thì càng nên viết đủ.
+    </p>
+    <Callout tone="tip" title="Cho AI được phép nói “không biết”">
+      Thêm câu “Nếu không có trong tài liệu thì nói là không có, đừng tự đoán”. Câu này giúp <strong>giảm</strong> bịa, nhưng không xóa hết, nên thông tin quan trọng vẫn phải kiểm tra lại như bài 3 đã nói.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="vi-du-mau" number="3" title="Cho AI xem ví dụ mẫu">
+    <p>
+      Có những thứ tả bằng lời rất khó, nhưng nhìn ví dụ là hiểu ngay. Với AI cũng thế: cho nó xem vài ví dụ rồi mới giao việc thật.
+    </p>
+    <DataTable
+      head={['Từ khóa', 'Nghĩa là', 'Dùng khi']}
+      rows={[
+        ['Zero-shot', 'Giao việc luôn, không có ví dụ', 'Việc đơn giản, quen thuộc'],
+        ['Few-shot', 'Đưa vài ví dụ mẫu ngay trong prompt', 'Cần đúng khuôn, đúng cách phân loại của mình'],
+        ['Chain-of-thought', 'Yêu cầu AI làm từng bước rồi mới kết luận', 'Bài tính toán, so sánh, suy luận nhiều bước'],
+      ]}
+      minWidth={560}
+    />
+    <p>Ví dụ few-shot, dạy AI phân loại tin nhắn của khách:</p>
+    <CodeBlock title="prompt · few-shot" code={fewShot} />
+    <p>Nhìn ba ví dụ đầu, AI sẽ hiểu là chỉ cần trả lời “HỌC PHÍ”, không giải thích dài dòng.</p>
+    <Callout tone="warn" title="Bẫy: few-shot không phải fine-tuning">
+      Few-shot chỉ để ví dụ <strong>trong prompt</strong>, mô hình không thay đổi gì, lần sau phải đưa lại. Fine-tuning (bài 2) là <strong>huấn luyện thêm</strong>, cần rất nhiều ví dụ và làm thay đổi mô hình.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="ba-tu-khoa" number="4" title="Ba từ khóa phải biết: token, context window, temperature">
+    <h3>Token: đơn vị AI đọc và viết</h3>
+    <p>
+      AI không đọc theo từng chữ như mình mà cắt câu thành những mẩu nhỏ gọi là <strong>token</strong>. Một token có thể là một từ, một phần của từ hoặc một dấu câu. Cùng một nội dung, tiếng Việt thường tốn nhiều token hơn tiếng Anh.
+    </p>
+    <p>
+      Cần biết token vì các công ty bán AI qua API <strong>tính tiền theo token</strong>: cả phần bạn gửi vào lẫn phần AI viết ra, trong đó phần viết ra thường đắt hơn.
+    </p>
+    <p class="rounded-xl border border-primary/20 bg-primary-soft px-5 py-4 text-sm leading-7 text-primary-dark">
+      <strong>Ví dụ (giá giả định):</strong> 1 triệu token gửi vào giá 20.000đ, 1 triệu token viết ra giá 100.000đ. Mỗi tháng có 10.000 câu hỏi, mỗi câu gửi vào 300 token và viết ra 100 token.<br />
+      Gửi vào: 3 triệu token → 60.000đ. Viết ra: 1 triệu token → 100.000đ. <strong>Tổng: 160.000đ mỗi tháng.</strong>
+    </p>
+
+    <h3>Context window: mặt bàn làm việc của AI</h3>
+    <p>
+      <strong>Context window</strong> (cửa sổ ngữ cảnh) là lượng token tối đa AI xử lý được trong một lần. Nó giống mặt bàn làm việc: prompt, tài liệu, lịch sử trò chuyện và cả câu trả lời đều phải nằm vừa trên bàn. Đầy bàn thì phải bỏ bớt.
+    </p>
+    <p>
+      Đây là lý do trò chuyện quá dài thì AI có thể “quên” điều bạn dặn lúc đầu. Cách xử lý: mở cuộc trò chuyện mới kèm bản tóm tắt, và chỉ đưa phần tài liệu liên quan. RAG ở bài 2 cũng làm đúng việc đó: chỉ lấy vài đoạn cần thiết, không dán cả kho tài liệu.
+    </p>
+
+    <h3>Temperature: nút chỉnh độ “bay bổng”</h3>
+    <DataTable
+      head={['Temperature', 'AI trả lời thế nào', 'Hợp với']}
+      rows={[
+        ['**Thấp**', 'Ổn định, hỏi lại vẫn ra gần giống nhau', 'Trích thông tin từ hóa đơn, phân loại, trả lời chính sách'],
+        ['**Cao**', 'Đa dạng, mỗi lần một kiểu', 'Nghĩ slogan, đặt tên, viết truyện'],
+      ]}
+      minWidth={540}
+    />
+    <Callout tone="warn" title="Bẫy: temperature thấp không có nghĩa là đúng">
+      Temperature thấp chỉ làm câu trả lời <strong>ổn định</strong> hơn. Nếu AI đang hiểu sai, nó sẽ sai giống nhau ở mọi lần. Muốn đúng thì phải có tài liệu đúng và có người kiểm tra.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="system-prompt" number="5" title="System prompt: nội quy của chatbot">
+    <p>
+      Khi công ty làm chatbot, có một phần chỉ dẫn viết sẵn mà khách thường không thấy, gọi là <strong>system prompt</strong>. Nó giống nội quy phát cho nhân viên trước khi ra quầy. Câu khách gõ vào là <strong>user prompt</strong>.
+    </p>
+    <DataTable
+      head={['', 'System prompt', 'User prompt']}
+      rows={[
+        ['Ai viết', 'Công ty làm ra chatbot', 'Khách hàng'],
+        ['Khi nào', 'Viết một lần, áp dụng cho mọi cuộc trò chuyện', 'Mỗi lần hỏi'],
+        ['Ví dụ', '“Chỉ trả lời về khóa học. Luôn lịch sự. Không biết thì mời gặp tư vấn viên.”', '“Lớp tối thứ Bảy còn chỗ không?”'],
+      ]}
+      minWidth={560}
+    />
+    <p>
+      Nội quy viết bằng chữ vẫn có thể bị kẻ xấu lừa vượt qua (prompt injection, bài 3). Vì vậy không để mật khẩu hay bí mật trong system prompt, và việc quan trọng phải chặn bằng <strong>quyền</strong>, không chỉ bằng lời dặn.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="sua-prompt" number="6" title="AI trả lời chưa ổn thì sửa thế nào?">
+    <p>Hiếm khi viết một lần là được ngay. Nhìn xem lỗi thuộc kiểu nào rồi sửa đúng chỗ đó:</p>
+    <DataTable
+      head={['AI bị lỗi', 'Cách sửa']}
+      rows={[
+        ['Trả lời chung chung', 'Thêm bối cảnh: cho ai, để làm gì'],
+        ['Quá dài, sai khuôn', 'Nói rõ định dạng, cho một ví dụ mẫu'],
+        ['Bỏ sót yêu cầu', 'Chia việc lớn thành từng bước, đánh số các yêu cầu'],
+        ['Bịa thông tin', 'Dán tài liệu vào, dặn chỉ dùng tài liệu đó và nêu nguồn'],
+        ['Không biết chuyện của công ty', 'Prompt không đủ: chuyển sang **RAG** (bài 2)'],
+        ['Dặn kỹ, có ví dụ rồi mà vẫn lệch khuôn', 'Lúc này mới nghĩ tới **fine-tuning** (bài 2)'],
+      ]}
+      minWidth={540}
+    />
+    <p>
+      Mỗi lần chỉ sửa <strong>một chỗ</strong>, rồi chấm lại trên cùng một bộ câu hỏi mẫu (golden set, bài 4). Sửa năm chỗ một lúc thì không biết chỗ nào có tác dụng.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="chon-dap-an" number="7" title="Cách chọn đáp án dạng này">
+    <DataTable
+      head={['Đề nói', 'Nghĩ tới']}
+      rows={[
+        ['“Đưa vài ví dụ vào câu lệnh”', 'Few-shot'],
+        ['“Yêu cầu suy luận từng bước”', 'Chain-of-thought'],
+        ['“Cần kết quả ổn định, trích thông tin, phân loại”', 'Temperature thấp'],
+        ['“Cần nhiều ý tưởng khác nhau”', 'Temperature cao'],
+        ['“Tài liệu quá dài”, “quên phần đầu cuộc trò chuyện”', 'Context window'],
+        ['“Tính chi phí gọi AI”', 'Token gửi vào + token viết ra, nhân số lượt'],
+      ]}
+      minWidth={500}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="8" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="C24" />
+    <Check id="C25" />
+    <Check id="C26" />
+    <Check id="C27" />
+    <Check id="C28" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="9" title="Tóm tắt bài 5">
+    <ul>
+      <li>Prompt tốt có năm phần: vai trò, bối cảnh, nhiệm vụ, định dạng, giới hạn.</li>
+      <li>Khó tả bằng lời thì cho ví dụ mẫu (few-shot). Bài nhiều bước thì yêu cầu làm từng bước (chain-of-thought).</li>
+      <li>Token là mẩu chữ AI đọc và viết, cũng là đơn vị tính tiền.</li>
+      <li>Context window là lượng token tối đa trong một lần: như mặt bàn, đầy thì phải bỏ bớt.</li>
+      <li>Temperature thấp thì ổn định, cao thì đa dạng. Thấp không có nghĩa là đúng.</li>
+      <li>System prompt là nội quy công ty viết sẵn cho chatbot; user prompt là câu khách gõ.</li>
+      <li>Thiếu kiến thức công ty thì dùng RAG. Dặn kỹ mà vẫn lệch khuôn mới nghĩ tới fine-tuning.</li>
+    </ul>
+  </ArticleSection>
+</ArticleShell>

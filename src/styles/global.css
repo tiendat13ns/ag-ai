@@ -224,3 +224,28 @@ body {
   color: var(--primary-foreground);
   background: var(--primary);
 }
+
+/* Phân số tử trên mẫu dưới, sinh từ {tử/mẫu} trong lib/fmt.ts */
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 0.2em;
+  vertical-align: middle;
+  font-size: 0.9em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.frac > span:last-child {
+  align-self: stretch;
+  border-top: 1.5px solid currentColor;
+  padding: 0 0.25em;
+  text-align: center;
+}
+
+/* Dấu ∩ và ∪ trong font chữ của site quá nhỏ, dùng font toán cho rõ */
+.set-op {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif;
+  font-size: 1.25em;
+  line-height: 1;
+}

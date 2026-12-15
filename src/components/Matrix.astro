@@ -1,0 +1,21 @@
+---
+// Vẽ một ma trận có dấu ngoặc. `row` / `col`: tô màu một hàng hoặc một cột (đếm từ 0).
+interface Props {
+  rows: (number | string)[][];
+  row?: number;
+  col?: number;
+}
+
+const { rows, row, col } = Astro.props;
+const label = `Ma trận ${rows.length} hàng ${rows[0].length} cột: ${rows.map((r) => r.join(', ')).join('; ')}`;
+---
+<span
+  role="img"
+  aria-label={label}
+  class="inline-grid gap-x-1 gap-y-1 rounded-lg border-x-2 border-primary/60 px-2 py-1 align-middle font-semibold text-ink"
+  style={`grid-template-columns:repeat(${rows[0].length},minmax(2.25rem,auto))`}
+>
+  {rows.map((r, i) => r.map((value, j) => (
+    <span class={`rounded-md px-2 py-0.5 text-center leading-7 ${i === row || j === col ? 'bg-primary-soft text-primary-dark' : ''}`}>{value}</span>
+  )))}
+</span>

@@ -1,0 +1,14 @@
+---
+// Công thức toán. Viết phân số bằng {tử/mẫu}, ví dụ "P(A) = {3/6}"; chỉ số trên ^{n}, chỉ số dưới _{1}. `block` thì hiện thành khung riêng một dòng.
+import { fmt } from '../lib/fmt';
+
+interface Props {
+  text: string;
+  block?: boolean;
+}
+
+const { text, block = false } = Astro.props;
+---
+{block
+  ? <p class="overflow-x-auto rounded-xl border border-primary/20 bg-primary-soft px-5 py-4 text-center text-lg font-semibold text-primary-dark" set:html={fmt(text)} />
+  : <span class="font-semibold text-ink" set:html={fmt(text)} />}

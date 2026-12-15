@@ -1,0 +1,173 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+---
+<ArticleShell slug="lap-luan-so-lieu">
+  <ArticleSection id="vi-sao" number="1" title="Nghe hợp lý chưa chắc đã đúng">
+    <p>
+      AI viết rất trôi chảy, quảng cáo và báo cáo thì đầy con số đẹp. Muốn không bị lừa, bạn cần hai thói quen: hỏi <strong>“từ ý này có suy ra được ý kia không?”</strong> và <strong>“con số này so với cái gì?”</strong>.
+    </p>
+    <p>
+      Trong đề, đây là các câu logic (Module D) và câu tính nhanh (Module A). Chúng không cần học thuộc nhiều, chỉ cần nhận ra bẫy. Bài này dùng toàn ví dụ đời thường, phép tính chỉ có cộng trừ nhân chia.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="neu-thi" number="2" title="Câu “Nếu… thì…”">
+    <p>
+      Lấy câu: <strong>“Nếu trời mưa thì sân ướt.”</strong> Từ câu này người ta hay suy ra ba câu khác, nhưng chỉ một câu chắc chắn đúng theo:
+    </p>
+    <DataTable
+      head={['Câu suy ra', 'Đúng theo không?', 'Vì sao']}
+      rows={[
+        ['Sân **không** ướt thì trời **không** mưa', '**Có**', 'Nếu đã mưa thì sân phải ướt rồi'],
+        ['Sân ướt thì trời mưa', 'Không', 'Có thể ai đó vừa rửa sân'],
+        ['Trời không mưa thì sân không ướt', 'Không', 'Vẫn có thể ướt vì rửa sân'],
+      ]}
+      minWidth={540}
+    />
+    <p class="rounded-xl border border-primary/20 bg-primary-soft px-5 py-4 text-sm font-semibold leading-7 text-primary-dark">
+      Mẹo nhớ: muốn có câu tương đương thì ĐẢO hai vế và PHỦ ĐỊNH cả hai. Chỉ làm một trong hai việc là sai.
+    </p>
+    <p>
+      Câu tương đương đó gọi là <strong>phản đảo</strong>. Gặp câu nhiều thuật ngữ trong đề, cứ thay bằng “mưa” và “sân ướt” rồi nghĩ lại.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="phu-dinh" number="3" title="Phủ định cho đúng">
+    <p>
+      Phủ định một câu là nói điều <strong>vừa đủ để câu đó sai</strong>. Có người nói “Mọi nhân viên đều đi trễ”. Muốn chứng minh câu này sai, bạn chỉ cần tìm <strong>một người</strong> không đi trễ, không cần chứng minh tất cả đều đúng giờ.
+    </p>
+    <DataTable
+      head={['Câu gốc', 'Phủ định đúng', 'Hay chọn nhầm']}
+      rows={[
+        ['**Mọi** nhân viên đều đi trễ', '**Có ít nhất một** người không đi trễ', 'Mọi nhân viên đều không đi trễ'],
+        ['**Có** người đi trễ', '**Không ai** đi trễ', 'Có người không đi trễ'],
+        ['An biết Excel **và** Word', 'An không biết Excel **hoặc** không biết Word', 'An không biết cả hai'],
+        ['An đi xe buýt **hoặc** xe máy', 'An không đi xe buýt **và** không đi xe máy', 'An không đi một trong hai'],
+      ]}
+      minWidth={620}
+    />
+    <p>Nhớ gọn: phủ định thì <strong>“mọi” đổi thành “có ít nhất một… không”</strong>, và <strong>“và” đổi thành “hoặc”</strong>, ngược lại cũng vậy.</p>
+  </ArticleSection>
+
+  <ArticleSection id="nguy-bien" number="4" title="Những kiểu lập luận sai hay gặp">
+    <p><strong>Ngụy biện</strong> là lập luận nghe có lý nhưng sai. Đề thường cho một câu rồi hỏi nó mắc lỗi gì:</p>
+    <DataTable
+      head={['Tên gọi', 'Ví dụ', 'Sai ở đâu']}
+      rows={[
+        ['Xảy ra sau nên cho là do (post hoc)', '“Đổi logo xong khách tăng, vậy là nhờ logo”', 'Có thể do mùa vụ, khuyến mãi (bài 4)'],
+        ['Nhầm tương quan với nhân quả', '“Tháng nào bán nhiều kem thì đuối nước nhiều, vậy kem gây đuối nước”', 'Cả hai cùng tăng vì trời nóng'],
+        ['Chỉ nhìn người thành công (survivorship bias)', '“Nhiều tỷ phú bỏ học, vậy bỏ học dễ giàu”', 'Không đếm những người bỏ học mà không giàu'],
+        ['Mẫu không đại diện (sampling bias)', '“Khảo sát trên Facebook: ai cũng thích mua hàng online”', 'Người không dùng mạng không có trong khảo sát'],
+        ['Công kích cá nhân (ad hominem)', '“Bạn mới vào làm, ý kiến đó sai rồi”', 'Chê người nói, không xét nội dung'],
+        ['Bóp méo ý người khác (strawman)', '“Nên kiểm tra kỹ câu AI viết” → “À, bạn muốn cấm AI chứ gì”', 'Dựng ra một ý khác dễ bác hơn'],
+        ['Chỉ cho hai lựa chọn (lưỡng phân giả)', '“Không dùng AI ngay thì phá sản”', 'Còn nhiều cách khác, ví dụ thử nhỏ trước'],
+      ]}
+      minWidth={700}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="phan-tram" number="5" title="Ba bẫy phần trăm">
+    <h3>Bẫy 1: chia cho số nào?</h3>
+    <p>Tăng hay giảm bao nhiêu phần trăm thì luôn chia cho <strong>số cũ</strong>. Học phí từ 2 triệu lên 2,5 triệu là tăng 0,5 triệu, lấy 0,5 chia 2 được <strong>25%</strong>.</p>
+
+    <h3>Bẫy 2: giảm giá hai lần</h3>
+    <p>
+      Áo 100.000đ giảm 50%, rồi giảm thêm 20%. Không phải giảm 70%. Lần đầu còn 50.000đ, lần sau giảm 20% <strong>của 50.000đ</strong> nên còn 40.000đ. Tổng cộng giảm <strong>60%</strong>.
+    </p>
+
+    <h3>Bẫy 3: phần trăm và điểm phần trăm</h3>
+    <p>
+      Tỉ lệ khách đăng ký từ 10% lên 15%. Nói “tăng 5 <strong>điểm phần trăm</strong>” là đúng, nói “tăng <strong>50%</strong> so với trước” cũng đúng, vì 5 chia 10 là một nửa. Nhưng nói “tăng 5%” là sai. Quảng cáo thường chọn cách nói nghe to hơn.
+    </p>
+    <Callout tone="tip" title="Mẹo khi đề không cho số cụ thể">
+      Tự giả sử giá ban đầu là <strong>100</strong> rồi tính từng bước. Kết quả cuối cùng cho thấy ngay tăng giảm bao nhiêu phần trăm.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="trung-binh" number="6" title="Trung bình và trung vị">
+    <p>Một nhóm năm người có lương mỗi tháng: 8, 9, 10, 11 và 62 triệu.</p>
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">TRUNG BÌNH (MEAN)</p>
+        <p class="mt-3 font-semibold text-ink">Cộng hết rồi chia đều: 100 ÷ 5 = 20 triệu</p>
+        <p class="mt-2 text-sm leading-6">Bốn trong năm người còn chưa được 12 triệu. Một người lương cao đã kéo con số lên.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">TRUNG VỊ (MEDIAN)</p>
+        <p class="mt-3 font-semibold text-ink">Xếp từ thấp tới cao, lấy người đứng giữa: 10 triệu</p>
+        <p class="mt-2 text-sm leading-6">Sát với đa số hơn, không bị một người quá khác biệt kéo lệch.</p>
+      </div>
+    </div>
+    <p>
+      Khi có vài con số lớn hoặc nhỏ bất thường (lương, giá nhà, thời gian chờ), <strong>trung vị</strong> phản ánh tình hình chung tốt hơn. Nhớ <strong>xếp thứ tự trước</strong> khi lấy số ở giữa. Nếu có chẵn số thì lấy trung bình của hai số giữa.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="dung-99" number="7" title="“Đúng 99%” mà vẫn báo nhầm nhiều">
+    <p>
+      Một bệnh hiếm, 100 người mới có 1 người mắc. Một AI phát hiện được 99% người bệnh, nhưng báo nhầm 5% người khỏe. Bạn bị AI báo “có bệnh”. Khả năng bạn bệnh thật là bao nhiêu? Đừng vội nói 99%, hãy đếm trên 10.000 người:
+    </p>
+    <DataTable
+      head={['', 'Số người', 'AI báo “có bệnh”']}
+      rows={[
+        ['Thật sự bệnh', '100', '99'],
+        ['Khỏe mạnh', '9.900', '495 (báo nhầm)'],
+        ['**Tổng**', '10.000', '**594**'],
+      ]}
+      minWidth={420}
+    />
+    <p class="rounded-xl border border-primary/20 bg-primary-soft px-5 py-4 text-sm font-semibold leading-7 text-primary-dark">
+      Trong 594 người bị báo bệnh, chỉ 99 người bệnh thật: 99 ÷ 594 ≈ 17%.
+    </p>
+    <p>
+      Lý do: người khỏe đông hơn rất nhiều, nên báo nhầm một phần nhỏ trong số họ vẫn ra nhiều người. Đây là <strong>bẫy tỉ lệ nền</strong>: điều cần tìm càng hiếm thì báo nhầm càng chiếm phần lớn. Vì vậy AI báo “có bệnh” thì cần đi khám thêm, chưa phải kết luận.
+    </p>
+    <Callout tone="warn" title="Bẫy tương tự: AI “đúng 99,5%” mà vô dụng">
+      Cứ 1.000 giao dịch có 5 giao dịch gian lận. Một AI lười luôn nói “không gian lận” vẫn đúng 995 trên 1.000 lần, tức 99,5%, nhưng <strong>không bắt được vụ nào</strong>. Tỉ lệ đúng chung gọi là <strong>accuracy</strong>. Khi điều cần tìm rất hiếm, đừng tin accuracy, hãy hỏi “bắt được bao nhiêu vụ?” (<strong>recall</strong>, bài 2).
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="chon-dap-an" number="8" title="Cách làm nhanh dạng này">
+    <DataTable
+      head={['Gặp câu', 'Làm ngay']}
+      rows={[
+        ['“Nếu… thì…”, hỏi câu tương đương', 'Đảo hai vế và phủ định cả hai'],
+        ['Phủ định của “mọi…”', 'Tìm câu có “ít nhất một… không”'],
+        ['“Từ khi có X thì Y tăng”', 'Nghĩ tới nguyên nhân khác, cần so hai nhóm (A/B test, bài 4)'],
+        ['Tăng giảm phần trăm', 'Chia cho số cũ; nhiều lần thì giả sử ban đầu là 100'],
+        ['Có một con số quá lớn hoặc quá nhỏ', 'Dùng trung vị'],
+        ['Bệnh hiếm, gian lận hiếm', 'Đếm trên 1.000 hoặc 10.000 người'],
+      ]}
+      minWidth={540}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích. Câu tính toán thì lấy giấy ra tính trước.</p>
+    <Check id="D13" />
+    <Check id="D2" />
+    <Check id="D14" />
+    <Check id="D15" />
+    <Check id="A1" />
+    <Check id="A11" />
+    <Check id="A12" />
+    <Check id="A5" />
+    <Check id="C1" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài 6">
+    <ul>
+      <li>“Nếu mưa thì sân ướt” tương đương “sân không ướt thì không mưa”. Sân ướt chưa chắc do mưa.</li>
+      <li>Phủ định của “mọi” là “có ít nhất một… không”. Phủ định thì “và” đổi thành “hoặc”.</li>
+      <li>Xảy ra sau, hay cùng tăng cùng giảm, đều chưa chắc là nguyên nhân.</li>
+      <li>Đừng chỉ nhìn người thành công, và hỏi xem khảo sát đã bỏ sót ai.</li>
+      <li>Phần trăm thay đổi chia cho số cũ. Giảm 50% rồi giảm 20% là giảm 60%.</li>
+      <li>Có số bất thường thì trung vị đáng tin hơn trung bình.</li>
+      <li>Điều cần tìm càng hiếm thì báo nhầm càng nhiều. Đếm trên 10.000 người là thấy.</li>
+    </ul>
+  </ArticleSection>
+</ArticleShell>

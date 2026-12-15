@@ -1,0 +1,214 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Formula from '../../components/Formula.astro';
+
+const rules = [
+  { name: 'A và B (khi độc lập)', formula: 'P(A ∩ B) = P(A) × P(B)', example: 'Tung hai đồng xu, cả hai đều ngửa', calc: '{1/2} × {1/2} = {1/4}' },
+  { name: 'A hoặc B', formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B)', example: 'Gieo xúc xắc ra 1 hoặc 2', calc: '{1/6} + {1/6} − 0 = {1/3}' },
+  { name: 'Ít nhất một lần', formula: 'P(ít nhất một) = 1 − P(không lần nào)', example: 'Tung hai đồng xu, ít nhất một ngửa', calc: '1 − {1/4} = {3/4}' },
+];
+const key = 'rounded-xl border border-primary/20 bg-primary-soft px-5 py-4 text-sm font-semibold leading-7 text-primary-dark';
+---
+<ArticleShell slug="toan-xac-suat">
+  <ArticleSection id="mo-dau" number="1" title="Toán trong đề không đáng sợ">
+    <p>
+      Module A (toán) chiếm khoảng 10–20 điểm trong các đề tham khảo. Số trong đề thường được chọn để <strong>tính tay</strong>: nếu bạn thấy mình đang chia ra một dãy số lẻ dài, nhiều khả năng đã đi nhầm đường.
+    </p>
+    <p>
+      Phần trăm, trung bình và trung vị đã có ở bài 6. Bài này học tiếp tỉ lệ, xác suất và độ lệch. Bài 8 học vector, ma trận và đạo hàm. Với mỗi dạng, hãy che lời giải lại và tự tính ra giấy trước.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="ti-le" number="2" title="Chia theo tỉ lệ và trung bình có trọng số">
+    <h3>Chia theo tỉ lệ</h3>
+    <p>
+      Hai người góp vốn theo tỉ lệ 4 : 3, lãi được 35 triệu. Chia thế nào? Cộng số phần lại: 4 + 3 = 7 phần. Một phần là 35 ÷ 7 = 5 triệu. Vậy một người được 4 × 5 = <strong>20 triệu</strong>, người kia 3 × 5 = <strong>15 triệu</strong>.
+    </p>
+
+    <h3>Trung bình có trọng số</h3>
+    <p>
+      Giữa kỳ được 6 điểm, tính 40%. Cuối kỳ được 8 điểm, tính 60%. Điểm tổng không phải (6 + 8) ÷ 2 = 7, vì cuối kỳ quan trọng hơn. Nhân mỗi điểm với phần của nó rồi cộng lại:
+    </p>
+    <p class={key}>6 × 40% + 8 × 60% = 2,4 + 4,8 = 7,2 điểm</p>
+
+    <h3>Bao lâu thì hoàn vốn?</h3>
+    <p>
+      Làm chatbot hết 120 triệu, mỗi tháng lời 20 triệu sau khi trừ chi phí chạy. Lấy tiền bỏ ra chia tiền lời mỗi tháng: 120 ÷ 20 = <strong>6 tháng</strong>.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="xac-suat" number="3" title="Xác suất là gì?">
+    <p>
+      <strong>Xác suất</strong> của việc A, viết là <strong>P(A)</strong>, cho biết A dễ xảy ra tới đâu, từ 0 (không thể) đến 1 (chắc chắn). Khi mọi trường hợp đều có khả năng như nhau, chỉ cần đếm:
+    </p>
+    <Formula block text="P(A) = {số trường hợp mình muốn/tổng số trường hợp}" />
+    <p>
+      Gieo một con xúc xắc, muốn ra số chẵn. Có 3 trường hợp mình muốn (2, 4, 6) trong 6 trường hợp, nên <Formula text="P(chẵn) = {3/6} = 0,5" />, tức 50%. Gần như mọi câu xác suất trong bài đều bắt đầu từ phép đếm này.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="ba-quy-tac" number="4" title="Ba quy tắc: “và”, “hoặc”, “ít nhất một”">
+    <p>Hai ký hiệu cần nhớ: <Formula text="∩" /> đọc là “và” (cả hai cùng xảy ra), <Formula text="∪" /> đọc là “hoặc” (xảy ra ít nhất một trong hai).</p>
+    <div class="grid gap-px overflow-hidden rounded-xl border border-border bg-border">
+      {rules.map((r) => (
+        <div class="bg-card px-5 py-4">
+          <p class="text-sm font-semibold text-primary">{r.name}</p>
+          <p class="mt-1 text-lg"><Formula text={r.formula} /></p>
+          <p class="mt-1 text-[0.9375rem]">{r.example}: <Formula text={r.calc} /></p>
+        </div>
+      ))}
+    </div>
+    <h3>“Và”: nhân thẳng khi hai việc không ảnh hưởng nhau</h3>
+    <p>
+      Đồng xu thứ nhất ra gì cũng không làm thay đổi đồng xu thứ hai. Hai việc như vậy gọi là <strong>độc lập</strong>, cứ nhân thẳng P(A) × P(B). Nếu việc trước làm thay đổi việc sau, phải tính lại số cho lần sau, xem mục 5.
+    </p>
+    <h3>“Hoặc”: coi chừng đếm trùng</h3>
+    <p>
+      Lớp có 30 bạn, 15 bạn thích toán, 12 bạn thích văn, trong đó 5 bạn thích cả hai. Số bạn thích toán hoặc văn không phải 15 + 12 = 27, vì 5 bạn đã bị đếm hai lần. Phải trừ bớt phần chung, chính là <Formula text="P(A ∩ B)" /> trong công thức:
+    </p>
+    <Formula block text="P(toán ∪ văn) = {15/30} + {12/30} − {5/30} = {22/30}" />
+    <p>Nếu A và B không thể cùng xảy ra, như xúc xắc không thể vừa ra 1 vừa ra 2, thì phần chung bằng 0 và chỉ cần cộng.</p>
+    <h3>“Ít nhất một”: tính ngược cho nhanh</h3>
+    <p>
+      Một chatbot trả lời sai 10% số câu, các câu không ảnh hưởng nhau. Hỏi 2 câu, khả năng có ít nhất một câu sai là bao nhiêu? Đi từ phía ngược lại, tính khả năng cả hai câu đều đúng trước:
+    </p>
+    <Formula block text="P(cả hai đúng) = 0,9 × 0,9 = 0,81" />
+    <Formula block text="P(ít nhất một sai) = 1 − 0,81 = 0,19" />
+    <Callout tone="tip" title="Thấy “ít nhất một” là tính ngược">
+      Đừng liệt kê “sai một câu, sai hai câu…”. Lấy 1 trừ đi khả năng <strong>không có lần nào</strong>, gần như luôn ngắn hơn.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="hoan-lai" number="5" title="Rút có trả lại và không trả lại">
+    <p>Hộp có 3 bi đỏ và 2 bi xanh. Rút lần lượt 2 viên, khả năng cả hai đều đỏ là bao nhiêu? Câu trả lời tùy vào việc có bỏ viên đầu trở lại hộp hay không:</p>
+    <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">CÓ TRẢ LẠI</p>
+        <p class="mt-3 text-lg"><Formula text="{3/5} × {3/5} = {9/25}" /></p>
+        <p class="mt-2 text-sm leading-6">Lần hai hộp vẫn y như cũ: 3 đỏ trong 5 viên.</p>
+      </div>
+      <div class="bg-card p-5">
+        <p class="text-xs font-bold text-primary">KHÔNG TRẢ LẠI</p>
+        <p class="mt-3 text-lg"><Formula text="{3/5} × {2/4} = {6/20} = {3/10}" /></p>
+        <p class="mt-2 text-sm leading-6">Đã lấy mất 1 viên đỏ, hộp còn 4 viên và chỉ 2 viên đỏ.</p>
+      </div>
+    </div>
+    <p>Đọc đề thấy “không hoàn lại” thì <strong>cả tử lẫn mẫu</strong> đều giảm 1 ở lần rút sau. Quên bước này là bẫy phổ biến nhất.</p>
+  </ArticleSection>
+
+  <ArticleSection id="dieu-kien" number="6" title="Xác suất có điều kiện: “trong số những người…”">
+    <p>Một cửa hàng có 100 khách trong ngày:</p>
+    <DataTable
+      head={['', 'Có mua', 'Không mua', 'Tổng']}
+      rows={[
+        ['Khách online', '30', '30', '60'],
+        ['Khách tại quầy', '10', '30', '40'],
+        ['**Tổng**', '40', '60', '100'],
+      ]}
+      minWidth={420}
+    />
+    <ul>
+      <li><strong>Trong số khách online</strong>, bao nhiêu phần có mua? Chỉ nhìn 60 khách online: <Formula text="P(mua | online) = {30/60} = 50%" />.</li>
+      <li><strong>Trong số khách có mua</strong>, bao nhiêu phần là khách online? Chỉ nhìn 40 khách có mua: <Formula text="P(online | mua) = {30/40} = 75%" />.</li>
+    </ul>
+    <p>
+      Cùng là 30 người, nhưng chia cho nhóm khác nhau thì ra kết quả khác nhau. Việc cần làm là tìm xem đề đang nói “trong số” nhóm nào, và <strong>chia cho đúng nhóm đó</strong>. Dấu gạch đứng đọc là “biết rằng”: P(mua | online) là xác suất mua, biết rằng khách online.
+    </p>
+    <Formula block text="P(A | B) = {P(A ∩ B)/P(B)}" />
+    <Callout tone="info" title="Câu xét nghiệm bệnh ở bài 6 chính là dạng này">
+      “Trong số người bệnh, bao nhiêu người bị báo dương tính” khác hẳn “trong số người dương tính, bao nhiêu người bệnh thật”. Cách đổi từ câu này sang câu kia gọi là <strong>định lý Bayes</strong>. Không cần nhớ công thức: lập bảng đếm trên 1.000 người như trên là ra.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="chon-nhom" number="7" title="Có bao nhiêu cách chọn?">
+    <p>Nhóm có 4 bạn: An, Bình, Chi, Dũng. Cần chọn 2 bạn. Hỏi trước: <strong>đổi chỗ hai bạn có thành cách khác không?</strong></p>
+    <DataTable
+      head={['', 'Một trưởng nhóm, một phó nhóm', 'Hai bạn đi họp']}
+      rows={[
+        ['Đổi chỗ', 'An trưởng, Bình phó **khác** Bình trưởng, An phó', 'An và Bình **cũng là** Bình và An'],
+        ['Cách tính', '4 × 3 = **12 cách**', '{4 × 3/2 × 1} = **6 cách**'],
+        ['Tên gọi', 'Chỉnh hợp (có thứ tự)', 'Tổ hợp (không thứ tự)'],
+      ]}
+      minWidth={580}
+    />
+    <p>
+      Số 4 × 3 là vì chọn bạn đầu có 4 cách, bạn sau còn 3 cách. Khi không cần thứ tự, mỗi cặp bị đếm 2 lần nên chia 2. Nếu chọn 3 bạn không cần thứ tự thì mỗi nhóm bị đếm 3 × 2 × 1 = 6 lần, phải chia 6. Số cách chọn k người trong n người, không cần thứ tự, viết là <strong>C(n, k)</strong>, nên ở đây C(4, 2) = 6.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="ky-vong" number="8" title="Giá trị kỳ vọng: tính trung bình thì được gì?">
+    <p>
+      Một trò quay thưởng giá vé 20.000đ, có 10% khả năng trúng 100.000đ, còn lại không được gì. Có nên chơi không? Nhân mỗi kết quả với khả năng của nó rồi cộng lại:
+    </p>
+    <p class={key}>100.000đ × 10% + 0đ × 90% = 10.000đ mỗi lượt</p>
+    <p>
+      Con số 10.000đ gọi là <strong>giá trị kỳ vọng</strong>: chơi thật nhiều lượt thì trung bình mỗi lượt nhận về chừng đó. Bỏ ra 20.000đ để trung bình nhận về 10.000đ, vậy mỗi lượt lỗ 10.000đ. Cách tính giống hệt trung bình có trọng số ở mục 2.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="do-lech" number="9" title="Độ lệch chuẩn: các số phân tán tới đâu?">
+    <p>
+      Hai quán cùng giao hàng trung bình 20 phút. Quán A luôn giao từ 19 tới 21 phút. Quán B lúc 5 phút, lúc 35 phút. Trung bình giống nhau, nhưng quán A đáng tin hơn nhiều. Con số đo mức phân tán đó là <strong>độ lệch chuẩn</strong>: càng nhỏ thì các số càng sát nhau.
+    </p>
+    <p>Tính thử với bốn số 2, 2, 6, 6:</p>
+    <ol>
+      <li><strong>Trung bình:</strong> 16 ÷ 4 = 4.</li>
+      <li><strong>Mỗi số cách trung bình bao nhiêu:</strong> −2, −2, 2, 2.</li>
+      <li><strong>Bình phương</strong> (nhân với chính nó) cho hết dấu âm: 4, 4, 4, 4.</li>
+      <li><strong>Lấy trung bình:</strong> 16 ÷ 4 = 4. Số này gọi là <strong>phương sai</strong>.</li>
+      <li><strong>Lấy căn bậc hai:</strong> √4 = 2. Đây là <strong>độ lệch chuẩn</strong>.</li>
+    </ol>
+    <p>Hai điều hay được hỏi thêm:</p>
+    <ul>
+      <li><strong>Quy tắc 68 – 95:</strong> với dữ liệu hình chuông (như chiều cao), khoảng 68% nằm trong một độ lệch chuẩn quanh trung bình, khoảng 95% nằm trong hai độ lệch chuẩn. Chiều cao trung bình 165 cm, độ lệch chuẩn 5 cm thì khoảng 95% số người cao từ 155 tới 175 cm.</li>
+      <li><strong>Khảo sát càng đông càng chính xác, nhưng tăng chậm.</strong> Muốn sai số giảm còn một nửa phải hỏi <strong>gấp 4</strong> số người, không phải gấp đôi. Muốn còn một phần ba thì phải gấp 9.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="lam-nhanh" number="10" title="Đề nói gì thì làm gì">
+    <DataTable
+      head={['Đề nói', 'Làm ngay']}
+      rows={[
+        ['“Theo tỉ lệ 4 : 3”', 'Cộng số phần, tìm giá trị một phần'],
+        ['“Chiếm 40%”, “hệ số 2”', 'Trung bình có trọng số: nhân rồi cộng'],
+        ['“Cả hai đều”', 'P(A) × P(B)'],
+        ['“Ít nhất một”', '1 − P(không lần nào)'],
+        ['“Không hoàn lại”', 'Lần sau bớt 1 ở cả tử và mẫu'],
+        ['“Biết rằng”, “trong số”', 'P(A | B) = {P(A ∩ B)/P(B)}'],
+        ['“Chọn 2 trong 4 người”', 'Không cần thứ tự thì dùng C(4, 2)'],
+        ['“Trung bình mỗi lượt được bao nhiêu”', 'Giá trị kỳ vọng'],
+      ]}
+      minWidth={500}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="11" title="Tự kiểm tra">
+    <p>Tính ra giấy trước, rồi chọn đáp án để xem lời giải.</p>
+    <Check id="A13" />
+    <Check id="A4" />
+    <Check id="A14" />
+    <Check id="A15" />
+    <Check id="A16" />
+    <Check id="A17" />
+    <Check id="A6" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="12" title="Tóm tắt bài 7">
+    <ul>
+      <li>Chia theo tỉ lệ: cộng số phần, tính một phần, rồi nhân lên.</li>
+      <li>Trung bình có trọng số: nhân mỗi số với phần của nó rồi cộng.</li>
+      <li>P(A) = số trường hợp mình muốn chia cho tổng số trường hợp.</li>
+      <li>“Và”, khi hai việc độc lập: <Formula text="P(A ∩ B) = P(A) × P(B)" />.</li>
+      <li>“Hoặc”: <Formula text="P(A ∪ B) = P(A) + P(B) − P(A ∩ B)" />.</li>
+      <li>“Ít nhất một”: 1 − P(không lần nào).</li>
+      <li>Không hoàn lại thì lần sau bớt 1 ở cả tử và mẫu.</li>
+      <li>“Trong số” nhóm nào thì chia cho nhóm đó.</li>
+      <li>Chọn không cần thứ tự thì phải chia bớt số lần đếm trùng.</li>
+      <li>Độ lệch chuẩn càng nhỏ, các số càng sát nhau. Sai số giảm một nửa cần mẫu gấp 4.</li>
+    </ul>
+  </ArticleSection>
+</ArticleShell>

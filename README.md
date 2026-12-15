@@ -13,7 +13,7 @@ npm run build     # xuất ra dist/
 ## Thêm một bài mới
 
 1. Tạo file `src/pages/bai-viet/<slug>.astro`. Chép `ai-chatbot-agent.astro` làm mẫu: bọc trong `<ArticleShell slug="...">`, mỗi mục là một `<ArticleSection id number title>`.
-2. Thêm một mục vào `lessons` trong `src/data/series.ts`. Bài sẽ tự hiện ở trang chủ và mục lục bên trái.
+2. Thêm một mục vào `lessons` trong `src/data/series.ts`. Điền `module` (A, B, C hoặc D) để bài tự hiện đúng nhóm ở trang chủ và mục lục bên trái.
 3. Ảnh để trong `public/images/<bai>/`, chèn bằng `<Figure>` kèm chú thích và nguồn.
 4. Câu hỏi tự kiểm tra: thêm vào `src/data/quiz.ts`, rồi chèn `<Check id="..." />`.
 

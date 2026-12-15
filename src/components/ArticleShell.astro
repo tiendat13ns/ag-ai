@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import Icon from './Icon.astro';
-import { findLesson, href, lessons } from '../data/series';
+import { findLesson, href, lessonGroups, lessons } from '../data/series';
 
 interface Props {
   slug: string;
@@ -27,19 +27,24 @@ const next = lessons[index + 1];
           <a class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-primary" href="/">
             Ôn thi AI Thực Chiến
           </a>
-          <ul class="mt-4 border-l border-border">
-            {lessons.map((item) => (
-              <li>
-                <a
-                  class={`-ml-px block border-l-2 py-1.5 pl-4 pr-1 text-sm leading-5 transition-colors ${item.slug === slug ? 'border-primary font-medium text-primary' : 'border-transparent text-foreground/80 hover:text-ink'}`}
-                  href={href(item.slug)}
-                  aria-current={item.slug === slug ? 'page' : undefined}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {lessonGroups.filter((g) => g.lessons.length).map((g) => (
+            <div class="mt-5">
+              <a class="text-xs font-semibold text-ink transition-colors hover:text-primary" href={g.href}>Module {g.key} · {g.name}</a>
+              <ul class="mt-2 border-l border-border">
+                {g.lessons.map((item) => (
+                  <li>
+                    <a
+                      class={`-ml-px block border-l-2 py-1.5 pl-4 pr-1 text-sm leading-5 transition-colors ${item.slug === slug ? 'border-primary font-medium text-primary' : 'border-transparent text-foreground/80 hover:text-ink'}`}
+                      href={href(item.slug)}
+                      aria-current={item.slug === slug ? 'page' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       </aside>
 

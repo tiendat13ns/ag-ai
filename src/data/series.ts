@@ -1,6 +1,9 @@
 // Danh sách bài học. Mỗi ngày học thêm một bài: tạo file trong src/pages/bai-viet/ rồi thêm một mục vào đây.
+import { moduleNames, type ModuleKey } from './quiz';
+
 export type Lesson = {
   slug: string;
+  module: ModuleKey; // module chính của bài trong đề thi
   label: string; // tên ngắn hiện ở mục lục bên trái
   title: string;
   description: string;
@@ -13,6 +16,7 @@ export type Lesson = {
 export const lessons: Lesson[] = [
   {
     slug: 'ai-chatbot-agent',
+    module: 'C',
     label: 'Bài 1 · AI, chatbot và AI agent',
     title: 'AI, chatbot và AI agent là gì?',
     description:
@@ -24,6 +28,7 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'rag-fine-tune',
+    module: 'C',
     label: 'Bài 2 · RAG, fine-tuning và train model',
     title: 'RAG, fine-tuning hay train model: doanh nghiệp nên chọn cách nào?',
     description:
@@ -35,6 +40,7 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'dung-ai-an-toan',
+    module: 'D',
     label: 'Bài 3 · Dùng AI an toàn và đúng mực',
     title: 'Dùng AI sao cho an toàn và đúng mực?',
     description:
@@ -46,6 +52,7 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'co-nen-dung-ai',
+    module: 'C',
     label: 'Bài 4 · Việc này có nên dùng AI không?',
     title: 'Việc này có nên dùng AI không?',
     description:
@@ -55,7 +62,71 @@ export const lessons: Lesson[] = [
     readTime: '13 phút đọc',
     tags: ['Tư duy sản phẩm', 'Đo lường', 'Triển khai'],
   },
+  {
+    slug: 'viet-prompt',
+    module: 'C',
+    label: 'Bài 5 · Viết prompt cho AI làm đúng ý',
+    title: 'Viết prompt thế nào để AI làm đúng ý?',
+    description:
+      'Năm phần của một prompt tốt, cách cho AI xem ví dụ mẫu, cách sửa khi AI trả lời chưa ổn, và ba từ khóa hay gặp trong đề: token, context window, temperature.',
+    eyebrow: 'Bài 5',
+    date: '15/12/2026',
+    readTime: '12 phút đọc',
+    tags: ['Prompt', 'Token', 'Temperature'],
+  },
+  {
+    slug: 'lap-luan-so-lieu',
+    module: 'D',
+    label: 'Bài 6 · Lập luận và đọc số liệu',
+    title: 'Lập luận và đọc số liệu thế nào để không bị lừa?',
+    description:
+      'Câu “nếu… thì…”, cách phủ định cho đúng, những kiểu lập luận sai hay gặp, bẫy phần trăm, trung bình và trung vị, và vì sao AI “đúng 99%” vẫn báo nhầm nhiều.',
+    eyebrow: 'Bài 6',
+    date: '15/12/2026',
+    readTime: '14 phút đọc',
+    tags: ['Logic', 'Ngụy biện', 'Số liệu'],
+  },
+  {
+    slug: 'toan-xac-suat',
+    module: 'A',
+    label: 'Bài 7 · Toán cơ bản 1: tỉ lệ và xác suất',
+    title: 'Toán cơ bản 1: tỉ lệ, xác suất và độ lệch',
+    description:
+      'Chia theo tỉ lệ, trung bình có trọng số, ba quy tắc xác suất “và”, “hoặc”, “ít nhất một”, rút không hoàn lại, giá trị kỳ vọng và độ lệch chuẩn.',
+    eyebrow: 'Bài 7',
+    date: '15/12/2026',
+    readTime: '15 phút đọc',
+    tags: ['Toán', 'Xác suất', 'Độ lệch chuẩn'],
+  },
+  {
+    slug: 'toan-ma-tran-dao-ham',
+    module: 'A',
+    label: 'Bài 8 · Toán cơ bản 2: ma trận và đạo hàm',
+    title: 'Toán cơ bản 2: vector, ma trận và đạo hàm',
+    description:
+      'Phần toán đứng sau AI, giải thích bằng chuyện đi chợ và đi xuống núi: tích vô hướng, cosine, nhân ma trận, định thức, đạo hàm và gradient descent.',
+    eyebrow: 'Bài 8',
+    date: '15/12/2026',
+    readTime: '16 phút đọc',
+    tags: ['Toán', 'Ma trận', 'Đạo hàm'],
+  },
 ];
+
+const moduleInfo: Record<ModuleKey, string> = {
+  A: 'Tỉ lệ, xác suất, ma trận, đạo hàm.',
+  B: 'Python, bảng dữ liệu, SQL.',
+  C: 'AI, chatbot, agent, RAG, viết prompt, dùng AI trong công việc.',
+  D: 'An toàn khi dùng AI, dữ liệu cá nhân, lập luận, đọc số liệu.',
+};
+
+// Bốn module của đề thi kèm các bài thuộc module đó. Dùng cho trang chủ, trang từng module và mục lục bên trái.
+export const lessonGroups = (['A', 'B', 'C', 'D'] as const).map((key) => ({
+  key,
+  href: `/module/${key.toLowerCase()}`,
+  name: moduleNames[key],
+  info: moduleInfo[key],
+  lessons: lessons.filter((l) => l.module === key),
+}));
 
 export function findLesson(slug: string) {
   const lesson = lessons.find((item) => item.slug === slug);
