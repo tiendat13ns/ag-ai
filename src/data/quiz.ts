@@ -246,6 +246,71 @@ export const questions: Question[] = [
     answer: 2,
     explanation: 'Số mới = 2 − 0,5 × (−3) = 2 + 1,5 = 3,5. Trừ một số âm là cộng. Chọn 0,5 là sai dấu, chọn 5 là quên nhân learning rate.',
   },
+  {
+    id: 'A22',
+    module: 'A',
+    question: 'Cho A = [[5, −1], [2, 3]] và B = [[2, −4], [1, 6]]. A − B bằng:',
+    options: [
+      '[[3, −5], [1, −3]]',
+      '[[3, 3], [1, −3]]',
+      '[[7, −5], [3, 9]]',
+      '[[3, 3], [1, 9]]',
+    ],
+    answer: 1,
+    explanation: 'Trừ từng ô: 5 − 2 = 3; −1 − (−4) = −1 + 4 = 3; 2 − 1 = 1; 3 − 6 = −3. Ra −5 ở ô thứ hai là quên rằng trừ số âm thành cộng. [[7, −5], [3, 9]] là kết quả của A + B.',
+  },
+  {
+    id: 'A23',
+    module: 'A',
+    question: 'Định thức của ma trận [[2, 0, 1], [1, 3, 2], [0, 1, 4]] bằng bao nhiêu?',
+    options: [
+      '25',
+      '24',
+      '21',
+      '29',
+    ],
+    answer: 2,
+    explanation: 'Đường chéo đi xuống: 2 × 3 × 4 + 0 × 2 × 0 + 1 × 1 × 1 = 25. Đường chéo đi lên: 0 × 3 × 1 + 1 × 2 × 2 + 4 × 1 × 0 = 4. Vậy det = 25 − 4 = 21. Chọn 25 là quên trừ phần đi lên, chọn 29 là cộng thay vì trừ, chọn 24 là chỉ nhân đường chéo chính.',
+  },
+  {
+    id: 'A24',
+    module: 'A',
+    question: 'Ma trận nghịch đảo của A = [[3, 5], [1, 2]] là:',
+    options: [
+      '[[2, −5], [−1, 3]]',
+      '[[3, −5], [−1, 2]]',
+      '[[2, 5], [1, 3]]',
+      'Không có nghịch đảo',
+    ],
+    answer: 0,
+    explanation: 'det A = 3 × 2 − 5 × 1 = 1, khác 0 nên có nghịch đảo. Đổi chỗ 3 và 2, đổi dấu 5 và 1, rồi chia cho 1: [[2, −5], [−1, 3]]. Đáp án thứ hai quên đổi chỗ, đáp án thứ ba quên đổi dấu.',
+  },
+  {
+    id: 'A25',
+    module: 'A',
+    question: 'Ma trận [[2, 6], [1, m]] KHÔNG có nghịch đảo khi m bằng bao nhiêu?',
+    options: [
+      '0',
+      '12',
+      '−3',
+      '3',
+    ],
+    answer: 3,
+    explanation: 'Không có nghịch đảo khi det = 0: 2 × m − 6 × 1 = 0, suy ra m = 3. Khi đó hàng trên (2, 6) gấp đôi hàng dưới (1, 3).',
+  },
+  {
+    id: 'A26',
+    module: 'A',
+    question: 'A và B là hai ma trận vuông cùng cỡ, det A = 3 và det B = −2. det(A × B) bằng bao nhiêu?',
+    options: [
+      '1',
+      '−6',
+      '6',
+      'Không đủ dữ kiện',
+    ],
+    answer: 1,
+    explanation: 'det(A × B) = det A × det B = 3 × (−2) = −6. Chọn 1 là cộng hai định thức, chọn 6 là bỏ quên dấu âm.',
+  },
 
   // ---------- Module B ----------
   {

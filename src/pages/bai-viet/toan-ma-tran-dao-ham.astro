@@ -8,86 +8,95 @@ import Matrix from '../../components/Matrix.astro';
 import Formula from '../../components/Formula.astro';
 
 const line = 'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-border bg-card px-5 py-4';
-// Các bước đi xuống của ví dụ f(w) = w², bắt đầu ở w = 5, bước 0,1
-const dots = [
-  { x: 350, y: 68.9, label: '5' },
-  { x: 320, y: 108.9, label: '4' },
-  { x: 296, y: 134.5, label: '3,2' },
+
+// Hình quy tắc Sarrus: 3 cột của ma trận, chép thêm 2 cột đầu sang bên phải
+const sarrus = [
+  [1, 2, 3, 1, 2],
+  [0, 1, 4, 0, 1],
+  [2, 1, 1, 2, 1],
 ];
+const colX = (j: number) => 50 + j * 70;
+const rowY = (i: number) => 55 + i * 60;
+const down = ['+1', '+16', '+0'];
+const up = ['−6', '−4', '−0'];
 ---
 <ArticleShell slug="toan-ma-tran-dao-ham">
-  <ArticleSection id="mo-dau" number="1" title="Vì sao AI cần phần toán này?">
-    <p>
-      Máy không hiểu chữ hay ảnh, nó chỉ tính với con số. Vì vậy câu chữ được đổi thành một dãy số (<strong>vector</strong>), nhiều dãy số xếp lại thành một bảng (<strong>ma trận</strong>), và máy “học” bằng cách chỉnh dần các con số cho bớt sai (nhờ <strong>đạo hàm</strong>).
-    </p>
-    <p>
-      Nghe to tát nhưng câu trong đề chủ yếu là nhân, cộng, trừ theo đúng thứ tự. Bài này chỉ dùng số nhỏ để bạn làm tay được.
-    </p>
-  </ArticleSection>
-
-  <ArticleSection id="vector" number="2" title="Vector: một dãy số có thứ tự">
-    <p>
-      Bạn mua 2 ly cà phê và 3 cái bánh. Viết gọn thành <strong>u = (2, 3)</strong>, đó là một vector. Thứ tự quan trọng: (3, 2) lại là 3 ly cà phê và 2 cái bánh. Embedding ở bài 2 cũng là vector, chỉ dài hơn nhiều.
-    </p>
-    <DataTable
-      head={['Phép tính', 'Cách làm', 'Ví dụ']}
-      rows={[
-        ['Cộng', 'Cộng từng vị trí', '(2, 3) + (1, 4) = (3, 7)'],
-        ['Nhân với một số', 'Nhân từng vị trí', '2 × (2, 3) = (4, 6)'],
-        ['Tích vô hướng', 'Nhân từng cặp rồi **cộng hết lại**', '(2, 3) · (10, 5) = 2 × 10 + 3 × 5 = **35**'],
-      ]}
-      minWidth={560}
-    />
-    <p>Với <Formula text="u = (u_{1}, u_{2})" /> và <Formula text="v = (v_{1}, v_{2})" />, số nhỏ ở dưới chỉ vị trí thứ nhất, thứ hai. Tích vô hướng viết là:</p>
-    <Formula block text="u · v = u_{1} × v_{1} + u_{2} × v_{2}" />
-    <p>
-      <strong>Tích vô hướng</strong> bạn vẫn làm mỗi lần tính tiền: số lượng (2, 3), đơn giá (10, 5) nghìn đồng, tổng tiền là 35 nghìn. Kết quả luôn là <strong>một con số</strong>, không phải một vector.
-    </p>
-  </ArticleSection>
-
-  <ArticleSection id="cosine" number="3" title="Cosine: hai vector giống nhau tới đâu?">
-    <p>
-      Hãy coi mỗi vector là một mũi tên. <strong>Cosine similarity</strong> đo hai mũi tên có cùng hướng không, kết quả từ −1 tới 1. RAG (bài 2) hay dùng con số này để tìm đoạn tài liệu gần nghĩa với câu hỏi.
-    </p>
-    <DataTable
-      head={['Cosine', 'Hai mũi tên', 'Hiểu là']}
-      rows={[
-        ['**1**', 'Cùng hướng', 'Rất giống nhau'],
-        ['**0**', 'Vuông góc', 'Không liên quan'],
-        ['**−1**', 'Ngược hướng', 'Trái ngược'],
-      ]}
-      minWidth={420}
-    />
-    <p><Formula text="|u|" /> là độ dài của u, tức bình phương từng số, cộng lại rồi lấy căn:</p>
-    <Formula block text="|u| = √(u_{1}² + u_{2}²)" />
-    <Formula block text="cos(u, v) = {u · v/|u| × |v|}" />
-    <p>Thử với u = (3, 4) và v = (4, 3):</p>
-    <ol>
-      <li><Formula text="u · v = 3 × 4 + 4 × 3 = 24" /></li>
-      <li><Formula text="|u| = √(3² + 4²) = √25 = 5" />, và <Formula text="|v| = √(4² + 3²) = 5" /></li>
-      <li><Formula text="cos(u, v) = {24/5 × 5} = 0,96" />. Rất gần 1, tức gần như cùng hướng.</li>
-    </ol>
-    <Callout tone="tip" title="Mẹo: u · v = 0 thì hai vector vuông góc">
-      Ví dụ (1, 2) · (2, −1) = 2 − 2 = 0. Không cần tính độ dài, cosine chắc chắn bằng 0.
-    </Callout>
-  </ArticleSection>
-
-  <ArticleSection id="ma-tran" number="4" title="Ma trận: một bảng số">
+  <ArticleSection id="ma-tran" number="1" title="Ma trận là gì?">
     <p><strong>Ma trận</strong> là các con số xếp thành hàng ngang và cột dọc, như một bảng Excel. Kích thước luôn đọc <strong>hàng trước, cột sau</strong>:</p>
     <div class={line}>
       <Matrix rows={[[2, 1, 5], [1, 3, 0]]} />
       <span>có 2 hàng, 3 cột: ma trận <strong>A</strong> cỡ <strong>2 × 3</strong></span>
     </div>
-    <p><strong>Chuyển vị</strong>, viết là <Formula text="A^{T}" />, là xoay hàng thành cột. A cỡ 2 × 3 thì <Formula text="A^{T}" /> cỡ 3 × 2:</p>
+    <p>Ô ở hàng i, cột j viết là <Formula text="a_{ij}" />. Trong ma trận trên, <Formula text="a_{13} = 5" /> (hàng 1, cột 3) và <Formula text="a_{21} = 1" /> (hàng 2, cột 1).</p>
+    <p>Hai loại hay gặp trong đề:</p>
+    <ul>
+      <li><strong>Ma trận vuông:</strong> số hàng bằng số cột. Cỡ 3 × 3 còn gọi là ma trận vuông cấp 3.</li>
+      <li><strong>Ma trận đơn vị</strong>, viết là <Formula text="I" />: đường chéo từ góc trên trái xuống góc dưới phải toàn số 1, các ô còn lại là 0. Nó giống số 1 trong phép nhân thường: <Formula text="A × I = A" />.</li>
+    </ul>
     <div class={line}>
-      <Matrix rows={[[2, 1, 5], [1, 3, 0]]} row={0} />
-      <span>→</span>
-      <Matrix rows={[[2, 1], [1, 3], [5, 0]]} col={0} />
+      <Formula text="I =" />
+      <Matrix rows={[[1, 0], [0, 1]]} cells={[[0, 0], [1, 1]]} />
+      <span>hoặc</span>
+      <Matrix rows={[[1, 0, 0], [0, 1, 0], [0, 0, 1]]} cells={[[0, 0], [1, 1], [2, 2]]} />
     </div>
-    <p>Cộng hai ma trận thì cộng từng ô, nên hai ma trận phải cùng kích thước.</p>
   </ArticleSection>
 
-  <ArticleSection id="nhan-ma-tran" number="5" title="Nhân hai ma trận">
+  <ArticleSection id="cong-tru" number="2" title="Cộng và trừ ma trận">
+    <p>
+      Một quán có hai chi nhánh. Mỗi hàng là một chi nhánh, cột 1 là số ly cà phê, cột 2 là số bánh bán được. Bảng A là buổi sáng, bảng B là buổi chiều. Muốn biết cả ngày bán bao nhiêu, bạn cộng <strong>từng ô cùng vị trí</strong>:
+    </p>
+    <div class={line}>
+      <Formula text="A + B =" />
+      <Matrix rows={[[1, 2], [3, 4]]} cells={[[0, 0]]} />
+      <span>+</span>
+      <Matrix rows={[[2, 0], [1, 2]]} cells={[[0, 0]]} />
+      <span>=</span>
+      <Matrix rows={[[3, 2], [4, 6]]} cells={[[0, 0]]} />
+    </div>
+    <p>Phép trừ cũng làm từng ô như vậy:</p>
+    <div class={line}>
+      <Formula text="A − B =" />
+      <Matrix rows={[[1, 2], [3, 4]]} cells={[[0, 0]]} />
+      <span>−</span>
+      <Matrix rows={[[2, 0], [1, 2]]} cells={[[0, 0]]} />
+      <span>=</span>
+      <Matrix rows={[['−1', 2], [2, 2]]} cells={[[0, 0]]} />
+    </div>
+    <p><strong>Điều kiện:</strong> hai ma trận phải cùng kích thước. Cỡ 2 × 3 không cộng được với cỡ 3 × 2, vì có ô không tìm được ô cùng vị trí.</p>
+    <p>Phép cộng đổi chỗ được: <Formula text="A + B = B + A" />. Phép trừ thì không.</p>
+    <Callout tone="warn" title="Bẫy dấu: trừ một số âm là cộng">
+      Ô của A là 3, ô của B là −2 thì kết quả là 3 − (−2) = <strong>5</strong>, không phải 1.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="nhan-mot-so" number="3" title="Nhân, chia ma trận với một số">
+    <p>Nhân <strong>mọi ô</strong> với số đó:</p>
+    <div class={line}>
+      <span>3 ×</span>
+      <Matrix rows={[[1, '−2'], [0, 4]]} />
+      <span>=</span>
+      <Matrix rows={[[3, '−6'], [0, 12]]} />
+    </div>
+    <p>Chia cho một số thì chia mọi ô. Chia cho 2 cũng là nhân với <Formula text="{1/2}" />:</p>
+    <div class={line}>
+      <Formula text="{1/2} ×" />
+      <Matrix rows={[[4, 6], [2, 0]]} />
+      <span>=</span>
+      <Matrix rows={[[2, 3], [1, 0]]} />
+    </div>
+    <p>Đề hay ghép các phép lại, ví dụ tính <Formula text="2A − B" /> với A và B ở mục 2. Nhân mọi ô của A với 2 trước, rồi mới trừ B:</p>
+    <div class={line}>
+      <Formula text="2A − B =" />
+      <Matrix rows={[[2, 4], [6, 8]]} />
+      <span>−</span>
+      <Matrix rows={[[2, 0], [1, 2]]} />
+      <span>=</span>
+      <Matrix rows={[[0, 4], [5, 6]]} />
+    </div>
+  </ArticleSection>
+
+  <ArticleSection id="nhan-ma-tran" number="4" title="Nhân hai ma trận">
+    <p>Nhân hai ma trận <strong>không phải</strong> là nhân từng ô cùng vị trí. Làm theo hai bước.</p>
     <h3>Bước 1: xem có nhân được không</h3>
     <p>Viết hai kích thước cạnh nhau. <strong>Hai số ở giữa phải bằng nhau</strong>, hai số ở ngoài là kích thước kết quả:</p>
     <Formula block text="(m × k) · (k × n) → (m × n)" />
@@ -95,168 +104,277 @@ const dots = [
       head={['Phép nhân', 'Hai số ở giữa', 'Kết quả']}
       rows={[
         ['(2 × 3) · (3 × 4)', '3 = 3', 'Được, ra ma trận 2 × 4'],
+        ['(2 × 3) · (3 × 1)', '3 = 3', 'Được, ra ma trận 2 × 1'],
         ['(2 × 3) · (2 × 4)', '3 ≠ 2', 'Không nhân được'],
       ]}
       minWidth={480}
     />
     <h3>Bước 2: lấy hàng nhân cột</h3>
-    <p>Mỗi ô của kết quả là tích vô hướng của <strong>một hàng bên trái</strong> với <strong>một cột bên phải</strong>. Gọi kết quả là C = A × B. Ô ở hàng i, cột j viết là <Formula text="c_{ij}" />. Phần tô màu dưới đây cho ra <Formula text="c_{11}" />:</p>
+    <p>Gọi kết quả là C = A × B. Muốn có ô <Formula text="c_{11}" />, lấy <strong>hàng 1 của A</strong> và <strong>cột 1 của B</strong>, nhân từng cặp rồi cộng lại:</p>
     <div class={line}>
       <Matrix rows={[[1, 2], [3, 4]]} row={0} />
       <span>×</span>
       <Matrix rows={[[2, 0], [1, 2]]} col={0} />
       <span>=</span>
-      <Matrix rows={[[4, 4], [10, 8]]} />
+      <Matrix rows={[[4, 4], [10, 8]]} cells={[[0, 0]]} />
     </div>
     <DataTable
       head={['Ô', 'Hàng của A', 'Cột của B', 'Tính']}
       rows={[
-        ['c_{11}', '(1, 2)', '(2, 1)', '1 × 2 + 2 × 1 = **4**'],
-        ['c_{12}', '(1, 2)', '(0, 2)', '1 × 0 + 2 × 2 = **4**'],
-        ['c_{21}', '(3, 4)', '(2, 1)', '3 × 2 + 4 × 1 = **10**'],
-        ['c_{22}', '(3, 4)', '(0, 2)', '3 × 0 + 4 × 2 = **8**'],
+        ['c_{11}', 'hàng 1: (1, 2)', 'cột 1: (2, 1)', '1 × 2 + 2 × 1 = **4**'],
+        ['c_{12}', 'hàng 1: (1, 2)', 'cột 2: (0, 2)', '1 × 0 + 2 × 2 = **4**'],
+        ['c_{21}', 'hàng 2: (3, 4)', 'cột 1: (2, 1)', '3 × 2 + 4 × 1 = **10**'],
+        ['c_{22}', 'hàng 2: (3, 4)', 'cột 2: (0, 2)', '3 × 0 + 4 × 2 = **8**'],
       ]}
       minWidth={560}
     />
-    <Callout tone="warn" title="Bẫy: đổi chỗ là ra kết quả khác">
-      Với số thường, 2 × 3 bằng 3 × 2. Với ma trận thì nói chung <strong>A × B ≠ B × A</strong>. Đổi chỗ hai ma trận ở trên, ô đầu tiên thành 2 × 1 + 0 × 3 = 2, không còn là 4.
+    <p>Ma trận không vuông cũng làm y như vậy. Cỡ (2 × 3) · (3 × 1) ra 2 × 1:</p>
+    <div class={line}>
+      <Matrix rows={[[2, 1, 5], [1, 3, 0]]} row={0} />
+      <span>×</span>
+      <Matrix rows={[[1], [2], [3]]} col={0} />
+      <span>=</span>
+      <Matrix rows={[[19], [7]]} cells={[[0, 0]]} />
+    </div>
+    <ul>
+      <li>Ô trên: 2 × 1 + 1 × 2 + 5 × 3 = 19</li>
+      <li>Ô dưới: 1 × 1 + 3 × 2 + 0 × 3 = 7</li>
+    </ul>
+    <Callout tone="warn" title="Bẫy 1: đổi chỗ là ra kết quả khác">
+      Với số thường, 2 × 3 bằng 3 × 2. Với ma trận thì nói chung <strong>A × B ≠ B × A</strong>. Với A và B ở trên, ô đầu tiên của B × A là 2 × 1 + 0 × 3 = 2, không còn là 4.
+    </Callout>
+    <Callout tone="warn" title="Bẫy 2: A² không phải bình phương từng ô">
+      A² là A × A, vẫn lấy hàng nhân cột. Với A ở trên, ô đầu tiên của A² là 1 × 1 + 2 × 3 = <strong>7</strong>, không phải 1² = 1.
     </Callout>
   </ArticleSection>
 
-  <ArticleSection id="dinh-thuc" number="6" title="Định thức: một con số tóm tắt ma trận vuông">
-    <p>Ma trận vuông là ma trận có số hàng bằng số cột. Với ma trận 2×2, <strong>định thức</strong> (viết là det A) tính bằng cách nhân chéo rồi trừ:</p>
+  <ArticleSection id="chuyen-vi" number="5" title="Chuyển vị: đổi hàng thành cột">
+    <p><strong>Chuyển vị</strong> của A viết là <Formula text="A^{T}" />. Hàng 1 thành cột 1, hàng 2 thành cột 2. Cỡ 2 × 3 thành cỡ 3 × 2:</p>
     <div class={line}>
-      <Matrix rows={[['a', 'b'], ['c', 'd']]} />
+      <Matrix rows={[[2, 1, 5], [1, 3, 0]]} row={0} />
+      <span>→</span>
+      <Matrix rows={[[2, 1], [1, 3], [5, 0]]} col={0} />
+    </div>
+    <p>Chuyển vị của một tích thì phải <strong>đảo thứ tự</strong>:</p>
+    <Formula block text="(A × B)^{T} = B^{T} × A^{T}" />
+  </ArticleSection>
+
+  <ArticleSection id="dinh-thuc" number="6" title="Tính det của ma trận 2 × 2">
+    <p><strong>Định thức</strong> của A, viết là <strong>det A</strong> hoặc |A|, là một con số tính ra từ ma trận. Chỉ ma trận <strong>vuông</strong> mới có det.</p>
+    <p>Với ma trận 2 × 2: nhân hai ô trên đường chéo chính (tô màu), rồi trừ tích của hai ô còn lại:</p>
+    <div class={line}>
+      <Matrix rows={[['a', 'b'], ['c', 'd']]} cells={[[0, 0], [1, 1]]} />
       <Formula text="det A = a × d − b × c" />
     </div>
     <div class={line}>
-      <Matrix rows={[[5, 2], [1, 3]]} />
+      <Matrix rows={[[5, 2], [1, 3]]} cells={[[0, 0], [1, 1]]} />
       <Formula text="det A = 5 × 3 − 2 × 1 = 13" />
     </div>
-    <p><strong>Nghịch đảo</strong> của A, viết là <Formula text="A^{−1}" />, dùng để “đi ngược” phép nhân. Đề hay hỏi khi nào có nghịch đảo: </p>
-    <Formula block text="det A ≠ 0 ⇔ có A^{−1}" />
-    <p>Dấu ⇔ đọc là “khi và chỉ khi”. Ví dụ ma trận có hàng trên gấp đôi hàng dưới:</p>
-    <div class={line}>
-      <Matrix rows={[[2, 4], [1, 2]]} />
-      <span><Formula text="det A = 2 × 2 − 4 × 1 = 0" />, nên không có nghịch đảo</span>
-    </div>
-    <h3>Nhân cả ma trận với một số</h3>
-    <p>Nhân mọi ô với k thì định thức không chỉ gấp k lần. Ma trận có n hàng, n cột thì phải nhân k tới n lần:</p>
-    <Formula block text="det(k × A) = k^{n} × det A" />
-    <p>Với k = 3: ma trận 2 × 2 có định thức gấp 3² = <strong>9 lần</strong>, ma trận 3 × 3 gấp 3³ = <strong>27 lần</strong>.</p>
     <Callout tone="warn" title="Bẫy dấu âm">
-      Nếu b hoặc c là số âm, phép trừ biến thành phép cộng. Viết đủ dấu ngoặc ra giấy: 4 × 1 − (−3) × 2 = 4 + 6, không phải 4 − 6.
+      Nếu b hoặc c là số âm, phép trừ biến thành phép cộng. Viết đủ dấu ngoặc ra giấy: 4 × 1 − (−3) × 2 = 4 + 6 = 10, không phải 4 − 6.
     </Callout>
   </ArticleSection>
 
-  <ArticleSection id="dao-ham" number="7" title="Đạo hàm: đang dốc lên hay dốc xuống?">
-    <p>
-      Bạn đạp xe trên đồi. <strong>Đạo hàm</strong> của f(x), viết là <strong>f′(x)</strong>, cho biết tại chỗ đang đứng đường dốc tới đâu:
-    </p>
-    <ul>
-      <li><Formula text="f′(x) > 0" />: đang lên dốc.</li>
-      <li><Formula text="f′(x) < 0" />: đang xuống dốc.</li>
-      <li><Formula text="f′(x) = 0" />: chỗ bằng phẳng, như đỉnh đồi hoặc đáy thung lũng.</li>
-    </ul>
-    <p>Quy tắc chính: đưa số mũ xuống trước, rồi số mũ bớt 1.</p>
-    <Formula block text="(x^{n})′ = n × x^{n−1}" />
-    <DataTable
-      head={['f(x)', 'f′(x)', 'Cách nhớ']}
-      rows={[
-        ['7', '0', 'Số cố định thì không thay đổi'],
-        ['3x', '3', 'Bỏ x, giữ số đứng trước'],
-        ['x²', '2x', 'n = 2: 2 × x^{1}'],
-        ['x³', '3x²', 'n = 3: 3 × x^{2}'],
-        ['5x²', '10x', 'Số 5 giữ nguyên, nhân với 2x'],
-      ]}
-      minWidth={480}
-    />
-    <p>Biểu thức dài thì tính từng phần rồi cộng trừ như cũ. Ví dụ tìm x để <Formula text="f(x) = x² − 6x + 10" /> nhỏ nhất:</p>
-    <ol>
-      <li>Tính đạo hàm từng phần: <Formula text="f′(x) = 2x − 6" /></li>
-      <li>Chỗ thấp nhất thì hết dốc, nên cho bằng 0: <Formula text="2x − 6 = 0 ⇒ x = 3" /> (dấu ⇒ đọc là “suy ra”)</li>
-      <li>Thay vào: <Formula text="f(3) = 3² − 6 × 3 + 10 = 1" />. Đó là giá trị nhỏ nhất.</li>
-    </ol>
-  </ArticleSection>
+  <ArticleSection id="dinh-thuc-3" number="7" title="Tính det của ma trận 3 × 3">
+    <p>Có hai cách, ra cùng một kết quả. Cả hai dùng chung ví dụ này:</p>
+    <div class={line}>
+      <Formula text="A =" />
+      <Matrix rows={[[1, 2, 3], [0, 1, 4], [2, 1, 1]]} />
+    </div>
 
-  <ArticleSection id="gradient-descent" number="8" title="Gradient descent: máy học bằng cách đi xuống dốc">
-    <p>
-      Hình dung bạn đứng trên núi trong sương mù và muốn xuống đáy. Không thấy đường, bạn dò chân xem phía nào dốc xuống rồi bước một bước, dò lại, bước tiếp. Máy học cũng vậy: độ cao là <strong>mức sai</strong> (loss), đáy là chỗ sai ít nhất. Cách này gọi là <strong>gradient descent</strong>.
-    </p>
-    <Formula block text="w_{mới} = w_{cũ} − η × L′(w_{cũ})" />
-    <p>
-      <Formula text="L" /> là mức sai (loss), <Formula text="L′(w)" /> là độ dốc, còn <Formula text="η" /> (đọc là “ê-ta”) là độ dài mỗi bước, gọi là <strong>learning rate</strong> (tốc độ học). Thử với <Formula text="L(w) = w²" />, nên <Formula text="L′(w) = 2w" />. Bắt đầu ở w = 5, với η = 0,1:
-    </p>
+    <h3>Cách 1: quy tắc Sarrus (đường chéo)</h3>
+    <ol>
+      <li>Chép lại cột 1 và cột 2 sang bên phải ma trận.</li>
+      <li>Nhân 3 số trên mỗi đường chéo <strong>đi xuống</strong> (nét liền), rồi cộng lại.</li>
+      <li>Nhân 3 số trên mỗi đường chéo <strong>đi lên</strong> (nét đứt), rồi cộng lại.</li>
+      <li>Lấy tổng đi xuống <strong>trừ</strong> tổng đi lên.</li>
+    </ol>
     <figure class="rounded-xl border border-border bg-card p-5">
-      <svg viewBox="0 0 400 215" class="mx-auto block w-full max-w-lg text-primary" role="img" aria-label="Đường cong hình chữ U. Ba điểm lần lượt ở w bằng 5, 4 và 3,2 đi dần xuống đáy ở w bằng 0.">
-        <line x1="10" y1="180" x2="390" y2="180" stroke="currentColor" stroke-opacity="0.25" />
-        <path d="M20 20 Q200 340 380 20" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="3" />
-        <polyline points={dots.map((d) => `${d.x},${d.y}`).join(' ')} fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" />
-        {dots.map((d) => (
+      <svg viewBox="0 0 430 235" class="mx-auto block w-full max-w-lg text-ink" role="img" aria-label="Quy tắc Sarrus. Ba đường chéo đi xuống cho 1, 16 và 0. Ba đường chéo đi lên cho 6, 4 và 0.">
+        <line x1="225" y1="35" x2="225" y2="195" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.5" />
+        {[0, 1, 2].map((k) => (
           <g>
-            <circle cx={d.x} cy={d.y} r="6" fill="currentColor" />
-            <text x={d.x - 14} y={d.y + 4} text-anchor="end" font-size="13" font-weight="600" fill="currentColor">w = {d.label}</text>
+            <line x1={colX(k)} y1={rowY(0)} x2={colX(k + 2) + 30} y2={rowY(2) + 26} class="stroke-primary" stroke-width="2.5" />
+            <line x1={colX(k)} y1={rowY(2)} x2={colX(k + 2) + 30} y2={rowY(0) - 26} class="stroke-amber-500" stroke-width="2.5" stroke-dasharray="6 5" />
+            <text x={colX(k + 2) + 46} y={rowY(2) + 42} text-anchor="middle" font-size="16" font-weight="700" class="fill-primary">{down[k]}</text>
+            <text x={colX(k + 2) + 46} y={rowY(0) - 30} text-anchor="middle" font-size="16" font-weight="700" class="fill-amber-600 dark:fill-amber-400">{up[k]}</text>
           </g>
         ))}
-        <text x="200" y="202" text-anchor="middle" font-size="13" fill="currentColor">đáy: w = 0, sai ít nhất</text>
+        {sarrus.map((r, i) => r.map((value, j) => (
+          <g>
+            <circle cx={colX(j)} cy={rowY(i)} r="15" class="fill-card" />
+            <text x={colX(j)} y={rowY(i) + 6} text-anchor="middle" font-size="18" font-weight="600" fill="currentColor" fill-opacity={j > 2 ? 0.55 : 1}>{value}</text>
+          </g>
+        )))}
       </svg>
-      <figcaption class="mt-3 text-center text-sm leading-6 text-muted-foreground">Mỗi bước đi xuống một chút. Càng gần đáy, đường càng bớt dốc nên bước càng ngắn.</figcaption>
+      <figcaption class="mt-3 text-center text-sm leading-6 text-muted-foreground">Hai cột mờ bên phải là cột 1 và cột 2 chép lại.</figcaption>
     </figure>
     <DataTable
-      head={['Bước', 'w cũ', 'L′(w) = 2w', 'w mới']}
+      head={['Đường chéo', 'Tính', 'Tổng']}
       rows={[
-        ['1', '5', '2 × 5 = 10', '5 − 0,1 × 10 = **4**'],
-        ['2', '4', '2 × 4 = 8', '4 − 0,1 × 8 = **3,2**'],
+        ['Đi xuống', '1 × 1 × 1 + 2 × 4 × 2 + 3 × 0 × 1 = 1 + 16 + 0', '**17**'],
+        ['Đi lên', '2 × 1 × 3 + 1 × 4 × 1 + 1 × 0 × 2 = 6 + 4 + 0', '**10**'],
       ]}
-      minWidth={460}
+      minWidth={540}
     />
-    <p>Chọn learning rate cũng hay bị hỏi:</p>
-    <ul>
-      <li><strong>η quá nhỏ:</strong> đi đúng hướng nhưng rất lâu mới tới.</li>
-      <li><strong>η quá lớn:</strong> bước vọt qua đáy sang bên kia, nhảy qua nhảy lại, có khi càng đi càng xa.</li>
-    </ul>
-    <Callout tone="warn" title="Bẫy dấu: L′(w) âm thì w tăng">
-      Trừ đi một số âm là cộng. Nếu w = 1, η = 0,1 và L′(w) = −4 thì w mới = 1 − 0,1 × (−4) = <strong>1,4</strong>, không phải 0,6.
+    <Formula block text="det A = 17 − 10 = 7" />
+    <p>Quy tắc này <strong>chỉ dùng cho ma trận 3 × 3</strong>.</p>
+
+    <h3>Cách 2: khai triển theo hàng 1</h3>
+    <p>Với mỗi số ở hàng 1, xóa hàng và cột chứa nó. Còn lại một ma trận 2 × 2, tính det của ma trận đó. Dấu đi theo thứ tự <strong>+ − +</strong>:</p>
+    <DataTable
+      head={['Số ở hàng 1', 'Dấu', 'Phần còn lại sau khi xóa', 'Tính']}
+      rows={[
+        ['1', '+', '[[1, 4], [1, 1]]', '1 × (1 × 1 − 4 × 1) = 1 × (−3) = **−3**'],
+        ['2', '−', '[[0, 4], [2, 1]]', '−2 × (0 × 1 − 4 × 2) = −2 × (−8) = **16**'],
+        ['3', '+', '[[0, 1], [2, 1]]', '3 × (0 × 1 − 1 × 2) = 3 × (−2) = **−6**'],
+      ]}
+      minWidth={640}
+    />
+    <p>Trong bảng, [[1, 4], [1, 1]] là cách viết ma trận trên một dòng: hàng 1 là (1, 4), hàng 2 là (1, 1). Đề thi cũng hay viết kiểu này.</p>
+    <Formula block text="det A = −3 + 16 − 6 = 7" />
+    <Callout tone="tip" title="Mẹo: chọn hàng hoặc cột có nhiều số 0">
+      <p>Bạn có thể khai triển theo bất kỳ hàng hay cột nào. Số 0 nhân với gì cũng bằng 0, nên đỡ phải tính. Dấu của từng ô lấy theo bảng này:</p>
+      <p class="mt-2"><Matrix rows={[['+', '−', '+'], ['−', '+', '−'], ['+', '−', '+']]} /></p>
+    </Callout>
+    <h3>Trường hợp tính nhanh: ma trận tam giác</h3>
+    <p>Nếu mọi ô bên dưới (hoặc mọi ô bên trên) đường chéo chính đều là 0, det bằng tích các số trên đường chéo:</p>
+    <div class={line}>
+      <Matrix rows={[[2, 5, 1], [0, 3, 4], [0, 0, 2]]} cells={[[0, 0], [1, 1], [2, 2]]} />
+      <Formula text="det = 2 × 3 × 2 = 12" />
+    </div>
+  </ArticleSection>
+
+  <ArticleSection id="tinh-chat-det" number="8" title="Tính chất của det hay ra trong đề">
+    <p>A và B là hai ma trận vuông cùng cỡ n × n:</p>
+    <DataTable
+      head={['Tính chất', 'Ví dụ hoặc cách hiểu']}
+      rows={[
+        ['det(A × B) = det A × det B', 'det A = 3, det B = 4 thì det(A × B) = 12'],
+        ['det(A^{T}) = det A', 'Chuyển vị không làm đổi det'],
+        ['det(k × A) = k^{n} × det A', 'Cỡ 3 × 3, det A = 2 thì det(3A) = 3³ × 2 = 54'],
+        ['det I = 1', 'Ma trận đơn vị cỡ nào cũng vậy'],
+        ['Đổi chỗ hai hàng: det đổi dấu', 'Đang là 7 thành −7'],
+        ['Có hàng toàn số 0: det = 0', '[[0, 0], [3, 5]] → 0 × 5 − 0 × 3 = 0'],
+        ['Một hàng gấp k lần hàng khác: det = 0', '[[2, 4], [1, 2]] → 2 × 2 − 4 × 1 = 0'],
+      ]}
+      minWidth={560}
+    />
+    <Callout tone="warn" title="Hai bẫy hay gặp">
+      <ul>
+        <li>det(3A) <strong>không phải</strong> 3 × det A. Mỗi hàng đều bị nhân 3, nên có bao nhiêu hàng thì nhân 3 bấy nhiêu lần.</li>
+        <li>det(A + B) nói chung <strong>không bằng</strong> det A + det B. Chỉ phép nhân mới tách được.</li>
+      </ul>
     </Callout>
   </ArticleSection>
 
-  <ArticleSection id="lam-nhanh" number="9" title="Đề hỏi gì thì làm gì">
+  <ArticleSection id="chia-ma-tran" number="9" title="“Chia” ma trận: nhân với nghịch đảo">
+    <p>
+      Ma trận <strong>không có phép chia</strong>. Với số thường, chia cho 5 cũng là nhân với <Formula text="{1/5}" />. Ma trận làm theo ý đó: thay vì chia cho A, ta nhân với <strong>nghịch đảo</strong> của A, viết là <Formula text="A^{−1}" />.
+    </p>
+    <Formula block text="A × A^{−1} = A^{−1} × A = I" />
+    <h3>Khi nào có nghịch đảo?</h3>
+    <p>A phải là ma trận vuông và det A khác 0:</p>
+    <Formula block text="det A ≠ 0 ⇔ có A^{−1}" />
+    <p>Dấu ⇔ đọc là “khi và chỉ khi”. Ma trận có nghịch đảo còn gọi là ma trận <strong>khả nghịch</strong>. Nếu det A = 0 thì không có, giống như không thể chia cho 0.</p>
+    <h3>Cách tìm nghịch đảo của ma trận 2 × 2</h3>
+    <ol>
+      <li>Tính det A. Bằng 0 thì dừng, không có nghịch đảo.</li>
+      <li><strong>Đổi chỗ</strong> a và d.</li>
+      <li><strong>Đổi dấu</strong> b và c.</li>
+      <li>Chia mọi ô cho det A.</li>
+    </ol>
+    <div class={line}>
+      <Formula text="A^{−1} = {1/det A} ×" />
+      <Matrix rows={[['d', '−b'], ['−c', 'a']]} cells={[[0, 0], [1, 1]]} />
+    </div>
+    <p>Ví dụ A = [[4, 2], [3, 2]] có det A = 4 × 2 − 2 × 3 = 2:</p>
+    <div class={line}>
+      <Formula text="A^{−1} = {1/2} ×" />
+      <Matrix rows={[[2, '−2'], ['−3', 4]]} cells={[[0, 0], [1, 1]]} />
+      <span>=</span>
+      <Matrix rows={[[1, '−1'], ['−1,5', 2]]} />
+    </div>
+    <p>Kiểm tra lại bằng cách nhân A với kết quả, phải ra I:</p>
+    <div class={line}>
+      <Matrix rows={[[4, 2], [3, 2]]} />
+      <span>×</span>
+      <Matrix rows={[[1, '−1'], ['−1,5', 2]]} />
+      <span>=</span>
+      <Matrix rows={[[1, 0], [0, 1]]} />
+    </div>
+    <h3>Dùng nghịch đảo để tìm X</h3>
+    <p>
+      4 ly cà phê và 2 cái bánh hết 80 nghìn. 3 ly cà phê và 2 cái bánh hết 70 nghìn. Mỗi món giá bao nhiêu? Viết thành <Formula text="A × X = B" />, với X là hai giá cần tìm:
+    </p>
+    <div class={line}>
+      <Matrix rows={[[4, 2], [3, 2]]} />
+      <span>× X =</span>
+      <Matrix rows={[[80], [70]]} />
+    </div>
+    <p>Nhân <Formula text="A^{−1}" /> vào <strong>bên trái</strong> cả hai vế, được <Formula text="X = A^{−1} × B" />:</p>
+    <div class={line}>
+      <Formula text="X =" />
+      <Matrix rows={[[1, '−1'], ['−1,5', 2]]} />
+      <span>×</span>
+      <Matrix rows={[[80], [70]]} />
+      <span>=</span>
+      <Matrix rows={[[10], [20]]} />
+    </div>
+    <p>Cà phê 10 nghìn, bánh 20 nghìn. Thử lại: 4 × 10 + 2 × 20 = 80, đúng.</p>
+    <Callout tone="warn" title="Bẫy: nhân đúng bên">
+      <ul>
+        <li><Formula text="A × X = B" /> thì <Formula text="X = A^{−1} × B" /></li>
+        <li><Formula text="X × A = B" /> thì <Formula text="X = B × A^{−1}" /></li>
+      </ul>
+      <p class="mt-1">A đứng bên nào của X thì nghịch đảo đứng bên đó.</p>
+    </Callout>
+    <p>Hai công thức đi kèm:</p>
+    <Formula block text="det(A^{−1}) = {1/det A}" />
+    <Formula block text="(A × B)^{−1} = B^{−1} × A^{−1}" />
+  </ArticleSection>
+
+  <ArticleSection id="lam-nhanh" number="10" title="Đề hỏi gì thì làm gì">
     <DataTable
       head={['Đề hỏi', 'Làm ngay']}
       rows={[
-        ['Tích vô hướng', 'u · v = u_{1} × v_{1} + u_{2} × v_{2}'],
-        ['Cosine', 'cos(u, v) = {u · v/|u| × |v|}'],
+        ['A + B, A − B', 'Cùng kích thước, tính từng ô'],
+        ['k × A', 'Nhân mọi ô với k'],
         ['Phép nhân nào không được', '(m × k) · (k × n): so hai số ở giữa'],
-        ['Định thức 2×2', 'det A = a × d − b × c, coi chừng dấu âm'],
-        ['Ma trận có nghịch đảo không', 'Có khi det A ≠ 0'],
-        ['Tìm chỗ nhỏ nhất', 'Giải f′(x) = 0'],
-        ['Một bước gradient descent', 'w_{mới} = w_{cũ} − η × L′(w_{cũ})'],
+        ['Một ô của A × B', 'Hàng của A nhân cột của B, rồi cộng'],
+        ['det 2 × 2', 'a × d − b × c, coi chừng dấu âm'],
+        ['det 3 × 3', 'Sarrus: tổng đi xuống − tổng đi lên'],
+        ['det(k × A)', 'k^{n} × det A'],
+        ['Có nghịch đảo không', 'Có khi det A ≠ 0'],
+        ['Tìm m để không có nghịch đảo', 'Giải det A = 0'],
+        ['A^{−1} cỡ 2 × 2', 'Đổi chỗ a và d, đổi dấu b và c, chia cho det A'],
+        ['Tìm X trong A × X = B', 'X = A^{−1} × B'],
       ]}
       minWidth={500}
     />
   </ArticleSection>
 
-  <ArticleSection id="tu-kiem-tra" number="10" title="Tự kiểm tra">
+  <ArticleSection id="tu-kiem-tra" number="11" title="Tự kiểm tra">
     <p>Tính ra giấy trước, rồi chọn đáp án để xem lời giải.</p>
-    <Check id="A18" />
-    <Check id="A8" />
+    <Check id="A22" />
     <Check id="A10" />
     <Check id="A19" />
     <Check id="A2" />
+    <Check id="A23" />
     <Check id="A3" />
-    <Check id="A20" />
-    <Check id="A21" />
+    <Check id="A26" />
+    <Check id="A24" />
+    <Check id="A25" />
   </ArticleSection>
 
-  <ArticleSection id="tom-tat" number="11" title="Tóm tắt bài 8">
+  <ArticleSection id="tom-tat" number="12" title="Tóm tắt bài 8">
     <ul>
-      <li>Vector là dãy số có thứ tự. Tích vô hướng: <Formula text="u · v = u_{1} × v_{1} + u_{2} × v_{2}" />.</li>
-      <li><Formula text="cos(u, v) = {u · v/|u| × |v|}" />. Gần 1 là giống nhau, bằng 0 là không liên quan, gần −1 là trái ngược.</li>
-      <li>Kích thước ma trận đọc hàng trước, cột sau. Nhân được khi hai số ở giữa bằng nhau: (m × k) · (k × n).</li>
-      <li>Nhân ma trận: hàng bên trái nhân cột bên phải. Nói chung A × B ≠ B × A.</li>
-      <li><Formula text="det A = a × d − b × c" />. Bằng 0 thì không có nghịch đảo.</li>
-      <li>Đạo hàm là độ dốc: <Formula text="(x^{n})′ = n × x^{n−1}" />. Chỗ thấp nhất có f′(x) = 0.</li>
-      <li>Gradient descent: <Formula text="w_{mới} = w_{cũ} − η × L′(w_{cũ})" />.</li>
+      <li>Kích thước ma trận đọc hàng trước, cột sau.</li>
+      <li>Cộng, trừ: cùng kích thước, làm từng ô. Nhân với một số: nhân mọi ô.</li>
+      <li>Nhân hai ma trận: hai số ở giữa phải bằng nhau, lấy hàng bên trái nhân cột bên phải. Nói chung A × B ≠ B × A.</li>
+      <li>det 2 × 2: <Formula text="a × d − b × c" />. det 3 × 3: dùng Sarrus hoặc khai triển theo hàng với dấu + − +.</li>
+      <li><Formula text="det(k × A) = k^{n} × det A" /> và <Formula text="det(A × B) = det A × det B" />.</li>
+      <li>Không có phép chia ma trận. Thay bằng nhân với <Formula text="A^{−1}" />, chỉ có khi det A ≠ 0.</li>
     </ul>
   </ArticleSection>
 </ArticleShell>

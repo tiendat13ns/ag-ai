@@ -101,19 +101,19 @@ export const lessons: Lesson[] = [
   {
     slug: 'toan-ma-tran-dao-ham',
     module: 'A',
-    label: 'Bài 8 · Toán cơ bản 2: ma trận và đạo hàm',
-    title: 'Toán cơ bản 2: vector, ma trận và đạo hàm',
+    label: 'Bài 8 · Toán cơ bản 2: ma trận',
+    title: 'Toán cơ bản 2: ma trận và cách tính det',
     description:
-      'Phần toán đứng sau AI, giải thích bằng chuyện đi chợ và đi xuống núi: tích vô hướng, cosine, nhân ma trận, định thức, đạo hàm và gradient descent.',
+      'Cộng, trừ, nhân ma trận, cách “chia” bằng ma trận nghịch đảo, và cách tính định thức (det) 2 × 2, 3 × 3, từng bước với số nhỏ.',
     eyebrow: 'Bài 8',
     date: '15/12/2026',
     readTime: '16 phút đọc',
-    tags: ['Toán', 'Ma trận', 'Đạo hàm'],
+    tags: ['Toán', 'Ma trận', 'Định thức'],
   },
 ];
 
 const moduleInfo: Record<ModuleKey, string> = {
-  A: 'Tỉ lệ, xác suất, ma trận, đạo hàm.',
+  A: 'Tỉ lệ, xác suất, ma trận.',
   B: 'Python, bảng dữ liệu, SQL.',
   C: 'AI, chatbot, agent, RAG, viết prompt, dùng AI trong công việc.',
   D: 'An toàn khi dùng AI, dữ liệu cá nhân, lập luận, đọc số liệu.',

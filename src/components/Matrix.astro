@@ -1,12 +1,14 @@
 ---
-// Vẽ một ma trận có dấu ngoặc. `row` / `col`: tô màu một hàng hoặc một cột (đếm từ 0).
+// Vẽ một ma trận có dấu ngoặc. `row` / `col`: tô màu một hàng hoặc một cột; `cells`: tô màu từng ô [hàng, cột] (đếm từ 0).
 interface Props {
   rows: (number | string)[][];
   row?: number;
   col?: number;
+  cells?: [number, number][];
 }
 
-const { rows, row, col } = Astro.props;
+const { rows, row, col, cells = [] } = Astro.props;
+const isOn = (i: number, j: number) => i === row || j === col || cells.some(([r, c]) => r === i && c === j);
 const label = `Ma trận ${rows.length} hàng ${rows[0].length} cột: ${rows.map((r) => r.join(', ')).join('; ')}`;
 ---
 <span
@@ -16,6 +18,6 @@ const label = `Ma trận ${rows.length} hàng ${rows[0].length} cột: ${rows.ma
   style={`grid-template-columns:repeat(${rows[0].length},minmax(2.25rem,auto))`}
 >
   {rows.map((r, i) => r.map((value, j) => (
-    <span class={`rounded-md px-2 py-0.5 text-center leading-7 ${i === row || j === col ? 'bg-primary-soft text-primary-dark' : ''}`}>{value}</span>
+    <span class={`rounded-md px-2 py-0.5 text-center leading-7 ${isOn(i, j) ? 'bg-primary-soft text-primary-dark' : ''}`}>{value}</span>
   )))}
 </span>
