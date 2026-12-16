@@ -110,11 +110,47 @@ export const lessons: Lesson[] = [
     readTime: '16 phút đọc',
     tags: ['Toán', 'Ma trận', 'Định thức'],
   },
+  {
+    slug: 'doc-code-python',
+    module: 'B',
+    label: 'Bài 9 · Đọc code Python cơ bản',
+    title: 'Đọc code Python cơ bản: đoạn này in ra gì?',
+    description:
+      'Cách lần theo từng dòng code trên giấy: biến, phép tính, list, if, vòng lặp for, dict và hàm, kèm những bẫy hay gặp trong đề.',
+    eyebrow: 'Bài 9',
+    date: '16/12/2026',
+    readTime: '15 phút đọc',
+    tags: ['Python', 'List', 'Vòng lặp'],
+  },
+  {
+    slug: 'numpy-co-ban',
+    module: 'B',
+    label: 'Bài 10 · NumPy cơ bản',
+    title: 'NumPy cơ bản: tính toán trên cả dãy số',
+    description:
+      'Mảng và shape, lấy hàng và cột, hai kiểu nhân, tính theo axis, lọc theo điều kiện và broadcasting, giải thích bằng ma trận nhỏ ở bài 8.',
+    eyebrow: 'Bài 10',
+    date: '16/12/2026',
+    readTime: '14 phút đọc',
+    tags: ['NumPy', 'shape', 'axis'],
+  },
+  {
+    slug: 'pandas-co-ban',
+    module: 'B',
+    label: 'Bài 11 · pandas cơ bản',
+    title: 'pandas cơ bản: làm việc với bảng dữ liệu',
+    description:
+      'Chọn cột, lọc dòng, loc và iloc, sắp xếp, groupby, ô trống và ghép hai bảng, làm trên một bảng bán hàng nhỏ.',
+    eyebrow: 'Bài 11',
+    date: '16/12/2026',
+    readTime: '15 phút đọc',
+    tags: ['pandas', 'groupby', 'Bảng dữ liệu'],
+  },
 ];
 
 const moduleInfo: Record<ModuleKey, string> = {
   A: 'Tỉ lệ, xác suất, ma trận.',
-  B: 'Python, bảng dữ liệu, SQL.',
+  B: 'Đọc code Python, NumPy, pandas.',
   C: 'AI, chatbot, agent, RAG, viết prompt, dùng AI trong công việc.',
   D: 'An toàn khi dùng AI, dữ liệu cá nhân, lập luận, đọc số liệu.',
 };

@@ -1,0 +1,360 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import Exercise from '../../components/Exercise.astro';
+import Matrix from '../../components/Matrix.astro';
+
+const line = 'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-border bg-card px-5 py-4';
+
+// Mỗi đoạn code đi kèm đúng kết quả in ra khi chạy thật.
+const soSanh = {
+  code: `import numpy as np
+
+gia_list = [10, 20, 30]
+gia = np.array([10, 20, 30])
+
+print(gia_list * 2)
+print(gia * 2)`,
+  output: `[10, 20, 30, 10, 20, 30]
+[20 40 60]`,
+};
+const shape = {
+  code: `v = np.array([10, 20, 30])
+a = np.array([[1, 2, 3],
+              [4, 5, 6]])
+
+print(v.shape)
+print(a.shape)
+print(a.ndim, a.size)`,
+  output: `(3,)
+(2, 3)
+2 6`,
+};
+const tao = {
+  code: `print(np.arange(6))
+print(np.arange(6).reshape(2, 3))`,
+  output: `[0 1 2 3 4 5]
+[[0 1 2]
+ [3 4 5]]`,
+};
+const lay = {
+  code: `a = np.array([[1, 2, 3],
+              [4, 5, 6]])
+
+print(a[0, 2])     # hàng 0, cột 2
+print(a[1])        # cả hàng 1
+print(a[:, 0])     # mọi hàng, cột 0`,
+  output: `3
+[4 5 6]
+[1 4]`,
+};
+const tungO = {
+  code: `gia = np.array([30, 20, 25])
+so_luong = np.array([2, 5, 3])
+
+tien = gia * so_luong
+print(tien)
+print(tien.sum())`,
+  output: `[ 60 100  75]
+235`,
+};
+const nhan = {
+  code: `A = np.array([[1, 2], [3, 4]])
+B = np.array([[2, 0], [1, 2]])
+
+print(A * B)
+print(A @ B)`,
+  output: `[[2 0]
+ [3 8]]
+[[ 4  4]
+ [10  8]]`,
+};
+const axis = {
+  code: `a = np.array([[1, 2, 3],
+              [4, 5, 6]])
+
+print(a.sum())
+print(a.sum(axis=0))
+print(a.sum(axis=1))`,
+  output: `21
+[5 7 9]
+[ 6 15]`,
+};
+const thongKe = {
+  code: `diem = np.array([6, 9, 4, 8])
+
+print(diem.max(), diem.mean())
+print(diem.argmax())`,
+  output: `9 6.75
+1`,
+};
+const loc = {
+  code: `diem = np.array([6, 9, 4, 8])
+
+print(diem >= 7)
+print(diem[diem >= 7])
+print((diem >= 7).sum())`,
+  output: `[False  True False  True]
+[9 8]
+2`,
+};
+const haiDieuKien = {
+  code: `print(diem[(diem >= 5) & (diem < 9)])`,
+  output: `[6 8]`,
+};
+const broadcast = {
+  code: `a = np.array([[1, 2, 3],
+              [4, 5, 6]])
+
+print(a + 10)
+print(a + np.array([10, 20, 30]))`,
+  output: `[[11 12 13]
+ [14 15 16]]
+[[11 22 33]
+ [14 25 36]]`,
+};
+
+const bt1 = `a = np.array([5, 6, 7])
+b = np.array([[1, 2], [3, 4], [5, 6]])
+c = np.arange(12).reshape(3, 4)`;
+const bt2 = `a = np.array([[2, 5, 1],
+              [4, 0, 3]])
+print(a[0, 1])
+print(a[1])
+print(a[:, 2])`;
+const bt4 = `# 2 hàng là 2 chi nhánh, 3 cột là 3 ngày
+doanh_thu = np.array([[10, 20, 30],
+                      [5, 15, 10]])`;
+const bt5 = `diem = np.array([6, 9, 4, 8, 7])
+print(diem[diem >= 7])
+print((diem >= 7).sum())
+print(diem.mean())`;
+---
+<ArticleShell slug="numpy-co-ban">
+  <ArticleSection id="numpy" number="1" title="NumPy là gì?">
+    <p>
+      <strong>NumPy</strong> là thư viện giúp Python tính toán trên cả dãy số cùng lúc. Dãy số của NumPy gọi là <strong>mảng</strong> (array). Đầu đoạn code luôn có dòng <code class="inline-code">import numpy as np</code>, nghĩa là gọi thư viện này và đặt tên tắt là <code class="inline-code">np</code>.
+    </p>
+    <p>Mảng trông giống list ở bài 9, nhưng tính toán khác hẳn:</p>
+    <CodeBlock {...soSanh} />
+    <ul>
+      <li><strong>List × 2:</strong> chép list thành hai lần.</li>
+      <li><strong>Mảng × 2:</strong> nhân <strong>từng số</strong> với 2.</li>
+    </ul>
+    <Callout tone="tip" title="Nhìn dấu phẩy để phân biệt">
+      In list thì có dấu phẩy: [10, 20, 30]. In mảng NumPy thì <strong>không có</strong>: [10 20 30]. Đề có thể đưa cả hai cách viết vào đáp án. Thêm <code class="inline-code">.tolist()</code> là đổi mảng về list.
+    </Callout>
+    <p>Các đoạn code từ đây trở xuống đều coi như đã có dòng import ở trên.</p>
+  </ArticleSection>
+
+  <ArticleSection id="shape" number="2" title="shape: mảng có kích thước bao nhiêu?">
+    <p>Mảng 2 chiều chính là ma trận ở bài 8. <code class="inline-code">shape</code> cho biết kích thước, cũng đọc <strong>hàng trước, cột sau</strong>:</p>
+    <CodeBlock {...shape} />
+    <DataTable
+      head={['Viết', 'Nghĩa là', 'Với mảng a ở trên']}
+      rows={[
+        ['`a.shape`', 'Kích thước từng chiều', '(2, 3): 2 hàng, 3 cột'],
+        ['`a.ndim`', 'Số chiều', '2'],
+        ['`a.size`', 'Tổng số phần tử', '2 × 3 = 6'],
+      ]}
+      minWidth={460}
+    />
+    <p><code class="inline-code">(3,)</code> là mảng <strong>1 chiều</strong> có 3 số. Nó khác với (3, 1) là bảng 3 hàng 1 cột, và (1, 3) là bảng 1 hàng 3 cột.</p>
+    <Callout tone="tip" title="Mẹo: đếm dấu ngoặc vuông ở đầu">
+      [10, ...] có một dấu ngoặc là 1 chiều. [[1, ...] có hai dấu ngoặc là 2 chiều.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="tao-mang" number="3" title="Tạo mảng và đổi kích thước">
+    <CodeBlock {...tao} />
+    <DataTable
+      head={['Viết', 'Cho ra']}
+      rows={[
+        ['`np.array([4, 7])`', 'Mảng từ một list có sẵn'],
+        ['`np.arange(6)`', '0, 1, 2, 3, 4, 5 (giống `range`, không lấy số cuối)'],
+        ['`np.zeros((2, 3))`', 'Bảng 2 hàng 3 cột toàn số 0'],
+        ['`np.ones((2, 3))`', 'Bảng 2 hàng 3 cột toàn số 1'],
+        ['`a.reshape(2, 3)`', 'Xếp lại các số thành 2 hàng 3 cột'],
+      ]}
+      minWidth={480}
+    />
+    <p>
+      <code class="inline-code">reshape</code> chỉ xếp lại, không thêm hay bớt số. 6 số xếp được thành (2, 3), (3, 2), (6, 1), nhưng không thành (2, 4) vì cần 8 số. Viết <code class="inline-code">reshape(-1, 2)</code> là để máy tự tính số hàng: 6 ÷ 2 = 3 hàng.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="lay-phan-tu" number="4" title="Lấy một ô, một hàng, một cột">
+    <p>Trong ngoặc vuông là <strong>[hàng, cột]</strong>, đếm từ 0. Dấu <code class="inline-code">:</code> nghĩa là “lấy hết”.</p>
+    <CodeBlock {...lay} />
+    <div class={line}>
+      <code class="inline-code">a[1]</code>
+      <Matrix rows={[[1, 2, 3], [4, 5, 6]]} row={1} />
+      <code class="inline-code sm:ml-6">a[:, 0]</code>
+      <Matrix rows={[[1, 2, 3], [4, 5, 6]]} col={0} />
+    </div>
+    <Callout tone="warn" title="Bẫy: toán đếm từ 1, code đếm từ 0">
+      Ở bài 8, ô hàng 1 cột 3 viết là a<sub>13</sub>. Trong NumPy, ô đó là <code class="inline-code">a[0, 2]</code>.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="phep-tinh" number="5" title="Tính từng ô, và hai kiểu nhân">
+    <p>Cộng, trừ, nhân, chia hai mảng cùng kích thước đều làm <strong>từng ô cùng vị trí</strong>:</p>
+    <CodeBlock {...tungO} />
+    <p>30 × 2 = 60, 20 × 5 = 100, 25 × 3 = 75. Cộng lại là 235.</p>
+    <h3>Dấu * khác dấu @</h3>
+    <p>Với hai ma trận A và B của bài 8:</p>
+    <CodeBlock {...nhan} />
+    <DataTable
+      head={['Dấu', 'Cách tính', 'Ô đầu tiên']}
+      rows={[
+        ['`A * B`', 'Nhân từng ô cùng vị trí', '1 × 2 = **2**'],
+        ['`A @ B`', 'Nhân ma trận: hàng nhân cột, như bài 8', '1 × 2 + 2 × 1 = **4**'],
+      ]}
+      minWidth={480}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="axis" number="6" title="axis: cộng theo chiều nào?">
+    <CodeBlock {...axis} />
+    <p><strong>axis=0</strong>: cộng dọc từ trên xuống, mỗi <strong>cột</strong> ra một số:</p>
+    <div class={line}>
+      <Matrix rows={[[1, 2, 3], [4, 5, 6]]} col={0} />
+      <span>→</span>
+      <Matrix rows={[[5, 7, 9]]} cells={[[0, 0]]} />
+      <span>1 + 4 = 5</span>
+    </div>
+    <p><strong>axis=1</strong>: cộng ngang từ trái sang phải, mỗi <strong>hàng</strong> ra một số:</p>
+    <div class={line}>
+      <Matrix rows={[[1, 2, 3], [4, 5, 6]]} row={0} />
+      <span>→</span>
+      <Matrix rows={[[6, 15]]} cells={[[0, 0]]} />
+      <span>1 + 2 + 3 = 6</span>
+    </div>
+    <Callout tone="tip" title="Mẹo: axis nào thì số đó biến mất khỏi shape">
+      <ul>
+        <li>Shape (2, 3), <strong>axis=0</strong>: bỏ số 2, còn (3,).</li>
+        <li>Shape (2, 3), <strong>axis=1</strong>: bỏ số 3, còn (2,).</li>
+      </ul>
+    </Callout>
+    <p>Các hàm khác như <code class="inline-code">max</code>, <code class="inline-code">mean</code> cũng dùng axis y như vậy. Không ghi axis thì tính trên cả mảng:</p>
+    <CodeBlock {...thongKe} />
+    <ul>
+      <li><code class="inline-code">max</code>, <code class="inline-code">min</code>, <code class="inline-code">mean</code>: lớn nhất, nhỏ nhất, trung bình.</li>
+      <li><code class="inline-code">argmax</code>: <strong>vị trí</strong> của số lớn nhất, không phải số đó. Số 9 nằm ở vị trí 1.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="loc" number="7" title="Lọc theo điều kiện">
+    <p>So sánh cả mảng với một số thì được một dãy True, False. Đặt dãy đó vào ngoặc vuông là lấy ra các số ứng với True:</p>
+    <CodeBlock {...loc} />
+    <p>Khi cộng, True tính là 1, False tính là 0. Vì vậy <code class="inline-code">(diem >= 7).sum()</code> là <strong>đếm</strong> có bao nhiêu số từ 7 trở lên, không phải cộng các số đó.</p>
+    <p>Hai điều kiện thì dùng <code class="inline-code">&amp;</code> (và) hoặc <code class="inline-code">|</code> (hoặc), mỗi điều kiện nằm trong một cặp ngoặc tròn:</p>
+    <CodeBlock {...haiDieuKien} />
+    <Callout tone="warn" title="Bẫy: không dùng and, or với mảng">
+      <code class="inline-code">and</code> và <code class="inline-code">or</code> chỉ dùng cho một giá trị đúng/sai. Dùng với mảng nhiều phần tử sẽ báo lỗi.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="broadcasting" number="8" title="Broadcasting: tính hai mảng khác kích thước">
+    <p>Khi hai mảng khác kích thước, NumPy có thể tự <strong>chép mảng nhỏ ra cho vừa</strong> mảng lớn rồi tính từng ô. Việc đó gọi là <strong>broadcasting</strong>.</p>
+    <CodeBlock {...broadcast} />
+    <p>Ở lệnh sau, dãy [10, 20, 30] được cộng vào <strong>từng hàng</strong> của a.</p>
+    <h3>Khi nào làm được?</h3>
+    <p>Viết hai shape, <strong>canh thẳng bên phải</strong>, so từng cặp số. Mỗi cặp phải bằng nhau, hoặc có một số là 1, hoặc một bên không có số:</p>
+    <DataTable
+      head={['Hai shape', 'So từ phải sang', 'Kết quả']}
+      rows={[
+        ['(2, 3) và (3,)', '3 với 3 bằng nhau; 2 với trống', 'Được, ra (2, 3)'],
+        ['(2, 3) và (2, 1)', '3 với 1; 2 với 2', 'Được, ra (2, 3)'],
+        ['(3, 1) và (1, 4)', '1 với 4; 3 với 1', 'Được, ra (3, 4)'],
+        ['(2, 3) và (2,)', '3 với 2 khác nhau, không có số 1', '**Báo lỗi**'],
+      ]}
+      minWidth={540}
+    />
+    <Callout tone="warn" title="Đừng nhầm với phép nhân ma trận">
+      Quy tắc này dùng cho cộng, trừ, nhân từng ô và chia. Riêng <code class="inline-code">@</code> vẫn theo bài 8: hai số ở giữa phải bằng nhau.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="lam-nhanh" number="9" title="Đề hỏi gì thì làm gì">
+    <DataTable
+      head={['Đề hỏi', 'Làm ngay']}
+      rows={[
+        ['`shape` là gì', 'Đếm hàng trước, cột sau'],
+        ['`a.sum(axis=0)`', 'Cộng từng cột, bỏ số đầu của shape'],
+        ['`a.sum(axis=1)`', 'Cộng từng hàng, bỏ số thứ hai của shape'],
+        ['`a[:, 1]`', 'Lấy cột thứ hai'],
+        ['`A * B` hay `A @ B`', 'Từng ô, hay hàng nhân cột'],
+        ['`(a > 5).sum()`', 'Đếm bao nhiêu số lớn hơn 5'],
+        ['Cộng hai shape khác nhau', 'Canh phải, so từng cặp: bằng nhau hoặc có số 1'],
+      ]}
+      minWidth={480}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="10" title="Tự kiểm tra">
+    <p>Tính ra giấy trước, rồi chọn đáp án để xem lời giải.</p>
+    <Check id="B10" />
+    <Check id="B20" />
+    <Check id="B21" />
+    <Check id="B23" />
+    <Check id="B3" />
+    <Check id="B24" />
+    <Check id="B22" />
+    <Check id="B4" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="11" title="Tóm tắt bài 10">
+    <ul>
+      <li>Mảng NumPy tính trên từng số. In ra không có dấu phẩy.</li>
+      <li><code class="inline-code">shape</code> đọc hàng trước, cột sau. (3,) là mảng 1 chiều.</li>
+      <li>Lấy phần tử bằng [hàng, cột], đếm từ 0. Dấu : là lấy hết.</li>
+      <li><code class="inline-code">*</code> nhân từng ô, <code class="inline-code">@</code> nhân ma trận.</li>
+      <li>axis=0 ra kết quả cho từng cột, axis=1 ra kết quả cho từng hàng.</li>
+      <li><code class="inline-code">a[a > 5]</code> lấy các số lớn hơn 5, <code class="inline-code">(a > 5).sum()</code> đếm chúng.</li>
+      <li>Broadcasting: canh shape bên phải, mỗi cặp bằng nhau hoặc có số 1.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="12" title="Bài tập">
+    <p>Làm ra giấy, không chạy thử.</p>
+    <Exercise title="Bài 1. shape">
+      <CodeBlock code={bt1} />
+      <p>a) Viết shape của a, b, c.</p>
+      <p>b) <code class="inline-code">c.size</code> bằng bao nhiêu?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Lấy phần tử">
+      <CodeBlock code={bt2} />
+      <p>Đoạn code in ra gì?</p>
+    </Exercise>
+    <Exercise title="Bài 3. Hai kiểu nhân">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <span>A =</span>
+        <Matrix rows={[[1, 2], [3, 1]]} />
+        <span>B =</span>
+        <Matrix rows={[[2, 1], [0, 4]]} />
+      </div>
+      <p>Tính <code class="inline-code">A + B</code>, <code class="inline-code">A * B</code> và <code class="inline-code">A @ B</code>.</p>
+    </Exercise>
+    <Exercise title="Bài 4. axis">
+      <CodeBlock code={bt4} />
+      <p>a) Muốn tổng của mỗi chi nhánh thì dùng axis mấy? Kết quả là gì?</p>
+      <p>b) Muốn tổng của mỗi ngày thì dùng axis mấy? Kết quả là gì?</p>
+      <p>c) <code class="inline-code">doanh_thu.sum(axis=0).argmax()</code> bằng bao nhiêu? Con số đó có nghĩa là gì?</p>
+    </Exercise>
+    <Exercise title="Bài 5. Lọc">
+      <CodeBlock code={bt5} />
+      <p>Đoạn code in ra gì?</p>
+    </Exercise>
+    <Exercise title="Bài 6. Broadcasting">
+      <p>Phép cộng nào làm được? Nếu được, kết quả có shape gì?</p>
+      <p>a) (3, 4) và (4,)</p>
+      <p>b) (3, 4) và (3,)</p>
+      <p>c) (3, 4) và (3, 1)</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

@@ -25,7 +25,7 @@ npm run build     # xuất ra dist/
 | `Figure` | Ảnh có chú thích và dòng ghi nguồn |
 | `DataTable` | Bảng so sánh |
 | `Callout` | Ghi chú: `info`, `tip`, `warn` |
-| `CodeBlock` | Đoạn code có nút sao chép |
+| `CodeBlock` | Đoạn code có nút sao chép, thêm `output` để hiện kết quả in ra |
 | `Check` | Câu trắc nghiệm có giải thích |
 | `Exercise` | Bài tập tự luận, chỉ có đề |
 

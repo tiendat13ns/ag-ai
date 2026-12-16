@@ -24,7 +24,7 @@ const letters = ['A', 'B', 'C', 'D'];
         class="check-option flex items-start gap-3 rounded-lg border border-border bg-background/60 px-4 py-2.5 text-left text-[0.9375rem] leading-6 text-foreground transition-colors hover:border-primary/50 active:scale-[0.99]"
       >
         <span class="font-bold text-muted-foreground">{letters[oi]}</span>
-        <span>{option}</span>
+        <span class={q.code ? 'font-mono text-sm leading-6' : undefined}>{option}</span>
       </button>
     ))}
   </div>

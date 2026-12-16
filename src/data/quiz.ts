@@ -419,6 +419,227 @@ print([[int(c) for c in s[i:i+3]] for i in range(0, len(s), 3)])`,
     answer: 0,
     explanation: 'range(0, 6, 3) cho i = 0 và 3, nên cắt "124" và "245", rồi int() từng ký tự. Đáp án B là cửa sổ trượt (bước 1). Đáp án C là quên int().',
   },
+  {
+    id: 'B12',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `a = 4
+b = a
+a = a + 3
+print(a, b)`,
+    options: ['7 7', '4 4', '7 4', '4 7'],
+    answer: 2,
+    explanation: 'b nhận giá trị 4 ngay ở dòng thứ hai. Sau đó a thành 7, b không đổi theo. Chọn 7 7 là nghĩ rằng b luôn đi theo a, điều này không đúng với số.',
+  },
+  {
+    id: 'B13',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `a = [10, 20, 30, 40, 50]
+print(a[1:3])`,
+    options: ['[10, 20, 30]', '[20, 30]', '[20, 30, 40]', '[10, 20]'],
+    answer: 1,
+    explanation: 'Vị trí đếm từ 0 và không lấy số cuối, nên lấy vị trí 1 và 2: 20 và 30. Chọn [20, 30, 40] là lấy luôn vị trí 3. Chọn [10, 20] là đếm từ 1.',
+  },
+  {
+    id: 'B14',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `tong = 0
+for i in range(1, 6):
+    if i % 2 == 0:
+        tong = tong + i
+print(tong)`,
+    options: ['15', '12', '9', '6'],
+    answer: 3,
+    explanation: 'i chạy 1, 2, 3, 4, 5. Chỉ cộng số chẵn: 2 + 4 = 6. Chọn 12 là tính cả số 6, chọn 9 là cộng số lẻ, chọn 15 là quên điều kiện if.',
+  },
+  {
+    id: 'B15',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `print(7 // 2, 7 % 2)`,
+    options: ['3 1', '3.5 1', '3 0.5', '4 1'],
+    answer: 0,
+    explanation: '7 chia 2 được 3 dư 1. // lấy phần nguyên là 3, % lấy phần dư là 1. Ra 3.5 là kết quả của một dấu gạch chéo: 7 / 2.',
+  },
+  {
+    id: 'B16',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `x = 8
+if x > 5:
+    x = x + 4
+if x > 10:
+    x = x - 2
+else:
+    x = 0
+print(x)`,
+    options: ['12', '10', '0', '8'],
+    answer: 1,
+    explanation: 'Hai lệnh if viết rời nên đều được xét. Lệnh đầu: 8 > 5 nên x = 12. Lệnh sau xét theo x mới: 12 > 10 nên x = 10. Chọn 12 là dừng lại sau lệnh đầu. Chọn 0 là xét lệnh sau theo x cũ.',
+  },
+  {
+    id: 'B17',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `kho = {"bút": 5, "vở": 3}
+kho["bút"] = kho["bút"] - 2
+print(kho["bút"], kho.get("thước", 0))`,
+    options: ['5 0', '3 3', '3 0', 'Báo lỗi vì không có "thước"'],
+    answer: 2,
+    explanation: 'Bút còn 5 − 2 = 3. Không có khóa “thước” nên get trả về giá trị dự phòng là 0. Chỉ khi viết kho["thước"] mới báo lỗi.',
+  },
+  {
+    id: 'B18',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `x = [1, 2]
+y = x
+y.append(3)
+print(x)`,
+    options: ['[1, 2, 3]', '[1, 2]', '[3]', 'Báo lỗi'],
+    answer: 0,
+    explanation: 'y = x không chép list, x và y là hai tên của cùng một list. Thêm 3 qua y thì x cũng có 3. Muốn x giữ nguyên thì viết y = x.copy().',
+  },
+  {
+    id: 'B19',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `def tinh_tien(gia, so_luong):
+    return gia * so_luong
+
+print(tinh_tien(10, 3) + 5)`,
+    options: ['30', '80', '18', '35'],
+    answer: 3,
+    explanation: 'Hàm trả về 10 × 3 = 30, sau đó mới cộng 5 được 35. Chọn 30 là quên cộng 5. Chọn 80 là tính 10 × (3 + 5). Chọn 18 là cộng cả ba số.',
+  },
+  {
+    id: 'B20',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `import numpy as np
+a = np.array([[1, 2, 3], [4, 5, 6]])
+print(a.shape)`,
+    options: ['(3, 2)', '(2, 3)', '(6,)', '6'],
+    answer: 1,
+    explanation: 'Có 2 hàng, mỗi hàng 3 số. shape đọc hàng trước, cột sau nên là (2, 3). Số 6 là tổng số phần tử, tức a.size.',
+  },
+  {
+    id: 'B21',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `import numpy as np
+a = np.array([[1, 2, 3], [4, 5, 6]])
+print(a[:, 1])`,
+    options: ['[4 5 6]', '[1 4]', '[1 2 3]', '[2 5]'],
+    answer: 3,
+    explanation: 'Dấu : lấy mọi hàng, số 1 là cột thứ hai vì đếm từ 0. Cột đó gồm 2 và 5. Chọn [4 5 6] là nhầm sang hàng 1, tức a[1]. Chọn [1 4] là đếm cột từ 1.',
+  },
+  {
+    id: 'B22',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `import numpy as np
+a = np.array([3, 8, 5, 10])
+print((a >= 5).sum())`,
+    options: ['23', '3', '4', '[8 5 10]'],
+    answer: 1,
+    explanation: 'a >= 5 ra False, True, True, True. Cộng lại, mỗi True tính là 1, được 3. Đây là đếm, không phải cộng giá trị. Muốn ra 23 thì viết a[a >= 5].sum().',
+  },
+  {
+    id: 'B23',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `import numpy as np
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[2, 0], [1, 2]])
+print((A * B).tolist())`,
+    options: ['[[4, 4], [10, 8]]', '[[3, 2], [4, 6]]', '[[2, 0], [3, 8]]', 'Báo lỗi'],
+    answer: 2,
+    explanation: 'Dấu * nhân từng ô cùng vị trí: 1 × 2, 2 × 0, 3 × 1, 4 × 2. [[4, 4], [10, 8]] là kết quả của A @ B, tức nhân ma trận. [[3, 2], [4, 6]] là A + B.',
+  },
+  {
+    id: 'B24',
+    module: 'B',
+    question: 'Mỗi hàng là điểm của một học viên. Đoạn code sau in ra gì?',
+    code: `import numpy as np
+diem = np.array([[2, 4], [6, 10]])
+print(diem.mean(axis=1).tolist())`,
+    options: ['[3.0, 8.0]', '[4.0, 7.0]', '5.5', '[6.0, 16.0]'],
+    answer: 0,
+    explanation: 'axis=1 tính theo từng hàng: (2 + 4) ÷ 2 = 3 và (6 + 10) ÷ 2 = 8. [4.0, 7.0] là axis=0, tính theo cột. 5.5 là trung bình cả bảng. [6.0, 16.0] là tổng, chưa chia.',
+  },
+  {
+    id: 'B25',
+    module: 'B',
+    question: 'Bảng df có cột tuoi. Lệnh nào lấy ra các dòng có tuổi từ 18 trở lên?',
+    options: ['df["tuoi"] >= 18', 'df["tuoi >= 18"]', 'df[df["tuoi"] >= 18]', 'df.loc[18]'],
+    answer: 2,
+    explanation: 'Điều kiện bên trong ra dãy True, False, đặt vào df[...] mới lấy được dòng. Đáp án A chỉ có dãy True, False. Đáp án B đi tìm một cột có tên là “tuoi >= 18”. Đáp án D lấy dòng có nhãn 18.',
+  },
+  {
+    id: 'B26',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `import pandas as pd
+df = pd.DataFrame({
+    "kenh": ["web", "app", "web"],
+    "tien": [100, 200, 50],
+})
+t = df.groupby("kenh")["tien"].sum()
+print(t["web"])`,
+    options: ['350', '100', '200', '150'],
+    answer: 3,
+    explanation: 'Nhóm web có hai dòng: 100 + 50 = 150. Chọn 350 là cộng cả bảng, không chia nhóm. 200 là của nhóm app.',
+  },
+  {
+    id: 'B27',
+    module: 'B',
+    question: 'Ghép bảng đơn hàng (bên trái) với bảng khách hàng theo cột ma_khach. Muốn giữ đủ mọi đơn hàng, kể cả đơn không tìm thấy khách, thì dùng how nào?',
+    options: ['"inner"', '"left"', '"right"', 'Không cần ghi, mặc định đã giữ đủ'],
+    answer: 1,
+    explanation: 'left giữ mọi dòng của bảng bên trái, chỗ thiếu để NaN. inner bỏ các đơn không khớp, và đó cũng là mặc định khi không ghi how. right giữ đủ bảng khách hàng, không phải bảng đơn.',
+  },
+  {
+    id: 'B28',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `import pandas as pd
+s = pd.Series([10, None, 30])
+print(s.isna().sum(), s.mean())`,
+    options: ['1 20.0', '0 20.0', '1 40.0', '2 20.0'],
+    answer: 0,
+    explanation: 'Có 1 ô trống. Trung bình bỏ qua ô trống: (10 + 30) ÷ 2 = 20. Chọn 2 là đếm nhầm số ô có dữ liệu. 40 là tổng, chưa chia.',
+  },
+  {
+    id: 'B29',
+    module: 'B',
+    question: 'Lệnh nào lấy đúng các đơn có giá trên 100 VÀ ở Hà Nội (HN)?',
+    options: [
+      'df[df["gia"] > 100 and df["tinh"] == "HN"]',
+      'df[(df["gia"] > 100) & (df["tinh"] == "HN")]',
+      'df[(df["gia"] > 100) | (df["tinh"] == "HN")]',
+      'df[df["gia"] > 100 & df["tinh"] == "HN"]',
+    ],
+    answer: 1,
+    explanation: 'Dùng & và đặt mỗi điều kiện trong một cặp ngoặc tròn. Đáp án A dùng and nên báo lỗi. Đáp án C dùng | nghĩa là “hoặc”, lấy thừa dòng. Đáp án D thiếu ngoặc nên Python tính 100 & df["tinh"] trước và báo lỗi.',
+  },
+  {
+    id: 'B30',
+    module: 'B',
+    question: 'Đoạn code sau in ra gì?',
+    code: `import pandas as pd
+df = pd.DataFrame({
+    "ten": ["An", "Bình", "Chi"],
+    "diem": [7, 9, 8],
+})
+xep = df.sort_values("diem", ascending=False)
+print(xep.iloc[0]["ten"])`,
+    options: ['An', 'Chi', 'Bình', '9'],
+    answer: 2,
+    explanation: 'ascending=False là xếp từ cao xuống thấp, nên dòng đầu là Bình với 9 điểm. iloc[0] lấy dòng đứng đầu sau khi xếp. Chọn An là lấy theo thứ tự cũ. Số 9 là điểm, không phải tên.',
+  },
 
   // ---------- Module C ----------
   {

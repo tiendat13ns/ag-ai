@@ -4,9 +4,10 @@ import Icon from './Icon.astro';
 interface Props {
   title?: string;
   code: string;
+  output?: string; // kết quả in ra, hiện ngay dưới đoạn code
 }
 
-const { title, code } = Astro.props;
+const { title, code, output } = Astro.props;
 ---
 <div class="code-block overflow-hidden rounded-xl bg-code text-code-foreground">
   <div class="flex items-center justify-between border-b border-white/10 px-5 py-2">
@@ -16,6 +17,12 @@ const { title, code } = Astro.props;
     </button>
   </div>
   <pre class="overflow-x-auto p-5 font-mono text-[0.8125rem] leading-7"><code>{code}</code></pre>
+  {output ? (
+    <div class="border-t border-white/10 px-5 py-3">
+      <p class="font-mono text-xs text-white/50">Kết quả</p>
+      <pre class="mt-1 overflow-x-auto font-mono text-[0.8125rem] leading-7">{output}</pre>
+    </div>
+  ) : null}
 </div>
 
 <script>

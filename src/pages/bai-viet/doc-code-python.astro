@@ -1,0 +1,348 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import Exercise from '../../components/Exercise.astro';
+
+// Mỗi đoạn code đi kèm đúng kết quả in ra khi chạy thật.
+const dauTien = {
+  code: `gia = 30          # giá một ly cà phê
+so_ly = 2
+tien = gia * so_ly
+print(tien)`,
+  output: `60`,
+};
+const bien = {
+  code: `a = 5
+b = a
+a = a + 2
+print(a, b)`,
+  output: `7 5`,
+};
+const chuoi = {
+  code: `print(5 + 3)
+print("5" + "3")`,
+  output: `8
+53`,
+};
+const list = {
+  code: `ten = ["An", "Bình", "Chi", "Dũng"]
+print(ten[0])
+print(ten[-1])
+print(len(ten))
+print(ten[1:3])`,
+  output: `An
+Dũng
+4
+['Bình', 'Chi']`,
+};
+const append = {
+  code: `so = [4, 7]
+so.append(9)
+so[0] = 1
+print(so, sum(so), max(so))`,
+  output: `[1, 7, 9] 17 9`,
+};
+const dieuKien = {
+  code: `diem = 7
+if diem >= 8:
+    print("Giỏi")
+elif diem >= 5:
+    print("Đạt")
+else:
+    print("Chưa đạt")`,
+  output: `Đạt`,
+};
+const vongLap = {
+  code: `for i in range(1, 5):
+    print(i)`,
+  output: `1
+2
+3
+4`,
+};
+const tong = {
+  code: `tong = 0
+for x in [3, 8, 5, 10]:
+    if x >= 5:
+        tong = tong + x
+print(tong)`,
+  output: `23`,
+};
+const thutLe = {
+  code: `tong = 0
+for x in [1, 2, 3]:
+    tong = tong + x
+    print(tong)`,
+  output: `1
+3
+6`,
+};
+const dict = {
+  code: `kho = {"bút": 5, "vở": 3}
+kho["bút"] = kho["bút"] - 1
+kho["thước"] = 2
+print(kho["bút"])
+print(kho.get("tẩy", 0))
+print(len(kho))`,
+  output: `4
+0
+3`,
+};
+const ham = {
+  code: `def tinh_tien(gia, so_luong):
+    return gia * so_luong
+
+print(tinh_tien(30, 2))
+print(tinh_tien(20, 5) + 10)`,
+  output: `60
+110`,
+};
+const chungList = {
+  code: `x = [1, 2]
+y = x            # x và y là cùng một list
+y.append(3)
+print(x)
+
+z = x.copy()     # z là bản chép riêng
+z.append(4)
+print(x)`,
+  output: `[1, 2, 3]
+[1, 2, 3]`,
+};
+
+const bt1 = `a = 10
+b = 3
+a = a - b
+b = a + b
+print(a, b)`;
+const bt2 = `so = [4, 7, 1, 9]
+so.append(6)
+print(so[0], so[-1], len(so))
+print(so[1:3])`;
+const bt3 = `tong = 0
+for i in range(2, 6):
+    if i != 4:
+        tong = tong + i
+print(tong)`;
+const bt4 = `diem = [5, 8, 4, 9, 7]
+dem = 0
+for d in diem:
+    if d >= 7:
+        dem = dem + 1
+print(dem, len(diem) - dem)`;
+const bt5 = `def giam_gia(gia):
+    if gia >= 100:
+        return gia - 20
+    return gia
+
+print(giam_gia(150) + giam_gia(50))`;
+---
+<ArticleShell slug="doc-code-python">
+  <ArticleSection id="doc-code" number="1" title="Đọc code là làm gì?">
+    <p>
+      Đề thi hay đưa một đoạn code ngắn rồi hỏi <strong>“in ra gì?”</strong>. Bạn không cần viết phần mềm, chỉ cần làm theo từng dòng như máy: đọc từ trên xuống, dòng nào trước làm trước.
+    </p>
+    <CodeBlock {...dauTien} />
+    <ul>
+      <li><code class="inline-code">gia = 30</code>: cất số 30 vào một cái hộp tên là <code class="inline-code">gia</code>.</li>
+      <li><code class="inline-code">print(...)</code>: in ra màn hình. Không có print thì không có gì hiện ra.</li>
+      <li>Phần sau dấu <code class="inline-code">#</code> là ghi chú cho người đọc, máy bỏ qua.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bien" number="2" title="Biến: cái hộp đựng giá trị">
+    <p>
+      Dấu <code class="inline-code">=</code> trong Python nghĩa là <strong>cất vào</strong>, không phải “bằng nhau”. Máy tính phần bên phải trước, rồi cất kết quả vào tên ở bên trái.
+    </p>
+    <CodeBlock {...bien} />
+    <p>Kẻ một bảng, mỗi dòng code ghi lại giá trị của từng biến:</p>
+    <DataTable
+      head={['Dòng code', 'a', 'b']}
+      rows={[
+        ['`a = 5`', '5', 'chưa có'],
+        ['`b = a`', '5', '5'],
+        ['`a = a + 2`', '**7**', '5'],
+      ]}
+      minWidth={380}
+    />
+    <p>b nhận giá trị của a <strong>lúc đó</strong>. Sau này a đổi thì b vẫn là 5. Viết <code class="inline-code">a += 2</code> cũng giống <code class="inline-code">a = a + 2</code>.</p>
+
+    <h3>Các loại giá trị</h3>
+    <DataTable
+      head={['Loại', 'Ví dụ', 'Ghi nhớ']}
+      rows={[
+        ['Số nguyên (int)', '`7`', 'Không có phần lẻ'],
+        ['Số thập phân (float)', '`7.5`', 'Dùng dấu chấm, không dùng dấu phẩy'],
+        ['Chuỗi (str)', '`"An"`', 'Chữ nằm trong dấu nháy'],
+        ['Đúng / sai (bool)', '`True`, `False`', 'Kết quả của phép so sánh'],
+      ]}
+      minWidth={500}
+    />
+    <Callout tone="warn" title="Bẫy: số trong dấu nháy là chữ">
+      Cộng hai số thì ra tổng, còn cộng hai chuỗi là <strong>nối lại</strong>.
+    </Callout>
+    <CodeBlock {...chuoi} />
+  </ArticleSection>
+
+  <ArticleSection id="phep-tinh" number="3" title="Phép tính và so sánh">
+    <DataTable
+      head={['Viết', 'Nghĩa là', 'Ví dụ', 'Kết quả']}
+      rows={[
+        ['`+` `-` `*`', 'Cộng, trừ, nhân', '`4 * 3`', '12'],
+        ['`/`', 'Chia, luôn ra số thập phân', '`6 / 2`', '3.0'],
+        ['`//`', 'Chia lấy phần nguyên', '`7 // 2`', '3'],
+        ['`%`', 'Phần dư của phép chia', '`7 % 2`', '1'],
+        ['`**`', 'Lũy thừa', '`2 ** 3`', '8'],
+        ['`==`', 'So sánh có bằng nhau không', '`3 == 5`', 'False'],
+        ['`!=`', 'So sánh có khác nhau không', '`3 != 5`', 'True'],
+        ['`>=` `<=`', 'Lớn hơn hoặc bằng, nhỏ hơn hoặc bằng', '`5 >= 5`', 'True'],
+      ]}
+      minWidth={560}
+    />
+    <p>
+      <code class="inline-code">%</code> hay dùng để xem chẵn lẻ: <code class="inline-code">x % 2 == 0</code> nghĩa là x chia 2 không dư, tức x là <strong>số chẵn</strong>.
+    </p>
+    <Callout tone="warn" title="Bẫy: = và ==">
+      Một dấu <code class="inline-code">=</code> là cất vào. Hai dấu <code class="inline-code">==</code> là hỏi “có bằng nhau không?”.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="list" number="4" title="List: một dãy có thứ tự">
+    <p><strong>List</strong> là nhiều giá trị xếp thành hàng trong dấu ngoặc vuông. Vị trí đếm <strong>từ 0</strong>, không phải từ 1:</p>
+    <DataTable
+      head={['Phần tử', 'An', 'Bình', 'Chi', 'Dũng']}
+      rows={[
+        ['Đếm từ đầu', '0', '1', '2', '3'],
+        ['Đếm từ cuối', '−4', '−3', '−2', '−1'],
+      ]}
+      minWidth={460}
+    />
+    <CodeBlock {...list} />
+    <ul>
+      <li><code class="inline-code">ten[0]</code> là phần tử đầu, <code class="inline-code">ten[-1]</code> là phần tử cuối.</li>
+      <li><code class="inline-code">len(ten)</code> là số phần tử.</li>
+      <li><code class="inline-code">ten[1:3]</code> lấy từ vị trí 1 tới <strong>trước</strong> vị trí 3, tức vị trí 1 và 2.</li>
+    </ul>
+    <p>List sửa được. <code class="inline-code">append</code> thêm vào cuối, <code class="inline-code">sum</code> tính tổng, <code class="inline-code">max</code> và <code class="inline-code">min</code> lấy số lớn nhất và nhỏ nhất:</p>
+    <CodeBlock {...append} />
+    <Callout tone="warn" title="Bẫy: số cuối không được lấy">
+      <code class="inline-code">a[1:3]</code> cho <strong>2</strong> phần tử, không phải 3. Lấy số cuối trừ số đầu là ra số phần tử: 3 − 1 = 2.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="if" number="5" title="if: chọn một nhánh">
+    <p>Máy xét từng điều kiện từ trên xuống. Gặp điều kiện đúng đầu tiên thì làm nhánh đó, rồi <strong>bỏ qua các nhánh còn lại</strong>.</p>
+    <CodeBlock {...dieuKien} />
+    <p>7 không lớn hơn hoặc bằng 8 nên bỏ nhánh đầu. 7 ≥ 5 đúng nên in “Đạt”. Nhánh <code class="inline-code">else</code> không được xét tới.</p>
+    <p>Phần lùi vào đầu dòng cho biết dòng nào <strong>nằm trong</strong> nhánh đó. Ghép điều kiện bằng <code class="inline-code">and</code> (cả hai đều đúng) và <code class="inline-code">or</code> (ít nhất một cái đúng).</p>
+    <Callout tone="info" title="if đứng riêng khác với elif">
+      Hai lệnh <code class="inline-code">if</code> viết rời nhau thì cả hai đều được xét. Nếu lệnh đầu làm đổi giá trị của biến, lệnh sau xét theo giá trị mới.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="for" number="6" title="for: làm lặp lại">
+    <p><code class="inline-code">range(1, 5)</code> cho lần lượt 1, 2, 3, 4. Giống như cắt list, <strong>số cuối không được lấy</strong>:</p>
+    <CodeBlock {...vongLap} />
+    <DataTable
+      head={['Viết', 'Chạy qua', 'Số lần']}
+      rows={[
+        ['`range(5)`', '0, 1, 2, 3, 4', '5'],
+        ['`range(1, 5)`', '1, 2, 3, 4', '4'],
+        ['`range(0, 10, 3)`', '0, 3, 6, 9 (mỗi bước nhảy 3)', '4'],
+      ]}
+      minWidth={440}
+    />
+    <h3>Dạng hay ra nhất: for kèm if</h3>
+    <p>Đoạn này cộng các số từ 5 trở lên:</p>
+    <CodeBlock {...tong} />
+    <p>Kẻ bảng, mỗi vòng lặp một dòng:</p>
+    <DataTable
+      head={['Vòng', 'x', 'x >= 5?', 'tong sau vòng này']}
+      rows={[
+        ['Trước khi lặp', '', '', '0'],
+        ['1', '3', 'Sai', '0'],
+        ['2', '8', 'Đúng', '0 + 8 = 8'],
+        ['3', '5', 'Đúng', '8 + 5 = 13'],
+        ['4', '10', 'Đúng', '13 + 10 = **23**'],
+      ]}
+      minWidth={480}
+    />
+    <Callout tone="warn" title="Bẫy: print nằm trong hay ngoài vòng lặp">
+      Ở đoạn trên, <code class="inline-code">print</code> sát lề nên chỉ in <strong>một lần</strong> sau khi lặp xong. Nếu print lùi vào trong, mỗi vòng in một lần:
+    </Callout>
+    <CodeBlock {...thutLe} />
+    <p>Hai từ hay gặp trong vòng lặp: <code class="inline-code">continue</code> là bỏ qua phần còn lại của vòng này và sang vòng sau, <code class="inline-code">break</code> là dừng hẳn vòng lặp.</p>
+  </ArticleSection>
+
+  <ArticleSection id="dict" number="7" title="dict: tra theo tên">
+    <p>
+      <strong>dict</strong> giống danh bạ: tra tên thì ra số. Mỗi mục gồm một <strong>khóa</strong> (tên) và một <strong>giá trị</strong>. Lấy giá trị theo khóa, không theo vị trí.
+    </p>
+    <CodeBlock {...dict} />
+    <ul>
+      <li><code class="inline-code">kho["thước"] = 2</code>: chưa có khóa này thì thêm mới, có rồi thì ghi đè.</li>
+      <li><code class="inline-code">kho.get("tẩy", 0)</code>: có “tẩy” thì lấy, <strong>không có thì trả về 0</strong>.</li>
+      <li>Nếu viết <code class="inline-code">kho["tẩy"]</code> khi không có khóa này thì báo lỗi <code class="inline-code">KeyError</code>.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="ham" number="8" title="Hàm: một công thức đặt sẵn tên">
+    <p>
+      <code class="inline-code">def</code> đặt tên cho một công thức. Lúc đó máy mới chỉ ghi nhớ, <strong>chưa chạy</strong>. Khi gọi tên hàm thì nó mới tính, và <code class="inline-code">return</code> là kết quả trả về.
+    </p>
+    <CodeBlock {...ham} />
+    <p>Gọi <code class="inline-code">tinh_tien(30, 2)</code> thì gia = 30 và so_luong = 2, trả về 60. Ở dòng cuối, hàm trả về 100 rồi mới cộng 10.</p>
+    <p>Gặp <code class="inline-code">return</code> là hàm dừng ngay, các dòng phía sau trong hàm không chạy nữa.</p>
+  </ArticleSection>
+
+  <ArticleSection id="chung-list" number="9" title="Bẫy nổi tiếng: hai tên, một list">
+    <p>
+      Với số, <code class="inline-code">b = a</code> là chép giá trị, nên a đổi thì b không đổi. Với list thì khác: <code class="inline-code">y = x</code> <strong>không chép</strong>, chỉ đặt thêm một cái tên cho cùng list đó. Sửa qua y thì x cũng thấy.
+    </p>
+    <CodeBlock {...chungList} />
+    <p>Giống hai người cùng mở một file trên Google Drive: một người sửa, người kia thấy ngay. Muốn có bản riêng thì dùng <code class="inline-code">.copy()</code>.</p>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="10" title="Tự kiểm tra">
+    <p>Kẻ bảng ra giấy trước, rồi chọn đáp án để xem lời giải.</p>
+    <Check id="B12" />
+    <Check id="B15" />
+    <Check id="B13" />
+    <Check id="B16" />
+    <Check id="B14" />
+    <Check id="B17" />
+    <Check id="B19" />
+    <Check id="B18" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="11" title="Tóm tắt bài 9">
+    <ul>
+      <li>Đọc từ trên xuống, kẻ bảng ghi giá trị của từng biến sau mỗi dòng.</li>
+      <li><code class="inline-code">=</code> là cất vào, <code class="inline-code">==</code> là so sánh.</li>
+      <li><code class="inline-code">//</code> lấy phần nguyên, <code class="inline-code">%</code> lấy phần dư, <code class="inline-code">/</code> luôn ra số thập phân.</li>
+      <li>Vị trí trong list đếm từ 0. <code class="inline-code">a[1:3]</code> và <code class="inline-code">range(1, 3)</code> đều không lấy số cuối.</li>
+      <li>Nhìn phần lùi đầu dòng để biết lệnh nằm trong hay ngoài vòng lặp.</li>
+      <li><code class="inline-code">d.get(khóa, 0)</code> trả về 0 nếu không có khóa.</li>
+      <li><code class="inline-code">y = x</code> với list là hai tên cho một list.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="12" title="Bài tập">
+    <p>Làm ra giấy, không chạy thử. Bài 1 tới bài 5: đoạn code in ra gì?</p>
+    <Exercise title="Bài 1. Biến"><CodeBlock code={bt1} /></Exercise>
+    <Exercise title="Bài 2. List"><CodeBlock code={bt2} /></Exercise>
+    <Exercise title="Bài 3. Vòng lặp">
+      <CodeBlock code={bt3} />
+      <p>Kẻ bảng với hai cột i và tong.</p>
+    </Exercise>
+    <Exercise title="Bài 4. Đếm theo điều kiện"><CodeBlock code={bt4} /></Exercise>
+    <Exercise title="Bài 5. Hàm"><CodeBlock code={bt5} /></Exercise>
+    <Exercise title="Bài 6. Tự viết">
+      <p>Cho <code class="inline-code">so = [3, 6, 7, 10, 5]</code>. Viết đoạn code tính tổng các số lẻ trong list rồi in ra.</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

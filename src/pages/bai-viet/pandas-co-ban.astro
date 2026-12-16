@@ -1,0 +1,347 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import Exercise from '../../components/Exercise.astro';
+
+// Mỗi đoạn code đi kèm đúng kết quả in ra khi chạy thật. Các đoạn chạy nối tiếp nhau trên cùng bảng df.
+const taoBang = {
+  code: `import pandas as pd
+
+df = pd.DataFrame({
+    "mon":       ["cà phê", "bánh", "cà phê", "trà"],
+    "chi_nhanh": ["Q1", "Q1", "Q3", "Q3"],
+    "gia":       [30, 20, 30, 25],
+    "so_luong":  [2, 5, 1, 3],
+})
+print(df)`,
+  output: `      mon chi_nhanh  gia  so_luong
+0  cà phê        Q1   30         2
+1    bánh        Q1   20         5
+2  cà phê        Q3   30         1
+3     trà        Q3   25         3`,
+};
+const xem = {
+  code: `print(df.shape)
+print(df["gia"].mean())
+print(df["mon"].value_counts())`,
+  output: `(4, 4)
+26.25
+mon
+cà phê    2
+bánh      1
+trà       1
+Name: count, dtype: int64`,
+};
+const chonCot = {
+  code: `print(df["gia"].tolist())
+print(df[["mon", "gia"]])`,
+  output: `[30, 20, 30, 25]
+      mon  gia
+0  cà phê   30
+1    bánh   20
+2  cà phê   30
+3     trà   25`,
+};
+const locIloc = {
+  code: `print(len(df.loc[0:2]))
+print(len(df.iloc[0:2]))
+print(df.loc[1, "mon"])
+print(df.iloc[-1]["mon"])`,
+  output: `3
+2
+bánh
+trà`,
+};
+const locDong = {
+  code: `print(df[df["gia"] > 20])`,
+  output: `      mon chi_nhanh  gia  so_luong
+0  cà phê        Q1   30         2
+2  cà phê        Q3   30         1
+3     trà        Q3   25         3`,
+};
+const haiDieuKien = {
+  code: `chon = df[(df["gia"] > 20) & (df["so_luong"] >= 2)]
+print(chon["mon"].tolist())`,
+  output: `['cà phê', 'trà']`,
+};
+const themCot = {
+  code: `df["tien"] = df["gia"] * df["so_luong"]
+print(df.sort_values("tien", ascending=False))`,
+  output: `      mon chi_nhanh  gia  so_luong  tien
+1    bánh        Q1   20         5   100
+3     trà        Q3   25         3    75
+0  cà phê        Q1   30         2    60
+2  cà phê        Q3   30         1    30`,
+};
+const nhom = {
+  code: `print(df.groupby("chi_nhanh")["tien"].sum())`,
+  output: `chi_nhanh
+Q1    160
+Q3    105
+Name: tien, dtype: int64`,
+};
+const transform = {
+  code: `tong = df.groupby("chi_nhanh")["tien"].transform("sum")
+print(tong.tolist())`,
+  output: `[160, 160, 105, 105]`,
+};
+const trong = {
+  code: `diem = pd.Series([8, None, 7])
+
+print(diem.isna().sum())        # có mấy ô trống
+print(diem.mean())              # bỏ qua ô trống: (8 + 7) / 2
+print(diem.fillna(0).mean())    # điền 0 trước: (8 + 0 + 7) / 3`,
+  output: `1
+7.5
+5.0`,
+};
+const ghep = {
+  code: `quan_ly = pd.DataFrame({
+    "chi_nhanh": ["Q1", "Q5"],
+    "ten":       ["Lan", "Minh"],
+})
+ban = df[["mon", "chi_nhanh"]]
+print(ban.merge(quan_ly, on="chi_nhanh", how="left"))
+print(ban.merge(quan_ly, on="chi_nhanh", how="inner"))`,
+  output: `      mon chi_nhanh  ten
+0  cà phê        Q1  Lan
+1    bánh        Q1  Lan
+2  cà phê        Q3  NaN
+3     trà        Q3  NaN
+      mon chi_nhanh  ten
+0  cà phê        Q1  Lan
+1    bánh        Q1  Lan`,
+};
+
+const btBang = `hv = pd.DataFrame({
+    "ten":  ["An", "Bình", "Chi", "Dũng", "Em"],
+    "lop":  ["A", "B", "A", "B", "A"],
+    "diem": [8, 6, 9, 7, 7],
+})`;
+const bt1 = `print(hv.shape)
+print(hv["diem"].max())
+print(hv["ten"].tolist()[:2])`;
+const bt4 = `print(hv.groupby("lop")["diem"].mean())`;
+const bt5 = `s = pd.Series([4, None, 8])
+print(s.isna().sum())
+print(s.mean())
+print(s.fillna(0).mean())`;
+const bt6 = `phong = pd.DataFrame({
+    "lop":   ["A", "C"],
+    "phong": [101, 303],
+})`;
+---
+<ArticleShell slug="pandas-co-ban">
+  <ArticleSection id="pandas" number="1" title="pandas là gì?">
+    <p>
+      <strong>pandas</strong> là thư viện để làm việc với bảng dữ liệu, như Excel nhưng ra lệnh bằng chữ. Cả bảng gọi là <strong>DataFrame</strong>, một cột gọi là <strong>Series</strong>. Tên tắt quen dùng là <code class="inline-code">pd</code>, còn bảng thường đặt tên là <code class="inline-code">df</code>.
+    </p>
+    <p>Bảng dưới đây là đơn bán hàng của một quán có hai chi nhánh. Hầu hết ví dụ trong bài đều dùng bảng này:</p>
+    <CodeBlock {...taoBang} />
+    <p>
+      Trong dấu ngoặc nhọn là dict ở bài 9: tên cột, rồi danh sách giá trị của cột đó. Dãy 0, 1, 2, 3 ngoài cùng bên trái gọi là <strong>index</strong>, tức nhãn của từng dòng. Nó <strong>không phải</strong> một cột dữ liệu.
+    </p>
+    <p>Ngoài đời, bảng thường đọc từ file: <code class="inline-code">df = pd.read_csv("don_hang.csv")</code>.</p>
+  </ArticleSection>
+
+  <ArticleSection id="xem-bang" number="2" title="Xem nhanh một bảng">
+    <CodeBlock {...xem} />
+    <DataTable
+      head={['Viết', 'Cho biết']}
+      rows={[
+        ['`df.shape`', 'Số dòng, số cột'],
+        ['`df.head(3)`', '3 dòng đầu (không ghi số thì lấy 5 dòng)'],
+        ['`df.columns`', 'Tên các cột'],
+        ['`df["gia"].mean()`', 'Trung bình một cột. Tương tự: `sum`, `max`, `min`'],
+        ['`df["mon"].value_counts()`', 'Mỗi giá trị xuất hiện mấy lần'],
+        ['`df["mon"].nunique()`', 'Có mấy giá trị khác nhau'],
+      ]}
+      minWidth={480}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="chon-cot" number="3" title="Chọn cột">
+    <CodeBlock {...chonCot} />
+    <ul>
+      <li><strong>Một dấu ngoặc</strong> <code class="inline-code">df["gia"]</code>: lấy một cột, ra Series.</li>
+      <li><strong>Hai dấu ngoặc</strong> <code class="inline-code">df[["mon", "gia"]]</code>: lấy nhiều cột, ra một bảng nhỏ hơn.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="loc-iloc" number="4" title="Chọn dòng: loc và iloc">
+    <DataTable
+      head={['', 'loc', 'iloc']}
+      rows={[
+        ['Chọn theo', '**Nhãn** (index, tên cột)', '**Vị trí** đếm từ 0'],
+        ['Khi cắt `0:2`', 'Lấy **cả số cuối**: 0, 1, 2', 'Không lấy số cuối: 0, 1'],
+        ['Số dòng của `0:2`', '3', '2'],
+      ]}
+      minWidth={480}
+    />
+    <CodeBlock {...locIloc} />
+    <Callout tone="tip" title="Mẹo nhớ">
+      Chữ <strong>i</strong> trong iloc là integer (số nguyên), tức vị trí. Nó cắt giống list ở bài 9, không lấy số cuối. Chỉ có loc là lấy cả số cuối.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="loc-dong" number="5" title="Lọc dòng theo điều kiện">
+    <p>Giống cách lọc mảng ở bài 10. Đọc là “lấy các dòng của df mà giá lớn hơn 20”:</p>
+    <CodeBlock {...locDong} />
+    <p>Dòng 1 bị loại. Các dòng còn lại <strong>giữ nguyên index cũ</strong>: 0, 2, 3.</p>
+    <p>Hai điều kiện thì dùng <code class="inline-code">&amp;</code> (và) hoặc <code class="inline-code">|</code> (hoặc), mỗi điều kiện một cặp ngoặc tròn:</p>
+    <CodeBlock {...haiDieuKien} />
+    <Callout tone="warn" title="Ba lỗi hay gài trong đáp án">
+      <ul>
+        <li><code class="inline-code">df["gia"] > 20</code> chỉ ra dãy True, False, chưa lấy được dòng nào.</li>
+        <li>Dùng <code class="inline-code">and</code> thay cho <code class="inline-code">&amp;</code>: báo lỗi.</li>
+        <li>Quên ngoặc tròn quanh từng điều kiện.</li>
+      </ul>
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="them-cot" number="6" title="Thêm cột và sắp xếp">
+    <p>Thêm cột tiền bằng giá nhân số lượng, rồi xếp từ cao xuống thấp:</p>
+    <CodeBlock {...themCot} />
+    <ul>
+      <li>Phép nhân làm trên từng dòng, không cần vòng lặp.</li>
+      <li><code class="inline-code">ascending=False</code> là giảm dần. Không ghi thì mặc định tăng dần.</li>
+      <li><code class="inline-code">sort_values</code> trả về bảng mới. Bản thân df <strong>vẫn giữ thứ tự cũ</strong>, trừ khi viết <code class="inline-code">df = df.sort_values(...)</code>.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="groupby" number="7" title="groupby: tính theo từng nhóm">
+    <p>Câu hỏi “mỗi chi nhánh thu được bao nhiêu tiền?” giống PivotTable trong Excel:</p>
+    <CodeBlock {...nhom} />
+    <p>Máy làm ba bước:</p>
+    <ol>
+      <li><strong>Chia nhóm</strong> theo cột chi_nhanh: Q1 có 2 dòng, Q3 có 2 dòng.</li>
+      <li><strong>Lấy cột</strong> tien của từng nhóm: Q1 có 60 và 100, Q3 có 30 và 75.</li>
+      <li><strong>Tính</strong> tổng từng nhóm: 160 và 105.</li>
+    </ol>
+    <p>Dòng <code class="inline-code">Name: tien, dtype: int64</code> ở cuối chỉ ghi tên cột và kiểu số nguyên, không phải dữ liệu. Thay <code class="inline-code">sum</code> bằng <code class="inline-code">mean</code>, <code class="inline-code">max</code>, <code class="inline-code">count</code> để tính trung bình, lớn nhất, đếm.</p>
+    <h3>agg và transform</h3>
+    <p>Cách trên thu bảng lại còn <strong>một dòng mỗi nhóm</strong>. Viết <code class="inline-code">.agg("sum")</code> cũng ra như vậy. Nếu muốn giữ đủ số dòng để gắn thêm một cột, dùng <code class="inline-code">transform</code>:</p>
+    <CodeBlock {...transform} />
+    <DataTable
+      head={['', 'Số dòng kết quả', 'Dùng khi']}
+      rows={[
+        ['`agg`, `sum`, `mean`', 'Bằng số nhóm (2)', 'Làm báo cáo mỗi nhóm một dòng'],
+        ['`transform`', 'Bằng số dòng ban đầu (4)', 'Thêm cột mới vào bảng cũ'],
+      ]}
+      minWidth={500}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="o-trong" number="8" title="Ô trống (NaN)">
+    <p>Ô không có dữ liệu hiện là <strong>NaN</strong>. pandas <strong>bỏ qua</strong> ô trống khi tính tổng và trung bình:</p>
+    <CodeBlock {...trong} />
+    <p>Điền 0 vào ô trống làm trung bình tụt từ 7,5 xuống 5. “Chưa có điểm” khác với “được 0 điểm”, nên đừng điền 0 tùy tiện.</p>
+    <DataTable
+      head={['Viết', 'Nghĩa là']}
+      rows={[
+        ['`isna()`', 'Ô nào trống thì True'],
+        ['`isna().sum()`', 'Đếm số ô trống'],
+        ['`fillna(0)`', 'Điền 0 vào ô trống'],
+        ['`dropna()`', 'Bỏ các dòng có ô trống'],
+        ['`drop_duplicates()`', 'Bỏ các dòng trùng nhau'],
+      ]}
+      minWidth={420}
+    />
+    <Callout tone="warn" title="Bẫy: không tìm ô trống bằng ==">
+      Viết <code class="inline-code">== None</code> hay <code class="inline-code">== np.nan</code> đều không tìm ra ô trống nào. Phải dùng <code class="inline-code">isna()</code>.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="merge" number="9" title="merge: ghép hai bảng">
+    <p><code class="inline-code">merge</code> giống VLOOKUP trong Excel: dò theo một cột chung để lấy thêm thông tin từ bảng khác. Ở đây cột chung là chi_nhanh:</p>
+    <CodeBlock {...ghep} />
+    <DataTable
+      head={['how', 'Giữ lại', 'Trong ví dụ']}
+      rows={[
+        ['`"left"`', 'Mọi dòng của bảng bên trái, thiếu thì để NaN', '4 dòng, Q3 không có quản lý'],
+        ['`"inner"`', 'Chỉ dòng có ở cả hai bảng', '2 dòng, chỉ còn Q1'],
+      ]}
+      minWidth={520}
+    />
+    <p>Không ghi <code class="inline-code">how</code> thì mặc định là <code class="inline-code">"inner"</code>.</p>
+    <Callout tone="warn" title="Bẫy: ghép xong số dòng tăng lên">
+      Nếu bảng bên phải có hai dòng cùng là Q1, mỗi đơn của Q1 sẽ bị nhân đôi, và tổng tiền tính sau đó bị sai.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="lam-nhanh" number="10" title="Đề hỏi gì thì làm gì">
+    <DataTable
+      head={['Đề hỏi', 'Làm ngay']}
+      rows={[
+        ['Lấy các dòng có tuổi từ 18', '`df[df["tuoi"] >= 18]`'],
+        ['Hai điều kiện cùng lúc', '`df[(...) & (...)]`'],
+        ['`loc[0:2]` mấy dòng', '3 dòng, lấy cả số cuối'],
+        ['`iloc[0:2]` mấy dòng', '2 dòng'],
+        ['Tổng tiền mỗi khách', '`df.groupby("khach")["tien"].sum()`'],
+        ['Thêm cột trung bình nhóm, giữ đủ dòng', '`transform("mean")`'],
+        ['Đếm số lần từng giá trị', '`value_counts()`'],
+        ['Đếm ô trống', '`isna().sum()`'],
+        ['Ghép bảng, giữ hết bảng trái', '`merge(..., how="left")`'],
+      ]}
+      minWidth={540}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="11" title="Tự kiểm tra">
+    <p>Làm ra giấy trước, rồi chọn đáp án để xem lời giải.</p>
+    <Check id="B25" />
+    <Check id="B5" />
+    <Check id="B29" />
+    <Check id="B30" />
+    <Check id="B26" />
+    <Check id="B6" />
+    <Check id="B28" />
+    <Check id="B27" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="12" title="Tóm tắt bài 11">
+    <ul>
+      <li>DataFrame là bảng, Series là một cột, index là nhãn dòng.</li>
+      <li>Một dấu ngoặc lấy một cột, hai dấu ngoặc lấy nhiều cột.</li>
+      <li>loc theo nhãn, lấy cả số cuối. iloc theo vị trí, không lấy số cuối.</li>
+      <li>Lọc dòng: <code class="inline-code">df[điều kiện]</code>. Ghép điều kiện bằng &amp; và |, có ngoặc tròn.</li>
+      <li>groupby: chia nhóm, lấy cột, tính. transform giữ đủ số dòng.</li>
+      <li>Ô trống bị bỏ qua khi tính trung bình. Tìm bằng <code class="inline-code">isna()</code>.</li>
+      <li>merge left giữ hết bảng trái, inner chỉ giữ phần chung.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="13" title="Bài tập">
+    <p>Làm ra giấy, không chạy thử. Trừ bài 5, các bài đều dùng bảng học viên này:</p>
+    <CodeBlock code={btBang} />
+    <Exercise title="Bài 1. Xem bảng">
+      <CodeBlock code={bt1} />
+      <p>Đoạn code in ra gì?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Lọc dòng">
+      <p>a) Viết lệnh lấy các học viên lớp A có điểm từ 8 trở lên.</p>
+      <p>b) Kết quả gồm những ai?</p>
+    </Exercise>
+    <Exercise title="Bài 3. loc và iloc">
+      <p>a) <code class="inline-code">hv.loc[1:3]</code> gồm những ai?</p>
+      <p>b) <code class="inline-code">hv.iloc[1:3]</code> gồm những ai?</p>
+    </Exercise>
+    <Exercise title="Bài 4. groupby">
+      <CodeBlock code={bt4} />
+      <p>Điểm trung bình của lớp A và lớp B là bao nhiêu?</p>
+    </Exercise>
+    <Exercise title="Bài 5. Ô trống">
+      <CodeBlock code={bt5} />
+      <p>Đoạn code in ra gì?</p>
+    </Exercise>
+    <Exercise title="Bài 6. Ghép bảng">
+      <CodeBlock code={bt6} />
+      <p>a) <code class="inline-code">hv.merge(phong, on="lop", how="left")</code> có mấy dòng? Ai bị trống cột phong?</p>
+      <p>b) Đổi thành <code class="inline-code">how="inner"</code> thì còn mấy dòng?</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>
