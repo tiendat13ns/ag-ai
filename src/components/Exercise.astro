@@ -1,0 +1,12 @@
+---
+// Bài tập tự luận: chỉ có đề, không kèm đáp án.
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+<div class="rounded-xl border border-border bg-card p-5">
+  <p class="font-bold text-ink">{title}</p>
+  <div class="mt-3 space-y-4"><slot /></div>
+</div>

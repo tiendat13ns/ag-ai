@@ -27,6 +27,7 @@ npm run build     # xuất ra dist/
 | `Callout` | Ghi chú: `info`, `tip`, `warn` |
 | `CodeBlock` | Đoạn code có nút sao chép |
 | `Check` | Câu trắc nghiệm có giải thích |
+| `Exercise` | Bài tập tự luận, chỉ có đề |
 
 ## Ảnh của bài 1 (Wikimedia Commons)
 
