@@ -37,10 +37,10 @@ Nhóm:`;
 <ArticleShell slug="viet-prompt">
   <ArticleSection id="vi-sao" number="1" title="Cùng một AI, sao người dùng được, người không?">
     <p>
-      <strong>Prompt</strong> là những gì bạn viết cho AI: câu hỏi, yêu cầu, tài liệu dán kèm. Viết prompt cho tốt gọi là <strong>prompt engineering</strong>, cách rẻ nhất và nên thử đầu tiên trong bốn cách ở bài 2.
+      <strong>Prompt</strong> là những gì bạn viết cho AI: câu hỏi, yêu cầu, tài liệu dán kèm. Viết prompt cho tốt gọi là <strong>prompt engineering</strong>, cách rẻ nhất và nên thử đầu tiên trong bốn cách ở bài C2.
     </p>
     <p>
-      Hãy nhớ lại hình ảnh ở bài 2: AI giống một nhân viên mới, thông minh nhưng chưa biết gì về công ty. Nói “viết tin nhắn cho khách đi” thì người đó phải đoán: khách nào, chuyện gì, dài hay ngắn. AI cũng vậy, và khi phải đoán, nó hay đoán sai.
+      Hãy nhớ lại hình ảnh ở bài C2: AI giống một nhân viên mới, thông minh nhưng chưa biết gì về công ty. Nói “viết tin nhắn cho khách đi” thì người đó phải đoán: khách nào, chuyện gì, dài hay ngắn. AI cũng vậy, và khi phải đoán, nó hay đoán sai.
     </p>
     <div class="my-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
       <div class="bg-card p-5">
@@ -74,7 +74,7 @@ Nhóm:`;
       Không phải lúc nào cũng cần đủ năm phần. Việc nhỏ như “dịch câu này sang tiếng Anh” thì chỉ cần nhiệm vụ. Việc càng quan trọng, kết quả càng phải đúng khuôn thì càng nên viết đủ.
     </p>
     <Callout tone="tip" title="Cho AI được phép nói “không biết”">
-      Thêm câu “Nếu không có trong tài liệu thì nói là không có, đừng tự đoán”. Câu này giúp <strong>giảm</strong> bịa, nhưng không xóa hết, nên thông tin quan trọng vẫn phải kiểm tra lại như bài 3 đã nói.
+      Thêm câu “Nếu không có trong tài liệu thì nói là không có, đừng tự đoán”. Câu này giúp <strong>giảm</strong> bịa, nhưng không xóa hết, nên thông tin quan trọng vẫn phải kiểm tra lại như bài D1 đã nói.
     </Callout>
   </ArticleSection>
 
@@ -95,7 +95,7 @@ Nhóm:`;
     <CodeBlock title="prompt · few-shot" code={fewShot} />
     <p>Nhìn ba ví dụ đầu, AI sẽ hiểu là chỉ cần trả lời “HỌC PHÍ”, không giải thích dài dòng.</p>
     <Callout tone="warn" title="Bẫy: few-shot không phải fine-tuning">
-      Few-shot chỉ để ví dụ <strong>trong prompt</strong>, mô hình không thay đổi gì, lần sau phải đưa lại. Fine-tuning (bài 2) là <strong>huấn luyện thêm</strong>, cần rất nhiều ví dụ và làm thay đổi mô hình.
+      Few-shot chỉ để ví dụ <strong>trong prompt</strong>, mô hình không thay đổi gì, lần sau phải đưa lại. Fine-tuning (bài C2) là <strong>huấn luyện thêm</strong>, cần rất nhiều ví dụ và làm thay đổi mô hình.
     </Callout>
   </ArticleSection>
 
@@ -117,7 +117,7 @@ Nhóm:`;
       <strong>Context window</strong> (cửa sổ ngữ cảnh) là lượng token tối đa AI xử lý được trong một lần. Nó giống mặt bàn làm việc: prompt, tài liệu, lịch sử trò chuyện và cả câu trả lời đều phải nằm vừa trên bàn. Đầy bàn thì phải bỏ bớt.
     </p>
     <p>
-      Đây là lý do trò chuyện quá dài thì AI có thể “quên” điều bạn dặn lúc đầu. Cách xử lý: mở cuộc trò chuyện mới kèm bản tóm tắt, và chỉ đưa phần tài liệu liên quan. RAG ở bài 2 cũng làm đúng việc đó: chỉ lấy vài đoạn cần thiết, không dán cả kho tài liệu.
+      Đây là lý do trò chuyện quá dài thì AI có thể “quên” điều bạn dặn lúc đầu. Cách xử lý: mở cuộc trò chuyện mới kèm bản tóm tắt, và chỉ đưa phần tài liệu liên quan. RAG ở bài C2 cũng làm đúng việc đó: chỉ lấy vài đoạn cần thiết, không dán cả kho tài liệu.
     </p>
 
     <h3>Temperature: nút chỉnh độ “bay bổng”</h3>
@@ -148,7 +148,7 @@ Nhóm:`;
       minWidth={560}
     />
     <p>
-      Nội quy viết bằng chữ vẫn có thể bị kẻ xấu lừa vượt qua (prompt injection, bài 3). Vì vậy không để mật khẩu hay bí mật trong system prompt, và việc quan trọng phải chặn bằng <strong>quyền</strong>, không chỉ bằng lời dặn.
+      Nội quy viết bằng chữ vẫn có thể bị kẻ xấu lừa vượt qua (prompt injection, bài D1). Vì vậy không để mật khẩu hay bí mật trong system prompt, và việc quan trọng phải chặn bằng <strong>quyền</strong>, không chỉ bằng lời dặn.
     </p>
   </ArticleSection>
 
@@ -161,13 +161,13 @@ Nhóm:`;
         ['Quá dài, sai khuôn', 'Nói rõ định dạng, cho một ví dụ mẫu'],
         ['Bỏ sót yêu cầu', 'Chia việc lớn thành từng bước, đánh số các yêu cầu'],
         ['Bịa thông tin', 'Dán tài liệu vào, dặn chỉ dùng tài liệu đó và nêu nguồn'],
-        ['Không biết chuyện của công ty', 'Prompt không đủ: chuyển sang **RAG** (bài 2)'],
-        ['Dặn kỹ, có ví dụ rồi mà vẫn lệch khuôn', 'Lúc này mới nghĩ tới **fine-tuning** (bài 2)'],
+        ['Không biết chuyện của công ty', 'Prompt không đủ: chuyển sang **RAG** (bài C2)'],
+        ['Dặn kỹ, có ví dụ rồi mà vẫn lệch khuôn', 'Lúc này mới nghĩ tới **fine-tuning** (bài C2)'],
       ]}
       minWidth={540}
     />
     <p>
-      Mỗi lần chỉ sửa <strong>một chỗ</strong>, rồi chấm lại trên cùng một bộ câu hỏi mẫu (golden set, bài 4). Sửa năm chỗ một lúc thì không biết chỗ nào có tác dụng.
+      Mỗi lần chỉ sửa <strong>một chỗ</strong>, rồi chấm lại trên cùng một bộ câu hỏi mẫu (golden set, bài C3). Sửa năm chỗ một lúc thì không biết chỗ nào có tác dụng.
     </p>
   </ArticleSection>
 
@@ -195,7 +195,7 @@ Nhóm:`;
     <Check id="C28" />
   </ArticleSection>
 
-  <ArticleSection id="tom-tat" number="9" title="Tóm tắt bài 5">
+  <ArticleSection id="tom-tat" number="9" title="Tóm tắt bài C4">
     <ul>
       <li>Prompt tốt có năm phần: vai trò, bối cảnh, nhiệm vụ, định dạng, giới hạn.</li>
       <li>Khó tả bằng lời thì cho ví dụ mẫu (few-shot). Bài nhiều bước thì yêu cầu làm từng bước (chain-of-thought).</li>

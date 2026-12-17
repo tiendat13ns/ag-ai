@@ -4,6 +4,8 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { noteGroups } from '../data/notes';
 
+// Xếp theo mã bài: A1, A2, B1…
+const groups = [...noteGroups].sort((a, b) => a.lesson.localeCompare(b.lesson, 'vi', { numeric: true }));
 ---
 <Base
   title="Ôn theo từ khóa | Ôn thi AI Thực Chiến"
@@ -27,7 +29,7 @@ import { noteGroups } from '../data/notes';
       </div>
 
       <div id="note-list" class="mt-10 space-y-12">
-        {noteGroups.map((g) => (
+        {groups.map((g) => (
           <section id={g.id} class="note-group scroll-mt-44" aria-labelledby={`${g.id}-title`}>
             <p class="section-eyebrow">Bài {g.lesson}</p>
             <h2 id={`${g.id}-title`} class="mt-1 flex items-baseline gap-2 text-xl font-bold tracking-tight text-ink">

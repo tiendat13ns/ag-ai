@@ -36,7 +36,7 @@ const steps = [
         <p class="mt-2 text-sm leading-6">Chọn trước một con số để đo, đo ngay từ bây giờ.</p>
       </div>
     </div>
-    <p>Quay lại Trung tâm tiếng Anh ABC ở bài 2:</p>
+    <p>Quay lại Trung tâm tiếng Anh ABC ở bài C2:</p>
     <DataTable
       head={['', 'Nói mơ hồ', 'Nói rõ']}
       rows={[
@@ -57,9 +57,9 @@ const steps = [
       rows={[
         ['Tính học phí theo bảng giá, giảm 10% nếu đóng cả năm', '**Công thức Excel**, phần mềm thường', 'Quy tắc cố định, phải đúng 100%. AI có thể tính sai.'],
         ['Khách hỏi 10 câu lặp đi lặp lại', 'Trang **câu hỏi thường gặp (FAQ)**, tin nhắn trả lời tự động', 'Rẻ, đúng tuyệt đối, làm trong một buổi'],
-        ['Khách hỏi đủ kiểu, cách viết khác nhau, nhắn cả ban đêm', '**Chatbot AI** có tài liệu của trung tâm (RAG, bài 2)', 'Câu hỏi đa dạng, cần hiểu ngôn ngữ tự nhiên'],
+        ['Khách hỏi đủ kiểu, cách viết khác nhau, nhắn cả ban đêm', '**Chatbot AI** có tài liệu của trung tâm (RAG, bài C2)', 'Câu hỏi đa dạng, cần hiểu ngôn ngữ tự nhiên'],
         ['Viết nháp email, tóm tắt cuộc họp, gợi ý nội dung bài đăng', '**AI tạo sinh** (ChatGPT, Gemini, Claude)', 'Sai một chút vẫn được vì có người đọc lại trước khi gửi'],
-        ['Đoán học viên nào sắp bỏ học từ điểm và số buổi vắng', '**Mô hình học máy** (bài 2)', 'Dự đoán trên dữ liệu bảng, không phải trò chuyện'],
+        ['Đoán học viên nào sắp bỏ học từ điểm và số buổi vắng', '**Mô hình học máy** (bài C2)', 'Dự đoán trên dữ liệu bảng, không phải trò chuyện'],
       ]}
       minWidth={680}
     />
@@ -79,7 +79,7 @@ const steps = [
           <li>Quy tắc rõ ràng, viết ra được thành công thức</li>
           <li>Phải đúng 100% mà không ai kiểm tra</li>
           <li>Việc ít, làm tay còn nhanh hơn</li>
-          <li>Dữ liệu không được phép đưa vào công cụ AI (bài 3)</li>
+          <li>Dữ liệu không được phép đưa vào công cụ AI (bài D1)</li>
         </ul>
       </div>
     </div>
@@ -137,7 +137,7 @@ const steps = [
 
   <ArticleSection id="nguoi-kiem-tra" number="5" title="Luôn có người kiểm tra">
     <p>
-      AI có thể bịa (bài 1), có thể bị lừa (bài 3). Vì vậy câu hỏi không phải “có cần người không” mà là <strong>người tham gia ở mức nào</strong>, tùy theo sai thì hậu quả lớn tới đâu. Cách làm có con người trong quy trình gọi là <strong>human-in-the-loop</strong>.
+      AI có thể bịa (bài C1), có thể bị lừa (bài D1). Vì vậy câu hỏi không phải “có cần người không” mà là <strong>người tham gia ở mức nào</strong>, tùy theo sai thì hậu quả lớn tới đâu. Cách làm có con người trong quy trình gọi là <strong>human-in-the-loop</strong>.
     </p>
     <DataTable
       head={['Sai thì hậu quả', 'Ví dụ', 'Cách làm']}
@@ -150,7 +150,7 @@ const steps = [
     />
     <p>Thêm hai điều nên có với mọi chatbot gặp khách:</p>
     <ul>
-      <li><strong>Nói rõ đây là AI</strong>, không giả làm người (bài 3: mức “cần minh bạch”).</li>
+      <li><strong>Nói rõ đây là AI</strong>, không giả làm người (bài D1: mức “cần minh bạch”).</li>
       <li><strong>Luôn có đường gặp người thật</strong> khi khách cần.</li>
     </ul>
   </ArticleSection>
@@ -185,7 +185,7 @@ const steps = [
           <li>Đổi ngay sang mô hình AI đắt nhất</li>
           <li>Bỏ luôn dự án, “AI không dùng được”</li>
           <li>Vẫn bật cho tất cả khách, “dùng dần sẽ tốt”</li>
-          <li>Fine-tune mô hình ngay (bài 2: đắt, chậm, chưa chắc đúng chỗ)</li>
+          <li>Fine-tune mô hình ngay (bài C2: đắt, chậm, chưa chắc đúng chỗ)</li>
         </ul>
       </div>
       <div class="bg-card p-5">
@@ -203,8 +203,8 @@ const steps = [
       head={['Lý do sai', 'Cách sửa']}
       rows={[
         ['Tài liệu không có thông tin đó', 'Bổ sung tài liệu'],
-        ['Có tài liệu nhưng chatbot tìm nhầm đoạn', 'Sửa bước tìm (bài 2: context relevance thấp)'],
-        ['Tìm đúng tài liệu nhưng chatbot viết thêm thứ không có', 'Dặn chặt hơn trong prompt, bắt trích nguồn (bài 2: faithfulness thấp)'],
+        ['Có tài liệu nhưng chatbot tìm nhầm đoạn', 'Sửa bước tìm (bài C2: context relevance thấp)'],
+        ['Tìm đúng tài liệu nhưng chatbot viết thêm thứ không có', 'Dặn chặt hơn trong prompt, bắt trích nguồn (bài C2: faithfulness thấp)'],
         ['Câu hỏi ngoài phạm vi (hỏi chuyện visa, chuyện khác)', 'Cho chatbot lịch sự từ chối và chuyển cho người'],
       ]}
       minWidth={560}
@@ -240,7 +240,7 @@ const steps = [
     <Check id="C23" />
   </ArticleSection>
 
-  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài 4">
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài C3">
     <ul>
       <li>Bắt đầu từ vấn đề, không bắt đầu từ AI. Ba câu: vấn đề gì, ai gặp, đo bằng gì.</li>
       <li>Quy tắc cố định, cần đúng 100% thì dùng công thức, phần mềm thường. AI hợp với việc lặp lại, đầu vào lộn xộn, sai một chút vẫn chấp nhận được.</li>

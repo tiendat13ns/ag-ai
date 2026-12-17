@@ -14,12 +14,12 @@ const latest = lessons.slice(-4).reverse();
   <main class="article-reading-bg flex min-h-screen flex-col text-foreground transition-colors duration-300">
     <SiteHeader />
 
-    <div class="mx-auto w-full max-w-4xl flex-1 px-5 py-14 sm:px-8 sm:py-20">
+    <div class="mx-auto grid w-full max-w-7xl flex-1 content-start gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:py-14">
       <section id="bai-hoc" class="scroll-mt-24" aria-labelledby="bai-hoc-title">
-        <h1 id="bai-hoc-title" class="text-2xl font-bold tracking-tight text-ink">Bài học</h1>
-        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <h1 id="bai-hoc-title" class="sr-only">Bài học</h1>
+        <div class="grid gap-4 sm:grid-cols-2">
           {lessonGroups.map((g) => (
-            <a class="flex flex-col items-start rounded-2xl border border-border bg-card/80 p-6 transition-colors hover:border-primary/60" href={g.href}>
+            <a class="flex flex-col items-start rounded-2xl border border-border bg-card/80 p-6 transition-colors hover:border-primary/60 sm:last:odd:col-span-2" href={g.href}>
               <span class="section-eyebrow">Module {g.key}</span>
               <span class="mt-2 text-xl font-semibold leading-7 text-ink">{g.name}</span>
               <span class="mt-2 text-[0.9375rem] leading-7 text-muted-foreground">{g.info}</span>
@@ -29,15 +29,14 @@ const latest = lessons.slice(-4).reverse();
         </div>
       </section>
 
-      <section class="mt-12" aria-labelledby="thong-bao-title">
-        <h2 id="thong-bao-title" class="text-xl font-bold tracking-tight text-ink">Thông báo</h2>
-        <ul class="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card/80">
+      <section class="overflow-hidden rounded-2xl border border-border bg-card/80" aria-labelledby="thong-bao-title">
+        <h2 id="thong-bao-title" class="px-6 pb-4 pt-6 text-xl font-bold tracking-tight text-ink">Thông báo</h2>
+        <ul class="divide-y divide-border border-t border-border">
           {latest.map((l) => (
             <li>
-              <a class="group grid gap-x-6 gap-y-1 px-6 py-4 transition-colors hover:bg-primary-soft sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:items-baseline" href={href(l.slug)}>
-                <span class="text-sm text-muted-foreground">{l.date}</span>
-                <span class="leading-7 text-ink"><span class="font-semibold text-primary-dark">{l.eyebrow} mới:</span> {l.title}</span>
-                <span class="text-sm text-muted-foreground">Module {l.module}</span>
+              <a class="block px-6 py-4 transition-colors hover:bg-primary-soft" href={href(l.slug)}>
+                <span class="block text-sm text-muted-foreground">{l.date}</span>
+                <span class="mt-1 block leading-7 text-ink"><span class="font-semibold text-primary-dark">{l.eyebrow} mới:</span> {l.title}</span>
               </a>
             </li>
           ))}

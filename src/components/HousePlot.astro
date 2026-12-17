@@ -1,0 +1,107 @@
+---
+// Biểu đồ giá nhà theo diện tích kèm đường thẳng y = wx + b (số liệu minh họa).
+// `residuals`: vẽ vạch độ sai từng căn. `read`: kẻ đường dóng để đọc giá đoán tại một diện tích. `controls`: thanh kéo để đổi w và b.
+import { houses } from '../data/houses';
+
+interface Props {
+  w: number;
+  b: number;
+  label: string;
+  residuals?: boolean;
+  read?: number;
+  controls?: boolean;
+}
+
+const { w, b, label, residuals = false, read, controls = false } = Astro.props;
+const px = (x: number) => 46 + (x - 20) * 3.25;
+const py = (y: number) => 178 - y * 27;
+const f = (x: number) => w * x + b;
+const vn = (v: number, d: number) => v.toFixed(d).replace('.', ',');
+const total = houses.reduce((sum, [x, y]) => sum + Math.abs(y - f(x)), 0);
+const clip = `plot-${Math.round(w * 1000)}-${Math.round(b * 10)}-${residuals ? 1 : 0}${controls ? 1 : 0}`;
+---
+<div class="house-plot" data-controls={controls ? '' : undefined}>
+  <svg viewBox="0 0 320 224" role="img" aria-label={label}>
+    <clipPath id={clip}><rect x="46" y="10" width="264" height="168" /></clipPath>
+    {[0, 2, 4, 6].map((v) => (
+      <>
+        <line class="grid-line" x1="46" x2="310" y1={py(v)} y2={py(v)} />
+        <text x="39" y={py(v) + 4} text-anchor="end">{v}</text>
+      </>
+    ))}
+    {[20, 40, 60, 80, 100].map((v) => <text x={px(v)} y="194" text-anchor="middle">{v}</text>)}
+    <text x="178" y="215" text-anchor="middle">Diện tích (m²)</text>
+    <text x="-97" y="14" text-anchor="middle" transform="rotate(-90)">Giá (tỷ đồng)</text>
+    <g clip-path={`url(#${clip})`}>
+      {residuals ? houses.map(([x, y]) => <line class="residual" data-x={x} x1={px(x)} x2={px(x)} y1={py(y)} y2={py(f(x))} />) : null}
+      <line class="fit" x1={px(20)} y1={py(f(20))} x2={px(100)} y2={py(f(100))} />
+    </g>
+    {houses.map(([x, y]) => <circle class="house" cx={px(x)} cy={py(y)} r="5" />)}
+    {read ? (
+      <>
+        <path class="read" d={`M${px(read)} ${py(0)}V${py(f(read))}H46`} />
+        <circle class="point" cx={px(read)} cy={py(f(read))} r="6" />
+        <text class="strong" x={px(read) + 10} y={py(f(read)) + 18}>{`${read} m² → ${vn(f(read), 1)} tỷ`}</text>
+      </>
+    ) : null}
+  </svg>
+  {controls ? (
+    <div class="mt-3 grid gap-4 sm:grid-cols-2">
+      <label class="text-sm">
+        <span class="flex justify-between font-semibold text-ink"><span>Weight (w)</span><span data-w-out>{vn(w, 3)}</span></span>
+        <input class="mt-2 block w-full" type="range" data-w min="0.01" max="0.09" step="0.005" value={w} />
+      </label>
+      <label class="text-sm">
+        <span class="flex justify-between font-semibold text-ink"><span>Bias (b)</span><span data-b-out>{vn(b, 1)}</span></span>
+        <input class="mt-2 block w-full" type="range" data-b min="0" max="3" step="0.1" value={b} />
+      </label>
+    </div>
+  ) : null}
+  {residuals ? (
+    <p class="mt-3 text-sm">Tổng độ sai: <strong class="text-base" data-total>{vn(total, 1)}</strong> tỷ</p>
+  ) : null}
+</div>
+
+<style>
+  .house-plot { --a: #2563eb; --b: #db2777; }
+  :global(.dark) .house-plot { --a: #3b82f6; --b: #ec4899; }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: var(--muted-foreground); font-size: 12px; }
+  text.strong { fill: var(--ink); font-size: 13px; font-weight: 700; }
+  .grid-line { stroke: var(--muted-foreground); stroke-opacity: 0.2; }
+  .house { fill: var(--a); stroke: var(--card); stroke-width: 1.5; }
+  .fit { stroke: var(--ink); stroke-width: 2.25; }
+  .residual { stroke: var(--b); stroke-width: 2.5; }
+  .read { fill: none; stroke: var(--b); stroke-width: 1.75; stroke-dasharray: 5 4; }
+  .point { fill: var(--b); stroke: var(--card); stroke-width: 1.5; }
+  input { accent-color: var(--primary); min-height: 1.75rem; cursor: pointer; }
+</style>
+
+<script>
+  import { houses } from '../data/houses';
+
+  document.querySelectorAll<HTMLElement>('.house-plot[data-controls]').forEach((root) => {
+    const inputW = root.querySelector<HTMLInputElement>('[data-w]')!;
+    const inputB = root.querySelector<HTMLInputElement>('[data-b]')!;
+    const fit = root.querySelector('.fit')!;
+    const bars = [...root.querySelectorAll<SVGLineElement>('.residual')];
+    const vn = (v: number, d: number) => v.toFixed(d).replace('.', ',');
+    const py = (y: number) => String(178 - y * 27);
+
+    const draw = () => {
+      const w = Number(inputW.value);
+      const b = Number(inputB.value);
+      fit.setAttribute('y1', py(w * 20 + b));
+      fit.setAttribute('y2', py(w * 100 + b));
+      bars.forEach((bar) => bar.setAttribute('y2', py(w * Number(bar.dataset.x) + b)));
+      const total = houses.reduce((sum, [x, y]) => sum + Math.abs(y - (w * x + b)), 0);
+      root.querySelector('[data-w-out]')!.textContent = vn(w, 3);
+      root.querySelector('[data-b-out]')!.textContent = vn(b, 1);
+      root.querySelector('[data-total]')!.textContent = vn(total, 1);
+    };
+
+    inputW.addEventListener('input', draw);
+    inputB.addEventListener('input', draw);
+    draw();
+  });
+</script>

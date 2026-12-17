@@ -58,7 +58,7 @@ import Check from '../../components/Check.astro';
     <DataTable
       head={['Tên gọi', 'Ví dụ', 'Sai ở đâu']}
       rows={[
-        ['Xảy ra sau nên cho là do (post hoc)', '“Đổi logo xong khách tăng, vậy là nhờ logo”', 'Có thể do mùa vụ, khuyến mãi (bài 4)'],
+        ['Xảy ra sau nên cho là do (post hoc)', '“Đổi logo xong khách tăng, vậy là nhờ logo”', 'Có thể do mùa vụ, khuyến mãi (bài C3)'],
         ['Nhầm tương quan với nhân quả', '“Tháng nào bán nhiều kem thì đuối nước nhiều, vậy kem gây đuối nước”', 'Cả hai cùng tăng vì trời nóng'],
         ['Chỉ nhìn người thành công (survivorship bias)', '“Nhiều tỷ phú bỏ học, vậy bỏ học dễ giàu”', 'Không đếm những người bỏ học mà không giàu'],
         ['Mẫu không đại diện (sampling bias)', '“Khảo sát trên Facebook: ai cũng thích mua hàng online”', 'Người không dùng mạng không có trong khảo sát'],
@@ -127,7 +127,7 @@ import Check from '../../components/Check.astro';
       Lý do: người khỏe đông hơn rất nhiều, nên báo nhầm một phần nhỏ trong số họ vẫn ra nhiều người. Đây là <strong>bẫy tỉ lệ nền</strong>: điều cần tìm càng hiếm thì báo nhầm càng chiếm phần lớn. Vì vậy AI báo “có bệnh” thì cần đi khám thêm, chưa phải kết luận.
     </p>
     <Callout tone="warn" title="Bẫy tương tự: AI “đúng 99,5%” mà vô dụng">
-      Cứ 1.000 giao dịch có 5 giao dịch gian lận. Một AI lười luôn nói “không gian lận” vẫn đúng 995 trên 1.000 lần, tức 99,5%, nhưng <strong>không bắt được vụ nào</strong>. Tỉ lệ đúng chung gọi là <strong>accuracy</strong>. Khi điều cần tìm rất hiếm, đừng tin accuracy, hãy hỏi “bắt được bao nhiêu vụ?” (<strong>recall</strong>, bài 2).
+      Cứ 1.000 giao dịch có 5 giao dịch gian lận. Một AI lười luôn nói “không gian lận” vẫn đúng 995 trên 1.000 lần, tức 99,5%, nhưng <strong>không bắt được vụ nào</strong>. Tỉ lệ đúng chung gọi là <strong>accuracy</strong>. Khi điều cần tìm rất hiếm, đừng tin accuracy, hãy hỏi “bắt được bao nhiêu vụ?” (<strong>recall</strong>, bài C2).
     </Callout>
   </ArticleSection>
 
@@ -137,7 +137,7 @@ import Check from '../../components/Check.astro';
       rows={[
         ['“Nếu… thì…”, hỏi câu tương đương', 'Đảo hai vế và phủ định cả hai'],
         ['Phủ định của “mọi…”', 'Tìm câu có “ít nhất một… không”'],
-        ['“Từ khi có X thì Y tăng”', 'Nghĩ tới nguyên nhân khác, cần so hai nhóm (A/B test, bài 4)'],
+        ['“Từ khi có X thì Y tăng”', 'Nghĩ tới nguyên nhân khác, cần so hai nhóm (A/B test, bài C3)'],
         ['Tăng giảm phần trăm', 'Chia cho số cũ; nhiều lần thì giả sử ban đầu là 100'],
         ['Có một con số quá lớn hoặc quá nhỏ', 'Dùng trung vị'],
         ['Bệnh hiếm, gian lận hiếm', 'Đếm trên 1.000 hoặc 10.000 người'],
@@ -159,7 +159,7 @@ import Check from '../../components/Check.astro';
     <Check id="C1" />
   </ArticleSection>
 
-  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài 6">
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài D2">
     <ul>
       <li>“Nếu mưa thì sân ướt” tương đương “sân không ướt thì không mưa”. Sân ướt chưa chắc do mưa.</li>
       <li>Phủ định của “mọi” là “có ít nhất một… không”. Phủ định thì “và” đổi thành “hoặc”.</li>

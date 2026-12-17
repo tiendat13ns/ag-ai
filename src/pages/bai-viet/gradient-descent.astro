@@ -1,0 +1,157 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+import Formula from '../../components/Formula.astro';
+import LossPlot from '../../components/LossPlot.astro';
+---
+<ArticleShell slug="gradient-descent">
+  <ArticleSection id="y-tuong" number="1" title="Ý tưởng: xuống núi trong sương mù">
+    <p>
+      Bạn đứng trên sườn núi, sương mù dày đặc, muốn xuống tới đáy thung lũng. Không nhìn thấy đáy ở đâu, nhưng bàn chân vẫn cảm nhận được <strong>mặt đất đang dốc về phía nào</strong>. Vậy là bạn bước một bước xuống dốc, dò lại, rồi bước tiếp.
+    </p>
+    <p>
+      <strong>Gradient Descent</strong> là cách máy làm đúng việc đó. Ở bài E2, bạn kéo weight và bias để giảm độ sai. Máy cũng chỉnh hai số này, và <strong>độ dốc</strong> cho nó biết phải chỉnh theo hướng nào.
+    </p>
+  </ArticleSection>
+
+  <ArticleSection id="loss" number="2" title="Loss: con số cho biết đang sai bao nhiêu">
+    <p>
+      <strong>Loss</strong> là một con số đo mức độ sai của model. Loss càng nhỏ thì model đoán càng sát. “Tổng độ sai” ở bài E2 là một kiểu loss.
+    </p>
+    <p>Mỗi giá trị của w cho ra một loss. Vẽ hết ra thì được một hình giống <strong>thung lũng</strong>. Đáy thung lũng là giá trị w tốt nhất.</p>
+    <p>Training là đi tìm cái đáy đó.</p>
+  </ArticleSection>
+
+  <ArticleSection id="gradient" number="3" title="Gradient: dốc về phía nào?">
+    <p><strong>Gradient</strong> là độ dốc tại chỗ đang đứng. Nó cho biết hai điều: hướng dốc (dấu dương hay âm) và dốc nhiều hay ít (số lớn hay nhỏ).</p>
+    <figure class="space-y-3">
+      <div class="mx-auto max-w-xl rounded-xl border border-border bg-card p-4">
+        <LossPlot label="Đường loss hình chữ U. Bên trái đáy, gradient âm nên w phải tăng. Bên phải đáy, gradient dương nên w phải giảm." />
+      </div>
+      <figcaption class="text-center text-sm text-muted-foreground">Số liệu minh họa.</figcaption>
+    </figure>
+    <DataTable
+      head={['Gradient', 'Đang đứng ở đâu', 'Cần làm gì']}
+      rows={[
+        ['Dương', 'Bên phải đáy', 'Giảm w'],
+        ['Âm', 'Bên trái đáy', 'Tăng w'],
+        ['Bằng 0', 'Ở đáy', 'Dừng lại'],
+      ]}
+      minWidth={400}
+    />
+    <p>Dễ nhớ: máy luôn đi <strong>ngược dấu</strong> với gradient.</p>
+  </ArticleSection>
+
+  <ArticleSection id="cong-thuc" number="4" title="Công thức một bước đi">
+    <Formula block text="w mới = w cũ − learning rate × gradient" />
+    <p><strong>Learning rate</strong> là độ dài bước chân, do người chọn. Dấu trừ chính là “đi ngược dấu với gradient”.</p>
+    <p>Ví dụ đang ở w = 7, gradient = 8, learning rate = 0,25:</p>
+    <Formula block text="w mới = 7 − 0,25 × 8 = 5" />
+    <p>Tới chỗ mới, máy đo lại độ dốc rồi bước tiếp. Đáy ở đây là w = 3:</p>
+    <DataTable
+      head={['Bước', 'w đang có', 'Gradient', 'w mới']}
+      rows={[
+        ['1', '7', '8', '7 − 0,25 × 8 = **5**'],
+        ['2', '5', '4', '5 − 0,25 × 4 = **4**'],
+        ['3', '4', '2', '4 − 0,25 × 2 = **3,5**'],
+        ['4', '3,5', '1', '3,5 − 0,25 × 1 = **3,25**'],
+      ]}
+      minWidth={440}
+    />
+    <p>Càng gần đáy thì dốc càng thoải, nên bước đi <strong>tự ngắn lại</strong>. Nhờ vậy máy dừng được ở gần đáy.</p>
+    <p>Có thêm bias hay nhiều weight thì mỗi số có một gradient riêng, và tất cả cùng được chỉnh trong một bước.</p>
+  </ArticleSection>
+
+  <ArticleSection id="learning-rate" number="5" title="Learning rate: bước dài hay ngắn?">
+    <p>Chọn một learning rate rồi bấm “Bước tiếp” nhiều lần để xem máy đi thế nào. Đổi sang số khác để so sánh:</p>
+    <figure class="space-y-3">
+      <div class="mx-auto max-w-xl rounded-xl border border-border bg-card p-4 sm:p-5">
+        <LossPlot controls label="Đường loss hình chữ U, đáy ở w bằng 3. Một chấm bắt đầu ở w bằng 7 và di chuyển sau mỗi bước." />
+      </div>
+      <figcaption class="text-center text-sm text-muted-foreground">Số liệu minh họa.</figcaption>
+    </figure>
+    <DataTable
+      head={['Learning rate', 'Chuyện gì xảy ra', 'Giống như']}
+      rows={[
+        ['Quá nhỏ (0,02)', 'Loss giảm rất chậm, training mất nhiều thời gian', 'Nhích từng ngón chân'],
+        ['Vừa (0,25)', 'Loss giảm nhanh rồi ổn định', 'Bước đều xuống dốc'],
+        ['Quá lớn (1,05)', 'Nhảy qua nhảy lại hai bên, loss **tăng lên**', 'Nhảy vọt qua đáy sang sườn bên kia'],
+      ]}
+      minWidth={540}
+    />
+    <Callout tone="warn" title="Bẫy: các con số này chỉ đúng với ví dụ này">
+      Không có learning rate nào đúng cho mọi bài. Người ta phải thử vài giá trị rồi nhìn loss. Đề thường hỏi theo dấu hiệu: loss <strong>tăng hoặc nhảy lung tung</strong> thì <strong>giảm</strong> learning rate, loss giảm quá chậm thì tăng lên.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="epoch-batch" number="6" title="Epoch và batch">
+    <p>Dữ liệu nhiều thì máy không xem hết rồi mới bước, mà xem từng phần nhỏ:</p>
+    <ul>
+      <li><strong>Batch:</strong> một nhóm nhỏ dữ liệu. Xem xong một batch thì chỉnh weight một lần, tức đi một bước.</li>
+      <li><strong>Epoch:</strong> một lượt xem hết toàn bộ train set.</li>
+    </ul>
+    <p>Giống học một cuốn sách bài tập: mỗi trang là một batch, làm hết cuốn là một epoch. Thường phải làm lại cuốn sách nhiều lần mới nhớ.</p>
+    <p>Ví dụ có 1.000 học viên trong train set, mỗi batch 100 người:</p>
+    <Formula block text="1.000 ÷ 100 = 10 bước mỗi epoch" />
+    <p>Chạy 5 epoch là 10 × 5 = 50 bước.</p>
+  </ArticleSection>
+
+  <ArticleSection id="toan-canh" number="7" title="Ghép lại: một vòng training">
+    <ol>
+      <li>Bắt đầu với w và b bất kỳ.</li>
+      <li>Đoán thử trên một batch.</li>
+      <li>Tính loss: đang sai bao nhiêu.</li>
+      <li>Tính gradient: nên chỉnh theo hướng nào.</li>
+      <li>Chỉnh w và b một bước.</li>
+      <li>Lặp lại từ bước 2, tới khi loss gần như không giảm nữa.</li>
+    </ol>
+    <p>Rất nhiều model được huấn luyện theo vòng lặp này, kể cả các mô hình đứng sau ChatGPT. Khác nhau chủ yếu là số weight phải chỉnh: ví dụ giá nhà có một weight, mô hình lớn có hàng tỷ.</p>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="8" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="E11" />
+    <Check id="E12" />
+    <Check id="E13" />
+    <Check id="E14" />
+    <Check id="E15" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="9" title="Tóm tắt bài E3">
+    <ul>
+      <li>Loss đo mức độ sai. Training là tìm weight và bias làm loss nhỏ nhất.</li>
+      <li>Gradient là độ dốc. Gradient dương thì giảm w, gradient âm thì tăng w.</li>
+      <li>w mới = w cũ − learning rate × gradient.</li>
+      <li>Learning rate quá nhỏ thì học chậm, quá lớn thì loss nhảy lung tung hoặc tăng lên.</li>
+      <li>Xem xong một batch là đi một bước. Xem hết train set một lượt là một epoch.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="10" title="Bài tập">
+    <Exercise title="Bài 1. Đi một bước">
+      <p>Đang ở w = 4, gradient = 6, learning rate = 0,1.</p>
+      <p>a) w mới bằng bao nhiêu?</p>
+      <p>b) Nếu gradient = −6 thì w mới bằng bao nhiêu?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Đi ba bước">
+      <p>Gradient tính bằng 2 × (w − 1). Bắt đầu ở w = 9, learning rate = 0,25.</p>
+      <p>a) Kẻ bảng và tính w sau 3 bước.</p>
+      <p>b) Đáy nằm ở w bằng bao nhiêu? Gợi ý: ở đáy thì gradient bằng 0.</p>
+    </Exercise>
+    <Exercise title="Bài 3. Đọc loss">
+      <p>Ba lần training có loss qua từng epoch như sau. Lần nào learning rate quá nhỏ, vừa, quá lớn?</p>
+      <p>a) 100 → 99,8 → 99,6 → 99,4</p>
+      <p>b) 100 → 180 → 400 → 950</p>
+      <p>c) 100 → 40 → 15 → 8</p>
+    </Exercise>
+    <Exercise title="Bài 4. Epoch và batch">
+      <p>Train set có 2.000 dòng, mỗi batch 100 dòng.</p>
+      <p>a) Một epoch có bao nhiêu bước?</p>
+      <p>b) Chạy 3 epoch thì weight được chỉnh bao nhiêu lần?</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

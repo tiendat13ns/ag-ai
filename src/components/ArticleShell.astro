@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import Icon from './Icon.astro';
-import { findLesson, href, lessonGroups, lessons } from '../data/series';
+import { findLesson, href, lessonGroups } from '../data/series';
 
 interface Props {
   slug: string;
@@ -12,9 +12,11 @@ interface Props {
 
 const { slug } = Astro.props;
 const lesson = findLesson(slug);
-const index = lessons.findIndex((item) => item.slug === slug);
-const prev = lessons[index - 1];
-const next = lessons[index + 1];
+// Bài trước, bài sau đi theo mã bài (A1, A2, B1…), giống thứ tự ở cột trái
+const ordered = lessonGroups.flatMap((g) => g.lessons);
+const index = ordered.findIndex((item) => item.slug === slug);
+const prev = ordered[index - 1];
+const next = ordered[index + 1];
 ---
 <Base title={`${lesson.title} | Ôn thi AI Thực Chiến`} description={lesson.description}>
   <main class="article-reading-bg min-h-screen text-foreground transition-colors duration-300">

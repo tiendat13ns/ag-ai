@@ -1,0 +1,346 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+
+// Bảng ví dụ dùng suốt bài
+const students = [
+  { name: 'An', absent: 1, score: 8, left: 'Không' },
+  { name: 'Bình', absent: 8, score: 5, left: 'Có' },
+  { name: 'Chi', absent: 0, score: 9, left: 'Không' },
+  { name: 'Dũng', absent: 6, score: 4, left: 'Có' },
+];
+
+// Điểm minh họa trên hình: [số buổi vắng, điểm trung bình]
+const stay = [[0, 9], [1, 8], [2, 8.8], [1.2, 6.9], [2.6, 7.4], [3.2, 8.3], [0.5, 7.6]];
+const leave = [[6, 4], [7, 5], [8, 3.6], [8.6, 4.8], [6.8, 3], [7.8, 5.7], [9.2, 3.2]];
+// [diện tích, giá]
+const houses = [[30, 1.6], [40, 1.9], [48, 2.6], [57, 2.7], [66, 3.5], [75, 3.5], [84, 4.3], [93, 4.5]];
+
+// Đổi số liệu sang tọa độ trong khung vẽ 320 × 220
+const px = (v: number) => 44 + v * 26;
+const py = (v: number) => 178 - (v - 2) * 20;
+const hx = (v: number) => 44 + (v - 20) * 3.25;
+const hy = (v: number) => 178 - (v - 1) * 37;
+const tri = (x: number, y: number) => `${x},${y - 6.5} ${x + 6},${y + 4.5} ${x - 6},${y + 4.5}`;
+
+const flows = [
+  { name: 'Training', steps: ['Dữ liệu cũ: feature và label', 'Thuật toán tìm quy luật', 'Model'] },
+  { name: 'Inference', steps: ['Dữ liệu mới: feature', 'Model', 'Prediction: “có thể sẽ nghỉ”'] },
+];
+
+const split = [
+  { name: 'Train', percent: 70, rows: 700, box: 'bg-primary text-primary-foreground' },
+  { name: 'Validation', percent: 15, rows: 150, box: 'bg-primary/40 text-ink' },
+  { name: 'Test', percent: 15, rows: 150, box: 'bg-primary/15 text-ink' },
+];
+
+---
+<ArticleShell slug="machine-learning-fundamentals">
+  <ArticleSection id="machine-learning" number="1" title="Machine Learning giải quyết việc gì?">
+    <p>
+      Trung tâm tiếng Anh ABC muốn biết sớm <strong>học viên nào sắp nghỉ học</strong> để gọi điện hỏi thăm. Có hai cách làm:
+    </p>
+    <ul>
+      <li><strong>Người viết luật:</strong> “vắng trên 5 buổi thì cảnh báo”. Nhanh, nhưng ai chọn số 5? Học viên vắng 4 buổi mà điểm tụt mạnh thì sao?</li>
+      <li><strong>Machine Learning:</strong> đưa cho máy hồ sơ của các học viên cũ, ai đã nghỉ, ai học tiếp. Máy <strong>tự tìm ra quy luật</strong> từ dữ liệu đó.</li>
+    </ul>
+    <p>Kết quả máy học được gọi là <strong>model</strong>. Cả bài này dùng ví dụ học viên nghỉ học để giải thích từng thuật ngữ.</p>
+  </ArticleSection>
+
+  <ArticleSection id="feature-label" number="2" title="Feature và label">
+    <p>Đây là một phần dữ liệu cũ của trung tâm:</p>
+    <div class="overflow-x-auto rounded-xl border border-border bg-card">
+      <table class="w-full min-w-[460px] text-center text-[0.9375rem]">
+        <thead>
+          <tr class="text-sm font-bold">
+            <td class="px-4 pt-3"></td>
+            <th class="bg-primary-soft px-4 pt-3 text-primary-dark" colspan="2" scope="colgroup">Feature (X)</th>
+            <th class="bg-primary px-4 pt-3 text-primary-foreground" scope="col">Label (y)</th>
+          </tr>
+          <tr class="text-sm font-semibold">
+            <th class="px-4 pb-3 pt-1 text-left text-muted-foreground" scope="col">Học viên</th>
+            <th class="bg-primary-soft px-4 pb-3 pt-1 text-primary-dark" scope="col">Số buổi vắng</th>
+            <th class="bg-primary-soft px-4 pb-3 pt-1 text-primary-dark" scope="col">Điểm trung bình</th>
+            <th class="bg-primary px-4 pb-3 pt-1 text-primary-foreground" scope="col">Nghỉ học?</th>
+          </tr>
+        </thead>
+        <tbody>
+          {students.map((s) => (
+            <tr class="border-t border-border">
+              <td class="px-4 py-2.5 text-left text-muted-foreground">{s.name}</td>
+              <td class="px-4 py-2.5">{s.absent}</td>
+              <td class="px-4 py-2.5">{s.score}</td>
+              <td class="px-4 py-2.5 font-semibold text-ink">{s.left}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Feature:</strong> thông tin đưa cho máy để dựa vào. Ở đây có 2 feature: số buổi vắng và điểm trung bình. Thường ký hiệu là <strong>X</strong>.</li>
+      <li><strong>Label:</strong> đáp án mà máy phải đoán. Ở đây là “nghỉ học hay không”. Thường ký hiệu là <strong>y</strong>.</li>
+      <li><strong>Sample:</strong> một dòng trong bảng, tức một học viên. Bảng trên có 4 sample.</li>
+    </ul>
+    <p>Cột tên học viên chỉ để người đọc biết đó là ai, không phải feature. Tên An hay Bình không nói lên ai sắp nghỉ học.</p>
+    <Callout tone="tip" title="Cách tìm label trong đề">
+      Tìm chữ đứng sau “dự đoán”. “Dự đoán <strong>giá nhà</strong> từ diện tích và số phòng”: giá nhà là label, diện tích và số phòng là feature.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="training-inference" number="3" title="Training và inference">
+    <p>Một model có hai giai đoạn: học từ dữ liệu cũ, rồi đem ra dùng với người mới.</p>
+    <div class="space-y-3">
+      {flows.map((f) => (
+        <div class="rounded-xl border border-border bg-card p-5">
+          <p class="text-sm font-bold text-primary">{f.name}</p>
+          <div class="mt-3 flex flex-col items-center gap-2 sm:flex-row">
+            {f.steps.map((s, i) => (
+              <>
+                {i > 0 ? <span class="rotate-90 text-lg leading-none text-primary sm:rotate-0" aria-hidden="true">→</span> : null}
+                <span class={`flex min-h-14 w-full flex-1 items-center justify-center rounded-lg px-3 py-2 text-center text-[0.9375rem] leading-6 ${s === 'Model' ? 'bg-primary font-bold text-primary-foreground' : 'bg-primary-soft text-ink'}`}>{s}</span>
+              </>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <ul>
+      <li><strong>Training:</strong> máy xem cả feature lẫn label để tìm quy luật. Giống học sinh làm bài tập có đáp án.</li>
+      <li><strong>Inference:</strong> model chỉ nhận feature của người mới và tự đưa ra câu trả lời. Giống lúc đi thi, không có đáp án.</li>
+      <li><strong>Prediction:</strong> câu trả lời của model. Nó là dự đoán, nên có thể sai.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="supervised-unsupervised" number="4" title="Supervised và unsupervised learning">
+    <p>Hai loại này khác nhau ở một điểm: <strong>dữ liệu có label hay không</strong>. Mỗi điểm trong hình là một học viên:</p>
+    <figure class="space-y-3">
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="font-bold text-ink">Supervised: có label</p>
+          <svg class="ml-plot mt-2" viewBox="0 0 320 220" role="img" aria-label="Học viên học tiếp nằm ở góc vắng ít, điểm cao. Học viên nghỉ học nằm ở góc vắng nhiều, điểm thấp.">
+            <path class="axis" d="M36 10V186H310" />
+            {stay.map(([a, s]) => <circle class="dot-a" cx={px(a)} cy={py(s)} r="5.5" />)}
+            {leave.map(([a, s]) => <polygon class="dot-b" points={tri(px(a), py(s))} />)}
+            <text x="173" y="208" text-anchor="middle">Số buổi vắng</text>
+            <text x="-98" y="22" text-anchor="middle" transform="rotate(-90)">Điểm trung bình</text>
+          </svg>
+          <p class="flex flex-wrap gap-x-5 text-sm">
+            <span class="inline-flex items-center gap-2"><svg class="ml-key" viewBox="0 0 14 14" aria-hidden="true"><circle class="dot-a" cx="7" cy="7" r="5.5" /></svg>Học tiếp</span>
+            <span class="inline-flex items-center gap-2"><svg class="ml-key" viewBox="0 0 14 14" aria-hidden="true"><polygon class="dot-b" points="7,1 13,12.5 1,12.5" /></svg>Nghỉ học</span>
+          </p>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="font-bold text-ink">Unsupervised: không có label</p>
+          <svg class="ml-plot mt-2" viewBox="0 0 320 220" role="img" aria-label="Cùng các học viên đó nhưng không có label. Máy tự gom thành hai nhóm.">
+            <path class="axis" d="M36 10V186H310" />
+            <ellipse class="cluster" cx="88" cy="58" rx="52" ry="44" />
+            <ellipse class="cluster" cx="244" cy="137" rx="57" ry="46" />
+            {[...stay, ...leave].map(([a, s]) => <circle class="dot-n" cx={px(a)} cy={py(s)} r="5.5" />)}
+            <text class="strong" x="148" y="42">Nhóm 1</text>
+            <text class="strong" x="244" y="82" text-anchor="middle">Nhóm 2</text>
+            <text x="173" y="208" text-anchor="middle">Số buổi vắng</text>
+            <text x="-98" y="22" text-anchor="middle" transform="rotate(-90)">Điểm trung bình</text>
+          </svg>
+          <p class="text-sm">Máy tự gom những người giống nhau</p>
+        </div>
+      </div>
+      <figcaption class="text-sm text-muted-foreground">Số liệu minh họa.</figcaption>
+    </figure>
+    <DataTable
+      head={['', 'Supervised learning', 'Unsupervised learning']}
+      rows={[
+        ['Dữ liệu', 'Có feature **và label**', 'Chỉ có feature'],
+        ['Máy làm gì', 'Học cách đoán label', 'Tự tìm ra nhóm, điểm giống nhau'],
+        ['Ví dụ', 'Đoán ai sắp nghỉ, đoán giá nhà, lọc thư rác', 'Chia khách hàng thành các nhóm có thói quen mua giống nhau'],
+      ]}
+      minWidth={560}
+    />
+    <p>Việc tự gom nhóm gọi là <strong>clustering</strong>. Máy chỉ chia ra nhóm 1, nhóm 2. Đặt tên “nhóm dễ nghỉ học” cho nhóm 2 là việc của người.</p>
+  </ArticleSection>
+
+  <ArticleSection id="regression-classification" number="5" title="Regression và classification">
+    <p>Supervised learning lại chia làm hai, tùy <strong>label là con số hay là loại</strong>:</p>
+    <figure class="space-y-3">
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="font-bold text-ink">Regression: đoán con số</p>
+          <svg class="ml-plot mt-2" viewBox="0 0 320 220" role="img" aria-label="Nhà càng rộng giá càng cao. Một đường thẳng đi qua giữa các điểm dùng để đoán giá.">
+            <path class="axis" d="M36 10V186H310" />
+            <line class="fit" x1={hx(25)} y1={hy(1.27)} x2={hx(98)} y2={hy(4.8)} />
+            {houses.map(([a, g]) => <circle class="dot-a" cx={hx(a)} cy={hy(g)} r="5.5" />)}
+            <text x="173" y="208" text-anchor="middle">Diện tích nhà</text>
+            <text x="-98" y="22" text-anchor="middle" transform="rotate(-90)">Giá</text>
+          </svg>
+          <p class="text-sm">Đường thẳng dùng để đoán giá một căn nhà mới</p>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="font-bold text-ink">Classification: đoán loại</p>
+          <svg class="ml-plot mt-2" viewBox="0 0 320 220" role="img" aria-label="Một đường ranh giới chia hai loại học viên: học tiếp và nghỉ học.">
+            <path class="axis" d="M36 10V186H310" />
+            <line class="fit" x1="108" y1="176" x2="226" y2="18" />
+            {stay.map(([a, s]) => <circle class="dot-a" cx={px(a)} cy={py(s)} r="5.5" />)}
+            {leave.map(([a, s]) => <polygon class="dot-b" points={tri(px(a), py(s))} />)}
+            <text class="strong" x="56" y="140">Học tiếp</text>
+            <text class="strong" x="236" y="54">Nghỉ học</text>
+            <text x="173" y="208" text-anchor="middle">Số buổi vắng</text>
+            <text x="-98" y="22" text-anchor="middle" transform="rotate(-90)">Điểm trung bình</text>
+          </svg>
+          <p class="text-sm">Đường ranh giới chia hai loại học viên</p>
+        </div>
+      </div>
+      <figcaption class="text-sm text-muted-foreground">Số liệu minh họa.</figcaption>
+    </figure>
+    <DataTable
+      head={['', 'Regression', 'Classification']}
+      rows={[
+        ['Label là', 'Một **con số** đo được', 'Một **loại** có sẵn trong danh sách'],
+        ['Câu hỏi', 'Bao nhiêu?', 'Loại nào? Có hay không?'],
+        ['Ví dụ', 'Giá nhà, nhiệt độ ngày mai, doanh thu tháng sau', 'Thư rác hay không, ảnh là chó, mèo hay gà'],
+      ]}
+      minWidth={520}
+    />
+    <Callout tone="warn" title="Bẫy: thấy số chưa chắc là regression">
+      Trong bảng dữ liệu, “nghỉ học” hay được ghi là 1 và “học tiếp” là 0. Số 1 và 0 ở đây chỉ là <strong>tên của hai loại</strong>, nên vẫn là classification. Thử hỏi: “số này cộng trừ có nghĩa không?”. Giá nhà thì có, mã loại thì không.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="train-validation-test" number="6" title="Train, validation và test set">
+    <p>
+      Học sinh học thuộc đáp án của 100 bài tập rồi được kiểm tra bằng đúng 100 bài đó thì chắc chắn 10 điểm. Điểm ấy không cho biết em có hiểu bài hay không. Model cũng vậy: phải kiểm tra bằng <strong>dữ liệu nó chưa từng thấy</strong>.
+    </p>
+    <p>Vì thế người ta chia dữ liệu làm ba phần. Ví dụ với 1.000 học viên:</p>
+    <div class="rounded-xl border border-border bg-card p-5">
+      <div class="flex gap-0.5 overflow-hidden rounded-lg">
+        {split.map((s) => (
+          <div class={`flex h-14 items-center justify-center text-sm font-bold ${s.box}`} style={`width:${s.percent}%`}>{s.percent}%</div>
+        ))}
+      </div>
+      <div class="mt-4 grid gap-2 sm:grid-cols-3">
+        {split.map((s) => (
+          <p class="flex items-center gap-2 text-sm">
+            <span class={`size-3.5 shrink-0 rounded ${s.box}`} aria-hidden="true"></span>
+            <span><strong>{s.name}:</strong> {s.rows} học viên</span>
+          </p>
+        ))}
+      </div>
+    </div>
+    <DataTable
+      head={['Phần', 'Dùng để', 'Giống như']}
+      rows={[
+        ['Train set', 'Cho model học', 'Sách bài tập có đáp án'],
+        ['Validation set', 'So sánh các model, chọn bản tốt nhất', 'Đề thi thử'],
+        ['Test set', 'Chấm điểm **một lần** ở cuối cùng', 'Đề thi thật'],
+      ]}
+      minWidth={520}
+    />
+    <p>70/15/15 chỉ là một cách chia hay gặp, không phải quy định. 80/10/10 cũng phổ biến.</p>
+    <Callout tone="warn" title="Bẫy: nhầm validation với test">
+      Thử 10 model rồi chọn bản có điểm cao nhất trên test set là sai. Làm vậy test set đã thành đề thi thử, điểm báo cáo sẽ đẹp hơn thực tế. Chọn model bằng <strong>validation set</strong>, test set để dành tới cuối.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="data-leakage" number="7" title="Data leakage: lộ đáp án">
+    <p>
+      <strong>Data leakage</strong> là khi model được xem thông tin mà lúc dùng thật <strong>không thể có</strong>. Giống học sinh biết trước đề: điểm kiểm tra rất cao, đi thi thật thì kém.
+    </p>
+    <p>Giả sử ABC muốn đoán <strong>ngay hôm nay</strong> ai sẽ nghỉ trong tháng tới. Bảng dữ liệu có các cột:</p>
+    <DataTable
+      head={['Cột', 'Hôm nay đã biết chưa?', 'Dùng được không']}
+      rows={[
+        ['Số buổi vắng tháng trước', 'Đã biết', 'Dùng được'],
+        ['Điểm trung bình hiện tại', 'Đã biết', 'Dùng được'],
+        ['Lý do nghỉ học', 'Chưa. Nghỉ rồi mới có', '**Leakage**, phải bỏ'],
+        ['Ngày hoàn lại học phí', 'Chưa. Nghỉ rồi mới có', '**Leakage**, phải bỏ'],
+      ]}
+      minWidth={520}
+    />
+    <p>Cột “Lý do nghỉ học” có chữ tức là người đó đã nghỉ. Model chỉ cần nhìn cột này là đoán đúng gần hết, nhưng với học viên đang học thì cột này luôn trống.</p>
+    <Callout tone="tip" title="Dấu hiệu nhận biết">
+      Đề nói “điểm test 99% nhưng chạy thật rất kém”, hãy nghĩ tới data leakage trước. Với từng cột, hỏi một câu: <strong>lúc cần dự đoán, mình đã có thông tin này chưa?</strong>
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="doc-de" number="8" title="Đề nói gì thì nghĩ tới gì?">
+    <DataTable
+      head={['Đề có dấu hiệu', 'Nghĩ tới']}
+      rows={[
+        ['“Dự đoán giá”, “bao nhiêu”, “doanh thu tháng sau”', '**Regression**'],
+        ['“Có hay không”, “thuộc loại nào”, “gian lận hay bình thường”', '**Classification**'],
+        ['“Chưa có nhãn”, “chia khách thành các nhóm”', '**Clustering**, unsupervised learning'],
+        ['“So sánh các model”, “chọn model tốt nhất”', '**Validation set**'],
+        ['“Đánh giá cuối cùng”, “báo cáo kết quả”', '**Test set**'],
+        ['“Điểm test rất cao, chạy thật rất kém”', '**Data leakage**'],
+      ]}
+      minWidth={480}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="E1" />
+    <Check id="E2" />
+    <Check id="E3" />
+    <Check id="E4" />
+    <Check id="E5" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài E1">
+    <ul>
+      <li>Feature (X) là thông tin đưa vào. Label (y) là đáp án cần đoán.</li>
+      <li>Training là học từ dữ liệu cũ. Inference là dùng model để đoán cho trường hợp mới.</li>
+      <li>Có label là supervised. Không có label là unsupervised, ví dụ clustering.</li>
+      <li>Label là con số: regression. Label là loại: classification, kể cả khi ghi bằng 0 và 1.</li>
+      <li>Train để học, validation để chọn, test để chấm một lần ở cuối.</li>
+      <li>Data leakage: model thấy thông tin mà lúc dùng thật chưa có.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="11" title="Bài tập">
+    <Exercise title="Bài 1. Feature và label">
+      <p>Ngân hàng có dữ liệu khách vay cũ: thu nhập, tuổi, số tiền vay, có trả nợ đúng hạn không. Ngân hàng muốn đoán khách mới có trả đúng hạn không.</p>
+      <p>a) Đâu là feature, đâu là label?</p>
+      <p>b) Đây là regression hay classification?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Loại bài toán">
+      <p>Mỗi việc sau là regression, classification hay clustering?</p>
+      <p>a) Đoán số ly cà phê bán được ngày mai.</p>
+      <p>b) Đọc bình luận rồi cho biết khen, chê hay bình thường.</p>
+      <p>c) Chia 10.000 khách hàng thành các nhóm giống nhau, chưa biết trước có nhóm nào.</p>
+      <p>d) Đoán số sao (1 đến 5) mà khách sẽ chấm. Việc này có thể làm theo hai cách, vì sao?</p>
+    </Exercise>
+    <Exercise title="Bài 3. Chia dữ liệu">
+      <p>Có 2.000 dòng, chia 70/15/15.</p>
+      <p>a) Mỗi phần có bao nhiêu dòng?</p>
+      <p>b) Bạn thử 5 model. Dùng phần nào để chọn model tốt nhất? Phần nào để báo cáo điểm cuối cùng?</p>
+    </Exercise>
+    <Exercise title="Bài 4. Tìm data leakage">
+      <p>Cửa hàng online muốn đoán, <strong>ngay lúc khách bấm đặt hàng</strong>, đơn có bị hủy không. Cột nào phải bỏ, vì sao?</p>
+      <p>a) Giá trị đơn hàng</p>
+      <p>b) Số đơn khách đã hủy trước đây</p>
+      <p>c) Thời điểm hoàn tiền</p>
+      <p>d) Hình thức thanh toán</p>
+      <p>e) Ghi chú của nhân viên khi xử lý hủy đơn</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>
+
+<style>
+  /* Hai màu cố định để phân biệt hai loại, không đổi theo màu nhấn người đọc chọn. Hình dạng cũng khác nhau để không phải dựa vào màu. */
+  .ml-plot, .ml-key { --a: #2563eb; --b: #db2777; }
+  :global(.dark) .ml-plot, :global(.dark) .ml-key { --a: #3b82f6; --b: #ec4899; }
+  .ml-plot { display: block; width: 100%; height: auto; }
+  .ml-key { width: 0.875rem; height: 0.875rem; }
+  .dot-a { fill: var(--a); }
+  .dot-b { fill: var(--b); }
+  .dot-n { fill: var(--muted-foreground); }
+  .dot-a, .dot-b, .dot-n { stroke: var(--card); stroke-width: 1.5; }
+  .axis { fill: none; stroke: var(--muted-foreground); stroke-opacity: 0.45; }
+  .fit { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; }
+  .cluster { fill: var(--primary-soft); stroke: var(--muted-foreground); stroke-dasharray: 5 4; }
+  .ml-plot text { fill: var(--muted-foreground); font-size: 12.5px; }
+  .ml-plot text.strong { fill: var(--ink); font-weight: 600; }
+</style>

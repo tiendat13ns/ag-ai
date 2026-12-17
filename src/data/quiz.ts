@@ -1,4 +1,4 @@
-export type ModuleKey = 'A' | 'B' | 'C' | 'D';
+export type ModuleKey = 'A' | 'B' | 'C' | 'D' | 'E';
 
 export type Question = {
   id: string;
@@ -15,6 +15,7 @@ export const moduleNames: Record<ModuleKey, string> = {
   B: 'Lập trình',
   C: 'AI',
   D: 'Logic & đạo đức',
+  E: 'Machine Learning',
 };
 
 export const questions: Question[] = [
@@ -1138,5 +1139,202 @@ print(xep.iloc[0]["ten"])`,
     ],
     answer: 0,
     explanation: 'Đây là survivorship bias. Muốn biết vay tiền có giúp không, phải đếm cả những người đã vay mà thất bại.',
+  },
+
+  // ---------- Module E ----------
+  {
+    id: 'E1',
+    module: 'E',
+    question: 'Công ty bất động sản muốn dự đoán giá bán căn hộ. Dữ liệu cũ có: diện tích, số phòng ngủ, quận, giá bán. Đâu là label?',
+    options: [
+      'Diện tích',
+      'Số phòng ngủ',
+      'Quận',
+      'Giá bán',
+    ],
+    answer: 3,
+    explanation: 'Label là thứ cần đoán, tức giá bán. Ba cột còn lại là feature: thông tin model dựa vào để đoán.',
+  },
+  {
+    id: 'E2',
+    module: 'E',
+    question: 'Bài toán nào dưới đây là regression?',
+    options: [
+      'Đoán một email có phải thư rác không',
+      'Đoán số đơn hàng của ngày mai',
+      'Đoán ảnh là chó, mèo hay gà',
+      'Đoán khách có trả nợ đúng hạn không, ghi là 1 hoặc 0',
+    ],
+    answer: 1,
+    explanation: 'Số đơn hàng là một con số, nên là regression. Ở câu cuối, 1 và 0 chỉ là tên của hai loại “có” và “không”, nên vẫn là classification.',
+  },
+  {
+    id: 'E3',
+    module: 'E',
+    question: 'Công ty có lịch sử mua hàng của 50.000 khách, chưa có nhãn nào. Họ muốn tìm ra các nhóm khách có thói quen giống nhau. Đây là loại bài toán nào?',
+    options: [
+      'Regression',
+      'Classification',
+      'Clustering (unsupervised learning)',
+      'Supervised learning',
+    ],
+    answer: 2,
+    explanation: 'Không có label và mục tiêu là gom nhóm, nên là clustering, một loại unsupervised learning. Regression và classification đều cần label để học.',
+  },
+  {
+    id: 'E4',
+    module: 'E',
+    question: 'Validation set dùng để làm gì?',
+    options: [
+      'So sánh các model và chọn bản tốt nhất',
+      'Cho model học ra quy luật',
+      'Báo cáo điểm cuối cùng của model',
+      'Thay cho test set khi dữ liệu quá nhiều',
+    ],
+    answer: 0,
+    explanation: 'Validation giống đề thi thử, dùng để chọn model. Học là việc của train set, báo cáo điểm cuối cùng là việc của test set.',
+  },
+  {
+    id: 'E5',
+    module: 'E',
+    question: 'Shop muốn đoán, ngay lúc khách đặt hàng, đơn có bị trả lại không. Cột nào gây data leakage?',
+    options: [
+      'Giá trị đơn hàng',
+      'Ngày kho nhận lại hàng trả',
+      'Số lần khách đã trả hàng trước đây',
+      'Loại sản phẩm',
+    ],
+    answer: 1,
+    explanation: 'Ngày kho nhận lại hàng chỉ có sau khi đơn đã bị trả, tức là lộ đáp án. Số lần trả hàng trước đây là chuyện quá khứ, lúc khách đặt đã biết, nên dùng được.',
+  },
+  {
+    id: 'E6',
+    module: 'E',
+    question: 'Giá nhà được đoán bằng y = 0,05x + 0,5 (x là diện tích tính bằng m², y tính bằng tỷ đồng). Nhà 80 m² có giá đoán là bao nhiêu?',
+    options: [
+      '4 tỷ',
+      '4,5 tỷ',
+      '5 tỷ',
+      '40,5 tỷ',
+    ],
+    answer: 1,
+    explanation: '0,05 × 80 = 4, cộng thêm bias 0,5 được 4,5 tỷ. Ra 4 tỷ là quên cộng bias.',
+  },
+  {
+    id: 'E7',
+    module: 'E',
+    question: 'Tiền taxi (nghìn đồng) tính bằng y = 15x + 10, với x là số km. Số 15 cho biết điều gì?',
+    options: [
+      'Tiền phải trả khi chưa đi km nào',
+      'Tổng tiền của chuyến đi',
+      'Số km đã đi',
+      'Đi thêm 1 km thì trả thêm 15 nghìn',
+    ],
+    answer: 3,
+    explanation: '15 là weight: x tăng 1 thì y tăng 15. Tiền phải trả khi chưa đi km nào là bias, tức 10 nghìn.',
+  },
+  {
+    id: 'E8',
+    module: 'E',
+    question: 'Model đoán căn nhà giá 3,5 tỷ, giá thật là 3,3 tỷ. Residual bằng bao nhiêu?',
+    options: [
+      '−0,2 tỷ, model đoán cao hơn thật',
+      '0,2 tỷ, model đoán thấp hơn thật',
+      '6,8 tỷ',
+      '0, vì hai số gần bằng nhau',
+    ],
+    answer: 0,
+    explanation: 'Residual = giá thật − giá đoán = 3,3 − 3,5 = −0,2. Số âm nghĩa là model đoán cao hơn giá thật.',
+  },
+  {
+    id: 'E9',
+    module: 'E',
+    question: 'Có rất nhiều đường thẳng vẽ được qua đám điểm dữ liệu. Linear Regression chọn đường nào?',
+    options: [
+      'Đường đi qua nhiều điểm nhất',
+      'Đường dốc nhất',
+      'Đường có tổng độ sai nhỏ nhất',
+      'Đường nối điểm đầu với điểm cuối',
+    ],
+    answer: 2,
+    explanation: 'Mục tiêu là sai ít nhất tính chung trên mọi điểm. Một đường có thể không đi qua điểm nào mà vẫn là đường tốt nhất.',
+  },
+  {
+    id: 'E10',
+    module: 'E',
+    question: 'Model đoán giá nhà (tỷ đồng) có weight của feature “tuổi nhà” là −0,02. Hiểu thế nào là đúng?',
+    options: [
+      'Nhà cũ thêm 1 năm thì giá đoán tăng 0,02 tỷ',
+      'Các feature khác giữ nguyên, nhà cũ thêm 1 năm thì giá đoán giảm 0,02 tỷ',
+      'Tuổi nhà không ảnh hưởng tới giá',
+      'Model bị lỗi vì weight không được là số âm',
+    ],
+    answer: 1,
+    explanation: 'Weight âm nghĩa là feature tăng thì kết quả giảm. 0,02 tỷ là 20 triệu đồng mỗi năm. Weight âm là chuyện bình thường.',
+  },
+  {
+    id: 'E11',
+    module: 'E',
+    question: 'Gradient Descent dùng để làm gì?',
+    options: [
+      'Chia dữ liệu thành train và test',
+      'Gom dữ liệu giống nhau thành nhóm',
+      'Tìm weight và bias làm loss nhỏ nhất',
+      'Xóa các dòng dữ liệu bị lỗi',
+    ],
+    answer: 2,
+    explanation: 'Gradient Descent chỉnh weight và bias từng bước nhỏ theo hướng làm loss giảm, cho tới gần đáy.',
+  },
+  {
+    id: 'E12',
+    module: 'E',
+    question: 'Đang ở w = 2, gradient = 5, learning rate = 0,1. Sau một bước, w bằng bao nhiêu?',
+    options: [
+      '1,5',
+      '2,5',
+      '−3',
+      '0,5',
+    ],
+    answer: 0,
+    explanation: 'w mới = 2 − 0,1 × 5 = 1,5. Ra 2,5 là cộng thay vì trừ. Ra −3 là quên nhân learning rate.',
+  },
+  {
+    id: 'E13',
+    module: 'E',
+    question: 'Gradient tại chỗ đang đứng là −4. Bước tiếp theo, w sẽ thế nào?',
+    options: [
+      'Giảm',
+      'Giữ nguyên',
+      'Về đúng 0',
+      'Tăng',
+    ],
+    answer: 3,
+    explanation: 'Trừ đi một số âm là cộng thêm, nên w tăng. Dễ nhớ: w luôn đi ngược dấu với gradient.',
+  },
+  {
+    id: 'E14',
+    module: 'E',
+    question: 'Khi training, loss càng lúc càng tăng: 10, 25, 70, 200. Nên thử cách nào trước?',
+    options: [
+      'Tăng learning rate',
+      'Giảm learning rate',
+      'Chạy thêm nhiều epoch',
+      'Tăng số feature',
+    ],
+    answer: 1,
+    explanation: 'Loss tăng dần là dấu hiệu bước quá dài, nhảy vọt qua đáy. Giảm learning rate trước. Chạy thêm epoch với learning rate đó thì loss còn tăng tiếp.',
+  },
+  {
+    id: 'E15',
+    module: 'E',
+    question: 'Train set có 1.000 dòng, mỗi batch 50 dòng. Một epoch, weight được chỉnh bao nhiêu lần?',
+    options: [
+      '1 lần',
+      '50 lần',
+      '20 lần',
+      '1.000 lần',
+    ],
+    answer: 2,
+    explanation: 'Một epoch là xem hết 1.000 dòng. 1.000 ÷ 50 = 20 batch, mỗi batch chỉnh weight một lần.',
   },
 ];

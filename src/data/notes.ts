@@ -7,7 +7,7 @@ export type Note = {
 };
 
 export type NoteGroup = {
-  lesson: number;
+  lesson: string; // mã bài, ví dụ 'A1'
   id: string;
   title: string;
   notes: Note[];
@@ -15,7 +15,7 @@ export type NoteGroup = {
 
 export const noteGroups: NoteGroup[] = [
   {
-    lesson: 1,
+    lesson: 'C1',
     id: 'ai',
     title: 'AI và học máy',
     notes: [
@@ -32,7 +32,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 1,
+    lesson: 'C1',
     id: 'chatbot',
     title: 'Chatbot',
     notes: [
@@ -48,7 +48,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 1,
+    lesson: 'C1',
     id: 'agent',
     title: 'AI agent',
     notes: [
@@ -63,7 +63,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 1,
+    lesson: 'C1',
     id: 'rui-ro',
     title: 'Rủi ro và an toàn',
     notes: [
@@ -76,7 +76,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 2,
+    lesson: 'C2',
     id: 'bon-cach',
     title: 'Bốn cách dạy AI chuyện công ty',
     notes: [
@@ -89,7 +89,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 2,
+    lesson: 'C2',
     id: 'rag',
     title: 'RAG',
     notes: [
@@ -107,7 +107,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 2,
+    lesson: 'C2',
     id: 'chon-cach',
     title: 'Chọn cách nào',
     notes: [
@@ -120,7 +120,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 2,
+    lesson: 'C2',
     id: 'danh-gia-rag',
     title: 'Đánh giá chatbot RAG',
     notes: [
@@ -132,7 +132,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 3,
+    lesson: 'D1',
     id: 'bia-du-lieu',
     title: 'AI bịa và dữ liệu riêng tư',
     notes: [
@@ -146,7 +146,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 3,
+    lesson: 'D1',
     id: 'thien-vi',
     title: 'Thiên vị và luật về AI',
     notes: [
@@ -161,7 +161,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 3,
+    lesson: 'D1',
     id: 'gia-mao',
     title: 'Giả mạo, lừa AI và sự cố',
     notes: [
@@ -176,7 +176,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 4,
+    lesson: 'C3',
     id: 'van-de',
     title: 'Có nên dùng AI không',
     notes: [
@@ -187,7 +187,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 4,
+    lesson: 'C3',
     id: 'do-luong',
     title: 'Đo lường',
     notes: [
@@ -198,7 +198,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 4,
+    lesson: 'C3',
     id: 'trien-khai',
     title: 'Triển khai và theo dõi',
     notes: [
@@ -213,7 +213,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 5,
+    lesson: 'C4',
     id: 'viet-prompt',
     title: 'Viết prompt',
     notes: [
@@ -228,7 +228,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 5,
+    lesson: 'C4',
     id: 'token',
     title: 'Token, context window, temperature',
     notes: [
@@ -240,7 +240,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 6,
+    lesson: 'D2',
     id: 'lap-luan',
     title: 'Logic và ngụy biện',
     notes: [
@@ -257,7 +257,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 6,
+    lesson: 'D2',
     id: 'so-lieu',
     title: 'Đọc số liệu',
     notes: [
@@ -271,7 +271,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 7,
+    lesson: 'A1',
     id: 'xac-suat',
     title: 'Tỉ lệ và xác suất',
     notes: [
@@ -291,7 +291,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 7,
+    lesson: 'A1',
     id: 'do-lech',
     title: 'Độ lệch và khảo sát',
     notes: [
@@ -302,7 +302,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 8,
+    lesson: 'A2',
     id: 'ma-tran',
     title: 'Phép tính ma trận',
     notes: [
@@ -320,7 +320,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 8,
+    lesson: 'A2',
     id: 'dinh-thuc',
     title: 'Định thức (det)',
     notes: [
@@ -336,7 +336,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 9,
+    lesson: 'B1',
     id: 'python',
     title: 'Đọc code Python',
     notes: [
@@ -356,7 +356,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 10,
+    lesson: 'B2',
     id: 'numpy',
     title: 'NumPy',
     notes: [
@@ -373,7 +373,7 @@ export const noteGroups: NoteGroup[] = [
     ],
   },
   {
-    lesson: 11,
+    lesson: 'B3',
     id: 'pandas',
     title: 'pandas',
     notes: [
@@ -389,6 +389,69 @@ export const noteGroups: NoteGroup[] = [
       { term: 'agg và transform', def: 'agg còn một dòng mỗi nhóm; transform giữ đủ số dòng ban đầu để gắn thêm cột.' },
       { term: 'NaN (ô trống)', def: 'bị bỏ qua khi tính tổng và trung bình. isna() tìm, fillna() điền, dropna() bỏ dòng.' },
       { term: 'merge', def: 'ghép hai bảng theo cột chung. left giữ hết bảng trái, inner chỉ giữ phần chung (mặc định).' },
+    ],
+  },
+  {
+    lesson: 'E1',
+    id: 'ml-data',
+    title: 'Dữ liệu và model',
+    notes: [
+      { term: 'Feature (X)', def: 'thông tin đưa cho model để dựa vào khi đoán.', ex: 'số buổi vắng, điểm trung bình' },
+      { term: 'Label (y)', def: 'đáp án model phải đoán. Trong đề, label thường đứng sau chữ “dự đoán”.', ex: 'nghỉ học hay không' },
+      { term: 'Sample', def: 'một dòng trong bảng dữ liệu.', ex: 'một học viên' },
+      { term: 'Training và inference', def: 'training là học từ dữ liệu cũ có đáp án; inference là dùng model đã học để đoán cho trường hợp mới.' },
+      { term: 'Prediction', def: 'câu trả lời model đưa ra, có thể sai.' },
+    ],
+  },
+  {
+    lesson: 'E1',
+    id: 'ml-types',
+    title: 'Các loại bài toán',
+    notes: [
+      { term: 'Supervised learning', def: 'học từ dữ liệu có label.', ex: 'đoán giá nhà, lọc thư rác' },
+      { term: 'Unsupervised learning', def: 'dữ liệu không có label, máy tự tìm nhóm và điểm giống nhau.', ex: 'chia khách hàng thành các nhóm' },
+      { term: 'Regression', def: 'label là một con số. Câu hỏi: bao nhiêu?', ex: 'giá nhà, doanh thu tháng sau' },
+      { term: 'Classification', def: 'label là một loại. Câu hỏi: loại nào? Ghi bằng 0 và 1 vẫn là classification.', ex: 'thư rác hay không' },
+      { term: 'Clustering', def: 'gom những thứ giống nhau thành nhóm khi chưa có label.' },
+    ],
+  },
+  {
+    lesson: 'E1',
+    id: 'ml-split',
+    title: 'Chia dữ liệu và data leakage',
+    notes: [
+      { term: 'Train set', def: 'phần dữ liệu cho model học. Giống sách bài tập.' },
+      { term: 'Validation set', def: 'phần để so sánh các model và chọn bản tốt nhất. Giống đề thi thử.' },
+      { term: 'Test set', def: 'phần để chấm điểm một lần ở cuối. Giống đề thi thật. Không dùng để chọn model.' },
+      { term: 'Data leakage', def: 'model được xem thông tin mà lúc dùng thật chưa có. Dấu hiệu: điểm test rất cao, chạy thật rất kém.', ex: 'dùng cột “lý do nghỉ học” để đoán ai sẽ nghỉ' },
+    ],
+  },
+  {
+    lesson: 'E2',
+    id: 'linear-regression',
+    title: 'Linear Regression',
+    notes: [
+      { term: 'Linear Regression', def: 'đoán một con số bằng một đường thẳng.', ex: 'đoán giá nhà từ diện tích' },
+      { term: 'y = wx + b', def: 'công thức của đường thẳng: x là feature, y là con số đoán được.', ex: 'y = 0,05x + 0,5; nhà 60 m² → 3,5 tỷ' },
+      { term: 'Weight (w)', def: 'x tăng 1 thì y tăng bao nhiêu. Weight âm nghĩa là y giảm. Trên hình, đây là độ dốc của đường thẳng.', ex: 'taxi: mỗi km thêm 15 nghìn' },
+      { term: 'Bias (b)', def: 'mức khởi điểm, tức giá trị của y khi x = 0.', ex: 'taxi: giá mở cửa 10 nghìn' },
+      { term: 'Nhiều feature', def: 'mỗi feature có một weight riêng. Nhân từng cặp, cộng lại, rồi cộng bias.' },
+      { term: 'Residual', def: 'giá trị thật trừ giá trị đoán. Dương là đoán thấp hơn thật, âm là đoán cao hơn thật.', ex: 'thật 3,3, đoán 3,5 → −0,2' },
+      { term: 'Đường thẳng tốt nhất', def: 'đường có tổng độ sai nhỏ nhất trên mọi điểm. Training là đi tìm w và b của đường này.' },
+    ],
+  },
+  {
+    lesson: 'E3',
+    id: 'gradient-descent',
+    title: 'Gradient Descent',
+    notes: [
+      { term: 'Loss', def: 'con số đo mức độ sai của model. Càng nhỏ càng tốt.' },
+      { term: 'Gradient', def: 'độ dốc tại chỗ đang đứng. Dương thì phải giảm w, âm thì phải tăng w, bằng 0 là ở đáy.' },
+      { term: 'Gradient Descent', def: 'chỉnh weight và bias từng bước theo hướng xuống dốc, tới khi loss gần như không giảm nữa.', ex: 'giống xuống núi trong sương mù: dò dốc rồi bước' },
+      { term: 'Công thức một bước', def: 'w mới = w cũ − learning rate × gradient.', ex: '7 − 0,25 × 8 = 5' },
+      { term: 'Learning rate', def: 'độ dài mỗi bước, do người chọn. Quá nhỏ thì học chậm, quá lớn thì loss nhảy lung tung hoặc tăng lên.', ex: 'loss 10 → 25 → 70: giảm learning rate' },
+      { term: 'Batch', def: 'một nhóm nhỏ dữ liệu. Xem xong một batch thì chỉnh weight một lần.' },
+      { term: 'Epoch', def: 'một lượt xem hết toàn bộ train set.', ex: '1.000 dòng, batch 100 → 10 bước mỗi epoch' },
     ],
   },
 ];

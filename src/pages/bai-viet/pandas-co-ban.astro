@@ -143,7 +143,7 @@ const bt6 = `phong = pd.DataFrame({
     <p>Bảng dưới đây là đơn bán hàng của một quán có hai chi nhánh. Hầu hết ví dụ trong bài đều dùng bảng này:</p>
     <CodeBlock {...taoBang} />
     <p>
-      Trong dấu ngoặc nhọn là dict ở bài 9: tên cột, rồi danh sách giá trị của cột đó. Dãy 0, 1, 2, 3 ngoài cùng bên trái gọi là <strong>index</strong>, tức nhãn của từng dòng. Nó <strong>không phải</strong> một cột dữ liệu.
+      Trong dấu ngoặc nhọn là dict ở bài B1: tên cột, rồi danh sách giá trị của cột đó. Dãy 0, 1, 2, 3 ngoài cùng bên trái gọi là <strong>index</strong>, tức nhãn của từng dòng. Nó <strong>không phải</strong> một cột dữ liệu.
     </p>
     <p>Ngoài đời, bảng thường đọc từ file: <code class="inline-code">df = pd.read_csv("don_hang.csv")</code>.</p>
   </ArticleSection>
@@ -184,12 +184,12 @@ const bt6 = `phong = pd.DataFrame({
     />
     <CodeBlock {...locIloc} />
     <Callout tone="tip" title="Mẹo nhớ">
-      Chữ <strong>i</strong> trong iloc là integer (số nguyên), tức vị trí. Nó cắt giống list ở bài 9, không lấy số cuối. Chỉ có loc là lấy cả số cuối.
+      Chữ <strong>i</strong> trong iloc là integer (số nguyên), tức vị trí. Nó cắt giống list ở bài B1, không lấy số cuối. Chỉ có loc là lấy cả số cuối.
     </Callout>
   </ArticleSection>
 
   <ArticleSection id="loc-dong" number="5" title="Lọc dòng theo điều kiện">
-    <p>Giống cách lọc mảng ở bài 10. Đọc là “lấy các dòng của df mà giá lớn hơn 20”:</p>
+    <p>Giống cách lọc mảng ở bài B2. Đọc là “lấy các dòng của df mà giá lớn hơn 20”:</p>
     <CodeBlock {...locDong} />
     <p>Dòng 1 bị loại. Các dòng còn lại <strong>giữ nguyên index cũ</strong>: 0, 2, 3.</p>
     <p>Hai điều kiện thì dùng <code class="inline-code">&amp;</code> (và) hoặc <code class="inline-code">|</code> (hoặc), mỗi điều kiện một cặp ngoặc tròn:</p>
@@ -303,7 +303,7 @@ const bt6 = `phong = pd.DataFrame({
     <Check id="B27" />
   </ArticleSection>
 
-  <ArticleSection id="tom-tat" number="12" title="Tóm tắt bài 11">
+  <ArticleSection id="tom-tat" number="12" title="Tóm tắt bài B3">
     <ul>
       <li>DataFrame là bảng, Series là một cột, index là nhãn dòng.</li>
       <li>Một dấu ngoặc lấy một cột, hai dấu ngoặc lấy nhiều cột.</li>

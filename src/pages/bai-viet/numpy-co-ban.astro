@@ -139,7 +139,7 @@ print(diem.mean())`;
     <p>
       <strong>NumPy</strong> là thư viện giúp Python tính toán trên cả dãy số cùng lúc. Dãy số của NumPy gọi là <strong>mảng</strong> (array). Đầu đoạn code luôn có dòng <code class="inline-code">import numpy as np</code>, nghĩa là gọi thư viện này và đặt tên tắt là <code class="inline-code">np</code>.
     </p>
-    <p>Mảng trông giống list ở bài 9, nhưng tính toán khác hẳn:</p>
+    <p>Mảng trông giống list ở bài B1, nhưng tính toán khác hẳn:</p>
     <CodeBlock {...soSanh} />
     <ul>
       <li><strong>List × 2:</strong> chép list thành hai lần.</li>
@@ -152,7 +152,7 @@ print(diem.mean())`;
   </ArticleSection>
 
   <ArticleSection id="shape" number="2" title="shape: mảng có kích thước bao nhiêu?">
-    <p>Mảng 2 chiều chính là ma trận ở bài 8. <code class="inline-code">shape</code> cho biết kích thước, cũng đọc <strong>hàng trước, cột sau</strong>:</p>
+    <p>Mảng 2 chiều chính là ma trận ở bài A2. <code class="inline-code">shape</code> cho biết kích thước, cũng đọc <strong>hàng trước, cột sau</strong>:</p>
     <CodeBlock {...shape} />
     <DataTable
       head={['Viết', 'Nghĩa là', 'Với mảng a ở trên']}
@@ -197,7 +197,7 @@ print(diem.mean())`;
       <Matrix rows={[[1, 2, 3], [4, 5, 6]]} col={0} />
     </div>
     <Callout tone="warn" title="Bẫy: toán đếm từ 1, code đếm từ 0">
-      Ở bài 8, ô hàng 1 cột 3 viết là a<sub>13</sub>. Trong NumPy, ô đó là <code class="inline-code">a[0, 2]</code>.
+      Ở bài A2, ô hàng 1 cột 3 viết là a<sub>13</sub>. Trong NumPy, ô đó là <code class="inline-code">a[0, 2]</code>.
     </Callout>
   </ArticleSection>
 
@@ -206,13 +206,13 @@ print(diem.mean())`;
     <CodeBlock {...tungO} />
     <p>30 × 2 = 60, 20 × 5 = 100, 25 × 3 = 75. Cộng lại là 235.</p>
     <h3>Dấu * khác dấu @</h3>
-    <p>Với hai ma trận A và B của bài 8:</p>
+    <p>Với hai ma trận A và B của bài A2:</p>
     <CodeBlock {...nhan} />
     <DataTable
       head={['Dấu', 'Cách tính', 'Ô đầu tiên']}
       rows={[
         ['`A * B`', 'Nhân từng ô cùng vị trí', '1 × 2 = **2**'],
-        ['`A @ B`', 'Nhân ma trận: hàng nhân cột, như bài 8', '1 × 2 + 2 × 1 = **4**'],
+        ['`A @ B`', 'Nhân ma trận: hàng nhân cột, như bài A2', '1 × 2 + 2 × 1 = **4**'],
       ]}
       minWidth={480}
     />
@@ -276,7 +276,7 @@ print(diem.mean())`;
       minWidth={540}
     />
     <Callout tone="warn" title="Đừng nhầm với phép nhân ma trận">
-      Quy tắc này dùng cho cộng, trừ, nhân từng ô và chia. Riêng <code class="inline-code">@</code> vẫn theo bài 8: hai số ở giữa phải bằng nhau.
+      Quy tắc này dùng cho cộng, trừ, nhân từng ô và chia. Riêng <code class="inline-code">@</code> vẫn theo bài A2: hai số ở giữa phải bằng nhau.
     </Callout>
   </ArticleSection>
 
@@ -308,7 +308,7 @@ print(diem.mean())`;
     <Check id="B4" />
   </ArticleSection>
 
-  <ArticleSection id="tom-tat" number="11" title="Tóm tắt bài 10">
+  <ArticleSection id="tom-tat" number="11" title="Tóm tắt bài B2">
     <ul>
       <li>Mảng NumPy tính trên từng số. In ra không có dấu phẩy.</li>
       <li><code class="inline-code">shape</code> đọc hàng trước, cột sau. (3,) là mảng 1 chiều.</li>

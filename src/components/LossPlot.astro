@@ -1,0 +1,146 @@
+---
+// Biểu đồ loss theo w, dạng chữ U: loss = (w − 3)², đáy ở w = 3 (số liệu minh họa).
+// Mặc định: hai điểm ở hai bên dốc kèm hướng đi. `controls`: bấm từng bước gradient descent với learning rate tự chọn.
+interface Props {
+  label: string;
+  controls?: boolean;
+}
+
+const { label, controls = false } = Astro.props;
+const px = (w: number) => 46 + (w + 4) * 18.85;
+const py = (loss: number) => 178 - loss * 3.4;
+const curve = (from: number, to: number) => {
+  const n = 60;
+  return Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n)
+    .map((w, i) => `${i ? 'L' : 'M'}${px(w).toFixed(1)} ${py((w - 3) ** 2).toFixed(1)}`)
+    .join('');
+};
+const rates = [
+  { value: 0.02, text: '0,02' },
+  { value: 0.25, text: '0,25' },
+  { value: 1.05, text: '1,05' },
+];
+---
+<div class="loss-plot" data-controls={controls ? '' : undefined}>
+  <svg viewBox="0 0 320 224" role="img" aria-label={label}>
+    <defs>
+      <marker id="loss-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="arrow-head" d="M0 0L10 5L0 10z" /></marker>
+    </defs>
+    <path class="axis" d="M46 8V178H312" />
+    {[-3, 0, 3, 6, 9].map((v) => <text x={px(v)} y="194" text-anchor="middle">{v < 0 ? `−${-v}` : v}</text>)}
+    <text x="179" y="215" text-anchor="middle">w</text>
+    <text x="-93" y="32" text-anchor="middle" transform="rotate(-90)">Loss</text>
+    <path class="curve" d={curve(-4, 10)} />
+    {controls ? (
+      <g data-trail></g>
+    ) : (
+      <>
+        <path class="move" d={curve(-0.5, 1.1)} marker-end="url(#loss-arrow)" />
+        <path class="move" d={curve(6.5, 4.9)} marker-end="url(#loss-arrow)" />
+        <circle class="point" cx={px(-1)} cy={py(16)} r="6.5" />
+        <circle class="point" cx={px(7)} cy={py(16)} r="6.5" />
+        <text class="strong" x="74" y="32">Gradient âm</text>
+        <text x="74" y="49">w phải tăng</text>
+        <text class="strong" x="284" y="32" text-anchor="end">Gradient dương</text>
+        <text x="284" y="49" text-anchor="end">w phải giảm</text>
+        <text class="strong" x={px(3)} y="163" text-anchor="middle">Đáy</text>
+      </>
+    )}
+  </svg>
+  {controls ? (
+    <div class="mt-3 space-y-4">
+      <div class="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Learning rate">
+        <span class="mr-1 font-semibold text-ink">Learning rate</span>
+        {rates.map((r) => (
+          <button type="button" class="rate" data-rate={r.value} aria-pressed={r.value === 0.25 ? 'true' : 'false'}>{r.text}</button>
+        ))}
+      </div>
+      <dl class="stats">
+        <div><dt>Bước</dt><dd data-out="step">0</dd></div>
+        <div><dt>w</dt><dd data-out="w">7</dd></div>
+        <div><dt>Gradient</dt><dd data-out="grad">8</dd></div>
+        <div><dt>Loss</dt><dd data-out="loss">16</dd></div>
+      </dl>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="step" data-next>Bước tiếp</button>
+        <button type="button" class="rate" data-reset>Làm lại</button>
+        <span class="text-sm text-muted-foreground" data-note aria-live="polite"></span>
+      </div>
+    </div>
+  ) : null}
+</div>
+
+<style>
+  .loss-plot { --b: #db2777; }
+  :global(.dark) .loss-plot { --b: #ec4899; }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: var(--muted-foreground); font-size: 12px; }
+  text.strong { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
+  .axis { fill: none; stroke: var(--muted-foreground); stroke-opacity: 0.45; }
+  .curve { fill: none; stroke: var(--ink); stroke-width: 2.25; stroke-linecap: round; }
+  .move { fill: none; stroke: var(--b); stroke-width: 4; }
+  .arrow-head { fill: var(--b); }
+  .point, .loss-plot :global(.ball) { fill: var(--b); stroke: var(--card); stroke-width: 1.5; }
+  .loss-plot :global(.old) { fill: var(--b); fill-opacity: 0.35; }
+  .loss-plot :global(.hop) { fill: none; stroke: var(--b); stroke-width: 1.5; stroke-dasharray: 4 3; stroke-opacity: 0.7; }
+  .rate, .step { min-height: 2.5rem; border: 1px solid var(--border); border-radius: 0.625rem; padding: 0 0.9rem; font-size: 0.875rem; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .rate:hover { border-color: var(--primary); }
+  .rate[aria-pressed='true'] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+  .step { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+  .step:disabled { opacity: 0.45; cursor: default; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+  .stats div { border-radius: 0.625rem; background: var(--muted); padding: 0.4rem 0.75rem; }
+  .stats dt { font-size: 0.8125rem; line-height: 1.4; color: var(--muted-foreground); }
+  .stats dd { margin: 0; font-weight: 700; line-height: 1.5; color: var(--ink); font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.loss-plot[data-controls]').forEach((root) => {
+    const trail = root.querySelector<SVGGElement>('[data-trail]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const note = root.querySelector<HTMLElement>('[data-note]')!;
+    const rates = [...root.querySelectorAll<HTMLButtonElement>('[data-rate]')];
+    const px = (w: number) => 46 + (w + 4) * 18.85;
+    const py = (w: number) => 178 - (w - 3) ** 2 * 3.4;
+    const vn = (v: number) => {
+      const s = String(Math.abs(Math.round(v * 100) / 100)).replace('.', ',');
+      return v < 0 && s !== '0' ? `−${s}` : s;
+    };
+    const inside = (w: number) => w >= -4 && w <= 10;
+    let rate = 0.25;
+    let path = [7];
+
+    const add = (tag: string, attrs: Record<string, string | number>) => {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+      trail.append(node);
+    };
+
+    const draw = () => {
+      const w = path[path.length - 1];
+      const seen = path.filter(inside);
+      trail.replaceChildren();
+      if (seen.length > 1) add('polyline', { class: 'hop', points: seen.map((v) => `${px(v)},${py(v)}`).join(' ') });
+      seen.forEach((v, i) => {
+        const last = i === seen.length - 1 && inside(w);
+        add('circle', { class: last ? 'ball' : 'old', cx: px(v), cy: py(v), r: last ? 6.5 : 4 });
+      });
+      const out = { step: String(path.length - 1), w: vn(w), grad: vn(2 * (w - 3)), loss: vn((w - 3) ** 2) };
+      Object.entries(out).forEach(([k, v]) => (root.querySelector(`[data-out="${k}"]`)!.textContent = v));
+      rates.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === rate)));
+      const done = Math.abs(w - 3) < 0.05;
+      next.disabled = done || !inside(w);
+      note.textContent = done ? 'Đã tới đáy' : inside(w) ? '' : 'w đã văng ra ngoài hình';
+    };
+
+    const reset = () => { path = [7]; draw(); };
+    next.addEventListener('click', () => {
+      const w = path[path.length - 1];
+      path.push(w - rate * 2 * (w - 3));
+      draw();
+    });
+    root.querySelector('[data-reset]')!.addEventListener('click', reset);
+    rates.forEach((b) => b.addEventListener('click', () => { rate = Number(b.dataset.rate); reset(); }));
+    draw();
+  });
+</script>

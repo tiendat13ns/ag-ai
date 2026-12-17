@@ -1,0 +1,142 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+import Formula from '../../components/Formula.astro';
+import HousePlot from '../../components/HousePlot.astro';
+---
+<ArticleShell slug="linear-regression">
+  <ArticleSection id="y-tuong" number="1" title="Ý tưởng: giống cách tính tiền taxi">
+    <p>Một hãng taxi lấy <strong>10 nghìn</strong> khi mở cửa, sau đó <strong>15 nghìn mỗi km</strong>. Đi 4 km thì trả:</p>
+    <Formula block text="15 × 4 + 10 = 70 nghìn" />
+    <p>Biết số km là tính ra ngay số tiền. <strong>Linear Regression</strong> cũng dùng đúng kiểu công thức này để đoán một con số.</p>
+    <p>Khác ở chỗ: giá taxi do hãng quy định sẵn. Còn giá nhà thì không ai cho công thức, nên <strong>máy phải tự tìm ra</strong> từ những căn nhà đã bán.</p>
+  </ArticleSection>
+
+  <ArticleSection id="cong-thuc" number="2" title="Công thức y = wx + b">
+    <Formula block text="y = w × x + b" />
+    <DataTable
+      head={['Ký hiệu', 'Là gì', 'Taxi', 'Giá nhà']}
+      rows={[
+        ['x', 'Feature', 'Số km', 'Diện tích'],
+        ['y', 'Con số cần đoán', 'Số tiền', 'Giá nhà'],
+        ['w (weight)', 'x tăng 1 thì y tăng bao nhiêu', '15 nghìn mỗi km', 'Thêm 1 m² thì giá tăng bao nhiêu'],
+        ['b (bias)', 'Mức khởi điểm, khi x = 0', '10 nghìn mở cửa', 'Phần giá không phụ thuộc diện tích'],
+      ]}
+      minWidth={600}
+    />
+    <p>Vẽ công thức này ra giấy sẽ được một <strong>đường thẳng</strong>. Chữ “linear” nghĩa là theo đường thẳng. Weight càng lớn thì đường càng dốc, bias thay đổi thì cả đường dịch lên hoặc xuống.</p>
+  </ArticleSection>
+
+  <ArticleSection id="doan-gia" number="3" title="Đoán giá một căn nhà">
+    <p>Giả sử máy đã học từ 7 căn nhà và tìm ra w = 0,05, b = 0,5 (đơn vị: tỷ đồng). Muốn đoán giá một căn nhà mới <strong>64 m²</strong>, thay số vào:</p>
+    <Formula block text="y = 0,05 × 64 + 0,5 = 3,7 tỷ" />
+    <p>Trên hình, mỗi chấm xanh là một căn nhà đã bán. Chấm hồng là căn nhà mới: từ 64 m² đi thẳng lên gặp đường thẳng, rồi dóng sang trái là đọc được giá đoán:</p>
+    <figure class="space-y-3">
+      <div class="mx-auto max-w-xl rounded-xl border border-border bg-card p-4">
+        <HousePlot w={0.05} b={0.5} read={64} label="Bảy căn nhà và đường thẳng đi qua giữa. Ở 64 m², đường thẳng cho giá đoán 3,7 tỷ." />
+      </div>
+      <figcaption class="text-center text-sm text-muted-foreground">Số liệu minh họa.</figcaption>
+    </figure>
+    <p>Weight 0,05 nghĩa là rộng thêm 1 m² thì giá đoán tăng 0,05 tỷ, tức 50 triệu.</p>
+  </ArticleSection>
+
+  <ArticleSection id="nhieu-feature" number="4" title="Có nhiều feature thì sao?">
+    <p>Giá nhà còn tùy số phòng, tuổi nhà. Khi đó <strong>mỗi feature có một weight riêng</strong>: nhân từng cặp, cộng lại, rồi cộng bias.</p>
+    <p>Ví dụ nhà 60 m², 2 phòng ngủ, đã xây 10 năm, bias là 0,3:</p>
+    <DataTable
+      head={['Feature', 'Giá trị', 'Weight', 'Nhân lại']}
+      rows={[
+        ['Diện tích', '60', '0,05', '3,0'],
+        ['Số phòng ngủ', '2', '0,2', '0,4'],
+        ['Tuổi nhà', '10', '−0,02', '−0,2'],
+      ]}
+      minWidth={440}
+    />
+    <Formula block text="y = 3,0 + 0,4 − 0,2 + 0,3 = 3,5 tỷ" />
+    <p>Weight của tuổi nhà là <strong>số âm</strong>: nhà càng cũ thì giá đoán càng giảm. Nhìn dấu của weight là biết feature đó kéo giá lên hay xuống.</p>
+  </ArticleSection>
+
+  <ArticleSection id="residual" number="5" title="Residual: đoán sai bao nhiêu?">
+    <p>Không đường thẳng nào đoán đúng hết. Phần chênh lệch ở mỗi căn nhà gọi là <strong>residual</strong>:</p>
+    <Formula block text="Residual = giá thật − giá đoán" />
+    <DataTable
+      head={['Diện tích', 'Giá thật', 'Giá đoán', 'Residual', 'Nghĩa là']}
+      rows={[
+        ['40 m²', '2,7', '2,5', '**0,2**', 'Đoán thấp hơn thật'],
+        ['60 m²', '3,3', '3,5', '**−0,2**', 'Đoán cao hơn thật'],
+        ['70 m²', '4,0', '4,0', '**0**', 'Đoán đúng'],
+      ]}
+      minWidth={520}
+    />
+    <p>Trên hình ở mục sau, residual là <strong>vạch hồng</strong> nối từ chấm xanh tới đường thẳng. Vạch càng dài thì đoán càng sai.</p>
+  </ArticleSection>
+
+  <ArticleSection id="chon-duong" number="6" title="Máy chọn đường thẳng nào?">
+    <p>Qua 7 chấm này có thể vẽ vô số đường thẳng. Máy chọn đường có <strong>tổng độ sai nhỏ nhất</strong>, tức là các vạch hồng cộng lại ngắn nhất.</p>
+    <p>Kéo hai thanh dưới hình để đổi w và b, rồi xem tổng độ sai thay đổi:</p>
+    <figure class="space-y-3">
+      <div class="mx-auto max-w-xl rounded-xl border border-border bg-card p-4 sm:p-5">
+        <HousePlot w={0.02} b={1} residuals controls label="Bảy căn nhà, một đường thẳng chỉnh được và vạch độ sai của từng căn." />
+      </div>
+      <figcaption class="text-center text-sm text-muted-foreground">Số liệu minh họa.</figcaption>
+    </figure>
+    <p>Thử đặt w = 0,05 và b = 0,5: tổng độ sai chỉ còn 1,2 tỷ cho cả 7 căn, thấp nhất trong các mức kéo được.</p>
+    <p>Việc bạn vừa làm chính là <strong>training</strong>: thử w và b, xem sai bao nhiêu, rồi chỉnh cho bớt sai. Máy cũng làm vậy, chỉ là nhanh hơn rất nhiều. Cách máy biết nên chỉnh theo hướng nào là nội dung bài E3.</p>
+  </ArticleSection>
+
+  <ArticleSection id="khi-nao-dung" number="7" title="Khi nào dùng Linear Regression?">
+    <ul>
+      <li><strong>Nên dùng</strong> khi cần đoán một <strong>con số</strong>, và feature tăng thì kết quả tăng hoặc giảm khá đều. Ví dụ: diện tích và giá nhà.</li>
+      <li><strong>Không hợp</strong> khi quan hệ không đi theo đường thẳng. Ví dụ: tưới ít nước cây héo, tưới vừa cây tốt, tưới nhiều quá cây lại chết.</li>
+      <li><strong>Không dùng</strong> khi cần đoán loại, như “thư rác hay không”. Đó là classification.</li>
+    </ul>
+    <Callout tone="tip" title="Vì sao cách đơn giản này vẫn được dùng nhiều?">
+      Vì dễ giải thích. Nhìn weight là nói được ngay “thêm 1 m² thì giá tăng khoảng 50 triệu”.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="8" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="E6" />
+    <Check id="E7" />
+    <Check id="E8" />
+    <Check id="E9" />
+    <Check id="E10" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="9" title="Tóm tắt bài E2">
+    <ul>
+      <li>Linear Regression đoán một con số bằng đường thẳng y = wx + b.</li>
+      <li>Weight (w): x tăng 1 thì y tăng bao nhiêu. Bias (b): mức khởi điểm.</li>
+      <li>Nhiều feature thì mỗi feature có một weight. Weight âm là kéo kết quả xuống.</li>
+      <li>Residual = giá thật − giá đoán.</li>
+      <li>Máy chọn đường thẳng có tổng độ sai nhỏ nhất. Training là đi tìm w và b của đường đó.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="10" title="Bài tập">
+    <Exercise title="Bài 1. Tìm w và b">
+      <p>Tiệm in lấy 5 nghìn phí nhận file, cộng 1 nghìn mỗi trang.</p>
+      <p>a) Viết công thức y = wx + b. Đâu là weight, đâu là bias?</p>
+      <p>b) In 20 trang hết bao nhiêu tiền?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Tính giá đoán và residual">
+      <p>Dùng y = 0,05x + 0,5. Một căn nhà 90 m² có giá thật là 5,2 tỷ.</p>
+      <p>a) Giá đoán là bao nhiêu?</p>
+      <p>b) Residual là bao nhiêu? Model đoán cao hay thấp hơn thật?</p>
+    </Exercise>
+    <Exercise title="Bài 3. Đọc weight">
+      <p>Model đoán điểm thi có weight của “số giờ tự học” là 0,4 và của “số buổi vắng” là −0,3.</p>
+      <p>a) Tự học thêm 1 giờ thì điểm đoán thay đổi thế nào?</p>
+      <p>b) Vắng thêm 2 buổi thì điểm đoán thay đổi thế nào?</p>
+    </Exercise>
+    <Exercise title="Bài 4. Chọn đường thẳng">
+      <DataTable head={['x', 'y thật']} rows={[['1', '3'], ['2', '5'], ['3', '8']]} minWidth={200} />
+      <p>Có hai đường: y = 2x + 1 và y = 3x. Tính tổng độ sai của từng đường (bỏ dấu âm trước khi cộng). Đường nào tốt hơn?</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>
