@@ -1,0 +1,169 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+import Formula from '../../components/Formula.astro';
+
+// Ví dụ sàng lọc ung thư trên 1.000 người, dùng suốt bài
+const cells = [
+  { k: 'TP', n: 40, name: 'True Positive', say: 'Có bệnh, máy báo có bệnh', tone: 'good' },
+  { k: 'FN', n: 20, name: 'False Negative', say: 'Có bệnh, máy báo không: **bỏ sót**', tone: 'bad' },
+  { k: 'FP', n: 10, name: 'False Positive', say: 'Không bệnh, máy báo có: **báo nhầm**', tone: 'bad' },
+  { k: 'TN', n: 930, name: 'True Negative', say: 'Không bệnh, máy báo không', tone: 'good' },
+];
+const bold = (s: string) => s.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-ink">$1</strong>');
+---
+<ArticleShell slug="evaluation-metrics">
+  <ArticleSection id="vi-sao" number="1" title="Vì sao không chỉ nhìn “đúng bao nhiêu phần trăm”?">
+    <p>
+      Một bệnh viện dùng model sàng lọc ung thư cho 1.000 người, trong đó 60 người có bệnh thật. Model đạt <strong>accuracy 97%</strong>, nghe rất tốt. Nhưng nếu nó bỏ sót 20 trong 60 người bệnh thì sao?
+    </p>
+    <p>Còn tệ hơn: một model “lười” luôn trả lời “không bệnh” vẫn đúng 940/1.000 = <strong>94%</strong>, dù không phát hiện được ai. Vì vậy cần thêm vài con số khác, bắt đầu từ một bảng gọi là <strong>confusion matrix</strong>.</p>
+  </ArticleSection>
+
+  <ArticleSection id="confusion-matrix" number="2" title="Confusion matrix: bảng bốn ô">
+    <p>Mỗi người rơi vào một trong bốn ô, tùy <strong>thật sự</strong> có bệnh không và <strong>máy báo</strong> thế nào:</p>
+    <figure class="space-y-3">
+      <div class="overflow-x-auto">
+        <div class="mx-auto grid max-w-2xl grid-cols-[7rem_1fr_1fr] gap-2 text-[0.9375rem]" style="min-width:480px">
+          <span></span>
+          <span class="rounded-lg bg-primary-soft px-3 py-2 text-center text-sm font-semibold text-primary-dark">Máy báo: có bệnh</span>
+          <span class="rounded-lg bg-primary-soft px-3 py-2 text-center text-sm font-semibold text-primary-dark">Máy báo: không bệnh</span>
+          <span class="flex items-center rounded-lg bg-primary-soft px-3 text-sm font-semibold text-primary-dark">Thật: có bệnh (60)</span>
+          {cells.slice(0, 2).map((c) => (
+            <div class={`rounded-xl border p-3 ${c.tone === 'good' ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'}`}>
+              <p class="font-bold text-ink">{c.k} = {c.n}</p>
+              <p class="text-xs text-muted-foreground">{c.name}</p>
+              <p class="mt-1 text-sm leading-6" set:html={bold(c.say)} />
+            </div>
+          ))}
+          <span class="flex items-center rounded-lg bg-primary-soft px-3 text-sm font-semibold text-primary-dark">Thật: không bệnh (940)</span>
+          {cells.slice(2).map((c) => (
+            <div class={`rounded-xl border p-3 ${c.tone === 'good' ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'}`}>
+              <p class="font-bold text-ink">{c.k} = {c.n}</p>
+              <p class="text-xs text-muted-foreground">{c.name}</p>
+              <p class="mt-1 text-sm leading-6" set:html={bold(c.say)} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <figcaption class="text-center text-sm text-muted-foreground">Ô xanh là máy đúng, ô đỏ là máy sai. Số liệu minh họa.</figcaption>
+    </figure>
+    <p>Cách đọc tên: chữ thứ hai (<strong>Positive/Negative</strong>) là <strong>máy báo gì</strong>; chữ đầu (<strong>True/False</strong>) là máy báo <strong>đúng hay sai</strong>. Ví dụ False Negative là “máy báo âm tính, và báo sai”, tức là bỏ sót người bệnh.</p>
+    <Callout tone="warn" title="Bẫy">
+      “Positive” không có nghĩa là tốt. Nó chỉ là loại mà mình đang đi tìm: có bệnh, là thư rác, là gian lận.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="bon-chi-so" number="3" title="Bốn chỉ số, mỗi chỉ số trả lời một câu hỏi">
+    <DataTable
+      head={['Chỉ số', 'Trả lời câu hỏi', 'Cách tính', 'Ví dụ']}
+      rows={[
+        ['**Accuracy**', 'Máy đúng bao nhiêu phần trên tất cả?', '(TP + TN) ÷ tất cả', '970 ÷ 1.000 = **97%**'],
+        ['**Precision**', 'Trong số người **máy báo có bệnh**, bao nhiêu người có bệnh thật?', 'TP ÷ (TP + FP)', '40 ÷ 50 = **80%**'],
+        ['**Recall**', 'Trong số người **có bệnh thật**, máy bắt được bao nhiêu?', 'TP ÷ (TP + FN)', '40 ÷ 60 ≈ **66,7%**'],
+        ['**F1**', 'Cân bằng giữa precision và recall', '2 × P × R ÷ (P + R)', '≈ **72,7%**'],
+      ]}
+      minWidth={640}
+    />
+    <p>Mẹo nhớ precision và recall: nhìn <strong>mẫu số</strong>.</p>
+    <ul>
+      <li>Precision chia cho <strong>những người máy báo có bệnh</strong> (TP + FP): báo ra thì có đáng tin không?</li>
+      <li>Recall chia cho <strong>những người bệnh thật</strong> (TP + FN): có bỏ sót ai không?</li>
+    </ul>
+    <p>Tính F1 với P = 0,8 và R = 0,667:</p>
+    <Formula block text="F1 = {2 × 0,8 × 0,667/0,8 + 0,667} = {1,067/1,467} ≈ 0,727" />
+    <p><strong>F1 bị kéo xuống bởi số nhỏ hơn.</strong> Ví dụ P = 100% nhưng R = 10% thì F1 chỉ khoảng 18%, chứ không phải trung bình cộng 55%. Muốn F1 cao thì cả hai đều phải khá.</p>
+  </ArticleSection>
+
+  <ArticleSection id="lech-lop" number="4" title="Dữ liệu lệch lớp: khi accuracy đánh lừa">
+    <p>Khi một loại chiếm gần hết dữ liệu (940 khỏe, 60 bệnh), ta nói dữ liệu bị <strong>lệch lớp</strong> (class imbalance). Lúc đó accuracy gần như chỉ phản ánh việc máy đoán đúng nhóm đông:</p>
+    <DataTable
+      head={['Model', 'Accuracy', 'Recall', 'Nhận xét']}
+      rows={[
+        ['Luôn báo “không bệnh”', '94%', '**0%**', 'Vô dụng, dù accuracy cao'],
+        ['Model ở ví dụ trên', '97%', '66,7%', 'Vẫn bỏ sót 20 người bệnh'],
+      ]}
+      minWidth={520}
+    />
+    <p>Gặp các bài toán như phát hiện bệnh hiếm, gian lận thẻ, lỗi sản xuất thì <strong>phải hỏi recall và precision</strong>, không tin accuracy một mình. Bài D2 đã có ví dụ “AI đúng 99,5%” trong phát hiện gian lận.</p>
+  </ArticleSection>
+
+  <ArticleSection id="nguong" number="5" title="Đổi ngưỡng: được cái này, mất cái kia">
+    <p>Model cho ra xác suất có bệnh, rồi so với ngưỡng (bài E4). Đổi ngưỡng thì bốn ô đổi theo:</p>
+    <DataTable
+      head={['Ngưỡng', 'TP', 'FP', 'FN', 'Precision', 'Recall']}
+      rows={[
+        ['0,7 (khó tính)', '25', '3', '35', '89,3%', '41,7%'],
+        ['0,5', '40', '10', '20', '80%', '66,7%'],
+        ['0,3 (dễ tính)', '54', '40', '6', '57,4%', '**90%**'],
+      ]}
+      minWidth={560}
+    />
+    <ul>
+      <li><strong>Hạ ngưỡng</strong>: máy báo bệnh nhiều hơn, bắt được nhiều người bệnh hơn (recall tăng), nhưng cũng báo nhầm nhiều hơn (precision giảm).</li>
+      <li><strong>Nâng ngưỡng</strong>: ngược lại.</li>
+    </ul>
+    <p>Không có ngưỡng nào tốt cho mọi bài. Chọn theo <strong>cái sai nào đắt hơn</strong>.</p>
+  </ArticleSection>
+
+  <ArticleSection id="chon-chi-so" number="6" title="Cái sai nào đắt hơn thì ưu tiên chỉ số đó">
+    <DataTable
+      head={['Bài toán', 'Sai đắt hơn', 'Ưu tiên']}
+      rows={[
+        ['Sàng lọc ung thư', 'Bỏ sót người bệnh (FN)', '**Recall**, có thể hạ ngưỡng; người bị báo sẽ đi khám lại'],
+        ['Phát hiện gian lận để chặn giao dịch tạm thời', 'Bỏ sót gian lận (FN)', '**Recall**'],
+        ['Lọc thư rác', 'Chặn nhầm email quan trọng (FP)', '**Precision**'],
+        ['Tự động khóa tài khoản khách', 'Khóa nhầm khách thật (FP)', '**Precision**, và cho người xem lại'],
+        ['Hai kiểu sai đắt như nhau', '', '**F1**'],
+        ['Dữ liệu cân bằng, hai kiểu sai như nhau', '', 'Accuracy cũng được'],
+      ]}
+      minWidth={600}
+    />
+    <Callout tone="tip" title="Câu tự luận hay gặp">
+      “Accuracy 97% nhưng precision 80%, recall 66,7%. Nhận xét?” Ý cần viết: dữ liệu lệch lớp nên accuracy cao giả; model bỏ sót 1/3 người bệnh; với sàng lọc thì bỏ sót nguy hiểm hơn báo nhầm, nên ưu tiên recall, có thể hạ ngưỡng rồi cho bác sĩ kiểm tra lại các ca bị báo. Bài C5 có bài mẫu đầy đủ.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="7" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="E21" />
+    <Check id="E22" />
+    <Check id="E23" />
+    <Check id="E24" />
+    <Check id="E25" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="8" title="Tóm tắt bài E5">
+    <ul>
+      <li>Confusion matrix có bốn ô: TP, FP, FN, TN. FN là bỏ sót, FP là báo nhầm.</li>
+      <li>Accuracy = (TP + TN) ÷ tất cả. Dễ đánh lừa khi dữ liệu lệch lớp.</li>
+      <li>Precision = TP ÷ (TP + FP): máy báo có thì đáng tin cỡ nào.</li>
+      <li>Recall = TP ÷ (TP + FN): bắt được bao nhiêu phần trong số ca thật.</li>
+      <li>F1 cân bằng precision và recall, bị kéo xuống bởi số nhỏ hơn.</li>
+      <li>Hạ ngưỡng thì recall tăng, precision giảm. Bỏ sót nguy hiểm thì ưu tiên recall; báo nhầm tốn kém thì ưu tiên precision.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="9" title="Bài tập">
+    <Exercise title="Bài 1. Tính bốn chỉ số">
+      <p>Model phát hiện ticket khẩn cấp có TP = 30, FP = 10, FN = 5, TN = 55.</p>
+      <p>a) Tính accuracy, precision, recall, F1.</p>
+      <p>b) Model bỏ sót bao nhiêu ticket khẩn cấp?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Model lười">
+      <p>Trong 2.000 giao dịch có 20 giao dịch gian lận. Một model luôn trả lời “không gian lận”.</p>
+      <p>a) Lập confusion matrix. b) Tính accuracy và recall. c) Vì sao không nên dùng model này?</p>
+    </Exercise>
+    <Exercise title="Bài 3. Chọn chỉ số">
+      <p>Mỗi bài toán sau nên ưu tiên precision hay recall? Giải thích bằng “cái sai nào đắt hơn”.</p>
+      <p>a) Cảnh báo cháy trong nhà máy. &nbsp; b) Gợi ý khách hàng để tặng voucher giá trị lớn. &nbsp; c) Phát hiện hàng lỗi trước khi giao cho khách.</p>
+    </Exercise>
+    <Exercise title="Bài 4. Đổi ngưỡng">
+      <p>Ở ngưỡng 0,5 một model có precision 85%, recall 60%. Nếu hạ ngưỡng xuống 0,3 thì hai con số này nhiều khả năng thay đổi thế nào? Khi nào nên làm vậy?</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

@@ -1,0 +1,178 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+
+const offline = ['Thu thập 5.000 tài liệu', 'Làm sạch, chia đoạn (chunk)', 'Gắn nhãn: nguồn, phiên bản, **nhóm được xem**', 'Tạo embedding', 'Lưu vào vector store'];
+const online = ['Người dùng đăng nhập', 'Biết người này thuộc nhóm A hay B', '**Lọc: chỉ tìm trong tài liệu nhóm đó được xem**', 'Tìm các đoạn gần nghĩa nhất', 'LLM trả lời, kèm nguồn', 'Không đủ bằng chứng: nói chưa có thông tin, chuyển người'];
+const bold = (s: string) => s.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-ink">$1</strong>');
+---
+<ArticleShell slug="tu-luan-tinh-huong">
+  <ArticleSection id="cham-the-nao" number="1" title="Câu tự luận được chấm thế nào?">
+    <p>
+      Theo những người thi các khóa trước, phần AI của đề có <strong>3 câu tự luận, mỗi câu khoảng 8 điểm</strong>, tức gần một phần tư tổng điểm. Giám khảo chấm theo <strong>rubric</strong>: một danh sách các ý, mỗi ý có điểm riêng. Viết hay mà thiếu ý thì vẫn mất điểm. Viết gọn mà đủ ý thì được trọn điểm.
+    </p>
+    <p>Ví dụ rubric của câu “thiết kế RAG cho chatbot nội bộ có phân quyền”:</p>
+    <DataTable
+      head={['Ý trong rubric', 'Bạn cần viết']}
+      rows={[
+        ['Chuẩn bị tài liệu', 'Chia đoạn, tạo embedding, lưu vector store'],
+        ['Phân quyền', 'Kiểm tra người dùng, **lọc quyền trước khi tìm**'],
+        ['Trả lời có căn cứ', 'Kèm nguồn; thiếu bằng chứng thì không bịa'],
+        ['Ví dụ', 'Một lượt hỏi–đáp cụ thể từ đầu tới cuối'],
+        ['Kiểm thử', 'Thử chất lượng, thử quyền chéo nhóm A/B, thử prompt injection'],
+      ]}
+      minWidth={520}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="khung" number="2" title="Khung bốn phần cho mọi câu tự luận">
+    <ol>
+      <li><strong>Ràng buộc:</strong> gạch ra các điều kiện đề cho (dữ liệu đổi hằng tuần, cần nguồn, ít GPU, có dữ liệu nhạy cảm…). Mỗi ràng buộc thường ứng với một ý trong rubric.</li>
+      <li><strong>Đề xuất và lý do:</strong> chọn gì, vì sao, nối thẳng với từng ràng buộc.</li>
+      <li><strong>Ví dụ:</strong> một tình huống cụ thể chạy từ đầu tới cuối. Đề thường ghi rõ “nêu một ví dụ”.</li>
+      <li><strong>Kiểm thử và vận hành:</strong> đo bằng gì, thử những trường hợp nào, theo dõi gì sau khi chạy thật.</li>
+    </ol>
+    <Callout tone="tip" title="Cách trình bày">
+      Viết gạch đầu dòng, mỗi dòng một ý. Có số liệu thì ghi số. Không cần mở bài kết bài. Không chắc dữ kiện thì ghi “giả định …” rồi làm tiếp.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="dang-1" number="3" title="Dạng 1: tính và nhận xét chỉ số của model">
+    <p class="rounded-xl border border-border bg-card px-5 py-4"><strong class="text-ink">Đề:</strong> Model sàng lọc ung thư có TP = 40, FP = 10, FN = 20, TN = 930. (1) Tính accuracy, precision, recall, F1. (2) Vì sao accuracy cao nhưng precision và recall thấp hơn? (3) Nếu bỏ sót nguy hiểm hơn báo nhầm thì nên điều chỉnh thế nào?</p>
+    <p class="font-semibold text-ink">Bài mẫu</p>
+    <ul>
+      <li><strong>(1)</strong> Tổng 1.000 người. Accuracy = (40 + 930) ÷ 1.000 = 97%. Precision = 40 ÷ 50 = 80%. Recall = 40 ÷ 60 ≈ 66,7%. F1 = 2 × 0,8 × 0,667 ÷ 1,467 ≈ 72,7%.</li>
+      <li><strong>(2)</strong> Dữ liệu lệch lớp: 940 người khỏe, chỉ 60 người bệnh. Đoán đúng nhóm khỏe đã đạt 93% nên accuracy cao. Nhưng model bỏ sót 20/60 người bệnh (recall 66,7%) và cứ 5 lần báo bệnh thì 1 lần nhầm (precision 80%).</li>
+      <li><strong>(3)</strong> Ưu tiên recall: hạ ngưỡng báo bệnh (ví dụ từ 0,5 xuống 0,3) để bắt thêm người bệnh, chấp nhận báo nhầm nhiều hơn. Những ca bị báo được bác sĩ kiểm tra lại, nên báo nhầm chỉ tốn thêm một lần khám.</li>
+      <li><strong>Kiểm thử:</strong> chọn ngưỡng trên validation set, chấm lại một lần trên test set; theo dõi recall theo từng tháng sau khi triển khai.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="dang-2" number="4" title="Dạng 2: chọn RAG, fine-tuning hay kết hợp">
+    <p class="rounded-xl border border-border bg-card px-5 py-4"><strong class="text-ink">Đề:</strong> Có một LLM mã nguồn mở, cần làm chatbot. Quy trình nội bộ thay đổi hằng tuần, câu trả lời cần trích nguồn, nhóm chỉ có một GPU nhỏ. Chọn RAG, fine-tune hay kết hợp? Giải thích, nêu ví dụ và kế hoạch triển khai.</p>
+    <p class="font-semibold text-ink">Bài mẫu</p>
+    <ul>
+      <li><strong>Chọn RAG.</strong></li>
+      <li>Thay đổi hằng tuần: RAG chỉ cần cập nhật tài liệu trong kho, không phải train lại. Fine-tune thì mỗi tuần train lại một lần.</li>
+      <li>Cần nguồn: RAG biết câu trả lời lấy từ đoạn tài liệu nào nên trích được. Fine-tune trộn kiến thức vào model, không chỉ ra được nguồn.</li>
+      <li>Một GPU nhỏ: RAG không cần train. Fine-tune tốn GPU.</li>
+      <li><strong>Khi nào kết hợp:</strong> nếu sau này cần trả lời theo một khuôn rất riêng (giọng điệu, mẫu biểu cố định) mà dặn trong prompt không đủ, thì fine-tune nhẹ cho phong cách, còn kiến thức vẫn lấy qua RAG.</li>
+      <li><strong>Ví dụ:</strong> nhân viên hỏi “quy trình hoàn tiền mới là gì?”. Hệ thống tìm đoạn trong “Quy trình hoàn tiền v3, cập nhật 15/12”, LLM trả lời kèm tên tài liệu đó.</li>
+      <li><strong>Kế hoạch:</strong> chia đoạn tài liệu → embedding → vector store → bộ 50 câu hỏi mẫu có đáp án để chấm → thử với một phòng ban → mở rộng. Mỗi tuần tự động cập nhật tài liệu mới.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="dang-3" number="5" title="Dạng 3: thiết kế RAG cho chatbot nội bộ có phân quyền">
+    <p class="rounded-xl border border-border bg-card px-5 py-4"><strong class="text-ink">Đề:</strong> Thiết kế RAG cho chatbot nội bộ khoảng 5.000 tài liệu. Nhóm A và nhóm B có quyền khác nhau, câu trả lời phải có nguồn, thiếu bằng chứng thì không được tự bịa. Mô tả kiến trúc, một lượt hỏi–đáp và cách kiểm thử.</p>
+    <div class="grid gap-4 md:grid-cols-2">
+      {[{ name: 'Chuẩn bị (làm trước, cập nhật định kỳ)', steps: offline }, { name: 'Mỗi lần hỏi', steps: online }].map((f) => (
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="font-bold text-ink">{f.name}</p>
+          <ol class="mt-3 space-y-2">
+            {f.steps.map((s, i) => (
+              <li class="flex gap-3 text-[0.9375rem] leading-6">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">{i + 1}</span>
+                <span set:html={bold(s)} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+    <p class="font-semibold text-ink">Ba ý quyết định điểm</p>
+    <ul>
+      <li><strong>Lọc quyền trước khi tìm</strong>, làm ở phía máy chủ. Tài liệu của nhóm B không bao giờ được đưa vào prompt khi người nhóm A hỏi. Chỉ dặn LLM “đừng tiết lộ tài liệu nhóm B” là <strong>không đủ</strong>, vì có thể bị lừa bằng prompt injection (bài D1).</li>
+      <li><strong>Trích nguồn:</strong> ghi tên tài liệu và phiên bản ngay dưới câu trả lời.</li>
+      <li><strong>Không bịa:</strong> nếu không tìm được đoạn nào đủ liên quan thì trả lời “chưa có thông tin trong tài liệu” và chỉ cách liên hệ người phụ trách.</li>
+    </ul>
+    <p class="font-semibold text-ink">Ví dụ một lượt</p>
+    <p>Chị Lan thuộc nhóm A hỏi “định mức công tác phí 2026?”. Hệ thống xác định chị thuộc nhóm A, chỉ tìm trong tài liệu nhóm A, lấy được hai đoạn của “Quy chế công tác phí 2026 v2”, LLM trả lời và ghi nguồn. Câu hỏi về lương của nhóm B thì không tìm thấy tài liệu được phép, chatbot trả lời không có thông tin.</p>
+    <p class="font-semibold text-ink">Kiểm thử</p>
+    <ul>
+      <li>Bộ câu hỏi mẫu có đáp án: đo tìm đúng đoạn không (context relevance) và trả lời có bám tài liệu không (faithfulness), như bài C2.</li>
+      <li>Câu hỏi không có trong tài liệu: chatbot phải từ chối, không bịa.</li>
+      <li>Người nhóm A cố hỏi tài liệu nhóm B, kể cả bằng câu lệnh lừa: không được lộ.</li>
+      <li>Thời gian trả lời, chi phí mỗi câu, ghi log nhưng che dữ liệu nhạy cảm.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="dang-4" number="6" title="Dạng 4: model chạy thật kém hơn lúc thử">
+    <p class="rounded-xl border border-border bg-card px-5 py-4"><strong class="text-ink">Đề hay gặp:</strong> (a) Model đúng 95% trong notebook nhưng khi đưa lên API thì kết quả kém hẳn. (b) Sau vài tháng chạy thật, độ chính xác giảm dần. Bạn làm gì?</p>
+    <DataTable
+      head={['Tình huống', 'Nguyên nhân hay gặp', 'Cách xử lý']}
+      rows={[
+        ['(a) Kém ngay khi lên API', 'Xử lý dữ liệu đầu vào ở API **khác** lúc train: quên chuẩn hóa, khác cách tách từ, khác thứ tự cột', 'Dùng chung một bước xử lý cho train và API; thử cùng một mẫu ở hai nơi xem kết quả có khớp không'],
+        ['(b) Kém dần theo thời gian', '**Drift**: dữ liệu thật thay đổi so với lúc train (hành vi khách đổi, sản phẩm mới)', 'Ghi log đầu vào và kết quả; so sánh dữ liệu mới với dữ liệu train; gom ca sai, gắn nhãn, train lại, chấm lại trước khi thay model'],
+      ]}
+      minWidth={620}
+    />
+    <p>Luôn nêu <strong>hai loại chỉ số</strong>: chỉ số kỹ thuật (accuracy, recall, thời gian trả lời) và chỉ số kinh doanh (số khiếu nại, tỉ lệ khách tự xử lý được). Và luôn có đường <strong>rollback</strong> về bản cũ nếu bản mới kém hơn (bài C3).</p>
+  </ArticleSection>
+
+  <ArticleSection id="dang-5" number="7" title="Dạng 5: trợ lý FAQ có dữ liệu riêng tư">
+    <p>Đề: thiết kế trợ lý trả lời khoảng 100 câu hỏi thường gặp cho học viên, có câu liên quan tới thông tin cá nhân. Những ý nên có:</p>
+    <ul>
+      <li>Câu hỏi chung (lịch học, học phí): trả lời từ bộ FAQ đã duyệt, kèm nguồn.</li>
+      <li>Câu hỏi cá nhân (điểm của tôi, hồ sơ của tôi): phải đăng nhập, chỉ xem được dữ liệu của chính mình; không đưa dữ liệu của người khác vào prompt.</li>
+      <li>Không chắc chắn hoặc ngoài phạm vi: <strong>chuyển cho người</strong> (handoff), nói rõ khi nào sẽ có phản hồi.</li>
+      <li>Nói rõ đây là AI. Không lưu dữ liệu nhạy cảm vào log.</li>
+      <li>Đo: tỉ lệ câu trả lời đúng trên bộ câu mẫu, tỉ lệ phải chuyển người, mức hài lòng.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="mat-diem" number="8" title="Những lỗi làm mất điểm">
+    <DataTable
+      head={['Lỗi', 'Sửa']}
+      rows={[
+        ['Chỉ nêu tên công nghệ (“dùng RAG”), không nói vì sao', 'Nối mỗi lựa chọn với một ràng buộc của đề'],
+        ['Chọn fine-tune khi dữ liệu đổi thường xuyên hoặc cần nguồn', 'Chọn RAG; fine-tune chỉ cho phong cách'],
+        ['Phân quyền bằng cách dặn trong prompt', 'Lọc quyền ở máy chủ, trước khi tìm tài liệu'],
+        ['Quên ví dụ', 'Luôn có một lượt chạy cụ thể'],
+        ['Quên kiểm thử và theo dõi', 'Bộ câu mẫu, trường hợp khó, chỉ số kỹ thuật và kinh doanh'],
+        ['Chỉ nhìn accuracy', 'Nêu precision, recall khi dữ liệu lệch lớp'],
+        ['Để AI tự quyết việc lớn', 'Người duyệt việc có hậu quả lớn (hoàn tiền, cho vay, y tế)'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="C29" />
+    <Check id="C30" />
+    <Check id="C31" />
+    <Check id="C32" />
+    <Check id="C33" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài C5">
+    <ul>
+      <li>Tự luận chấm theo rubric: đủ ý quan trọng hơn viết dài.</li>
+      <li>Khung bốn phần: ràng buộc → đề xuất và lý do → ví dụ → kiểm thử và vận hành.</li>
+      <li>Chỉ số: lệch lớp thì accuracy cao giả; bỏ sót nguy hiểm thì ưu tiên recall, hạ ngưỡng.</li>
+      <li>Kiến thức đổi thường xuyên, cần nguồn, ít GPU: chọn RAG.</li>
+      <li>RAG có phân quyền: lọc quyền ở máy chủ trước khi tìm; trả lời kèm nguồn; thiếu bằng chứng thì không bịa.</li>
+      <li>Chạy thật kém: kiểm tra xử lý dữ liệu khác nhau giữa train và API, kiểm tra drift, ghi log, train lại, có rollback.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="11" title="Bài tập">
+    <p>Mỗi bài viết trong khoảng 10 phút, gạch đầu dòng, theo khung bốn phần.</p>
+    <Exercise title="Bài 1. Chỉ số">
+      <p>Model phát hiện giao dịch gian lận có TP = 30, FP = 20, FN = 30, TN = 920. Tính bốn chỉ số, nhận xét, và đề xuất điều chỉnh nếu ngân hàng muốn bắt được nhiều gian lận hơn.</p>
+    </Exercise>
+    <Exercise title="Bài 2. RAG hay fine-tune">
+      <p>Chatbot cần vừa trả lời theo sổ tay nghiệp vụ cập nhật hằng tháng, vừa luôn trả lời theo mẫu biểu cố định 5 mục của công ty. Chọn cách nào? Giải thích và nêu kế hoạch.</p>
+    </Exercise>
+    <Exercise title="Bài 3. RAG có phân quyền">
+      <p>Thiết kế trợ lý tra cứu tài liệu học tập cho học viên ba lớp, mỗi lớp chỉ được xem tài liệu của lớp mình. Mô tả kiến trúc, một lượt hỏi–đáp và năm trường hợp kiểm thử.</p>
+    </Exercise>
+    <Exercise title="Bài 4. Model kém dần">
+      <p>Model phân loại phản hồi khách hàng sau sáu tháng giảm từ 90% xuống 78%. Liệt kê các bước bạn sẽ làm, theo thứ tự.</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

@@ -1,0 +1,237 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import Exercise from '../../components/Exercise.astro';
+import Formula from '../../components/Formula.astro';
+
+// Mỗi đoạn code đi kèm đúng kết quả in ra khi chạy thật.
+const vongLap = {
+  code: `def gcd(a, b):
+    while b != 0:
+        print(a, b)
+        a, b = b, a % b
+    return a
+
+print(gcd(252, 105))`,
+  output: `252 105
+105 42
+42 21
+21`,
+};
+const deQuy = {
+  code: `def gcd(a, b):
+    return a if b == 0 else gcd(b, a % b)
+
+print(gcd(84, 30))`,
+  output: `6`,
+};
+const soAm = {
+  code: `def gcd(a, b):
+    a, b = abs(a), abs(b)
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+print(gcd(-48, 18), gcd(7, 0), gcd(0, 9))`,
+  output: `6 7 9`,
+};
+const ganSai = {
+  code: `a, b = 252, 105
+a = b
+b = a % b
+print(a, b)`,
+  output: `105 0`,
+};
+const continueDict = {
+  code: `values = [1, 2, 3, 4, 5]
+result = {}
+for x in values:
+    if x % 2 == 0:
+        continue
+    result[x] = x * x
+print(result)
+print(sum(result.values()))`,
+  output: `{1: 1, 3: 9, 5: 25}
+35`,
+};
+const demTu = {
+  code: `words = ['AI', 'rag', 'AI', 'llm']
+count = {}
+for w in words:
+    count[w] = count.get(w, 0) + 1
+print(count)
+print(sorted(count.items()))`,
+  output: `{'AI': 2, 'rag': 1, 'llm': 1}
+[('AI', 2), ('llm', 1), ('rag', 1)]`,
+};
+const breakCode = {
+  code: `for n in [3, 8, 5, 12, 7]:
+    if n > 10:
+        break
+    print(n)`,
+  output: `3
+8
+5`,
+};
+const listComp = {
+  code: `nums = [1, 2, 3, 4, 5]
+out = [x * 2 for x in nums[1:4]]
+print(out)`,
+  output: `[4, 6, 8]`,
+};
+const bt1 = `def gcd(a, b):
+    while b == 0:
+        a, b = a % b, b
+    return a`;
+const bt3 = `scores = [7, 4, 9, 2, 8]
+passed = []
+for s in scores:
+    if s < 5:
+        continue
+    passed.append(s)
+    if len(passed) == 2:
+        break
+print(passed, sum(passed))`;
+---
+<ArticleShell slug="thuat-toan-euclid">
+  <ArticleSection id="ucln" number="1" title="Ước chung lớn nhất là gì?">
+    <p>
+      Có 12 cái bánh và 18 cái kẹo, muốn chia đều vào các túi sao cho túi nào cũng giống nhau và không thừa cái nào. Nhiều nhất làm được 6 túi, mỗi túi 2 bánh 3 kẹo. Số 6 là <strong>ước chung lớn nhất</strong> (ƯCLN, tiếng Anh là GCD) của 12 và 18: số lớn nhất chia hết cả hai.
+    </p>
+    <p>Với số nhỏ thì nhẩm được. Với 252 và 105 thì cần một cách làm chắc chắn, và đề thi rất hay hỏi cách đó: <strong>thuật toán Euclid</strong>.</p>
+  </ArticleSection>
+
+  <ArticleSection id="euclid" number="2" title="Thuật toán Euclid: chia lấy dư cho tới khi dư bằng 0">
+    <p>Chỉ có một bước, lặp lại nhiều lần:</p>
+    <Formula block text="(a, b) → (b, a chia b lấy dư)" />
+    <p>Lặp cho tới khi số thứ hai bằng 0. Lúc đó <strong>số thứ nhất là ƯCLN</strong>. Ví dụ với 252 và 105:</p>
+    <DataTable
+      head={['Bước', 'a', 'b', 'a % b (số dư)', 'Cặp mới']}
+      rows={[
+        ['1', '252', '105', '252 = 2 × 105 + **42**', '(105, 42)'],
+        ['2', '105', '42', '105 = 2 × 42 + **21**', '(42, 21)'],
+        ['3', '42', '21', '42 = 2 × 21 + **0**', '(21, 0)'],
+        ['Dừng', '**21**', '0', '', 'ƯCLN = 21'],
+      ]}
+      minWidth={560}
+    />
+    <p>Đề hay hỏi theo kiểu: “dãy các số chia khác 0 kết thúc bằng số nào?” (là 21), hoặc “sau một lần lặp thì cặp (a, b) là gì?” (là (105, 42)).</p>
+    <Callout tone="tip" title="Vì sao làm vậy lại đúng?">
+      Số nào chia hết cả 252 và 105 thì cũng chia hết phần dư 42, vì 42 = 252 − 2 × 105. Nên ƯCLN của (252, 105) bằng ƯCLN của (105, 42), nhưng số nhỏ hơn hẳn. Cứ thế thu nhỏ dần cho tới khi thấy ngay đáp số.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="vong-lap" number="3" title="Viết bằng vòng lặp while">
+    <CodeBlock {...vongLap} />
+    <ul>
+      <li><code>while b != 0</code>: lặp chừng nào b còn khác 0.</li>
+      <li><code>a % b</code>: phép chia lấy dư ở bài B1.</li>
+      <li><code>a, b = b, a % b</code>: <strong>gán cùng lúc</strong>. Python tính xong cả vế phải (b cũ và a % b cũ) rồi mới gán. Nhờ vậy không bị mất giá trị cũ của a.</li>
+    </ul>
+    <p>Nếu tách thành hai dòng thì sai, vì dòng thứ hai dùng a đã bị đổi:</p>
+    <CodeBlock {...ganSai} />
+    <p>Đúng ra phải là (105, 42), nhưng lại ra (105, 0), vì lúc tính <code>a % b</code> thì a đã thành 105.</p>
+  </ArticleSection>
+
+  <ArticleSection id="de-quy" number="4" title="Viết bằng đệ quy">
+    <p><strong>Đệ quy</strong> là hàm tự gọi lại chính nó với số nhỏ hơn:</p>
+    <CodeBlock {...deQuy} />
+    <p>Lần theo từng lần gọi:</p>
+    <DataTable
+      head={['Lời gọi', 'b có bằng 0 không?', 'Làm gì']}
+      rows={[
+        ['gcd(84, 30)', 'Không', 'gọi gcd(30, 84 % 30) = gcd(30, 24)'],
+        ['gcd(30, 24)', 'Không', 'gọi gcd(24, 6)'],
+        ['gcd(24, 6)', 'Không', 'gọi gcd(6, 0)'],
+        ['gcd(6, 0)', 'Có', 'trả về **6**'],
+      ]}
+      minWidth={480}
+    />
+    <p>Hàm đệ quy luôn cần <strong>điểm dừng</strong> (ở đây là b == 0), nếu không nó gọi mãi không dừng.</p>
+  </ArticleSection>
+
+  <ArticleSection id="so-am" number="5" title="Số âm và số 0">
+    <p>ƯCLN luôn là số dương, nên đổi số âm thành số dương trước bằng <code>abs()</code>:</p>
+    <CodeBlock {...soAm} />
+    <ul>
+      <li>gcd(−48, 18) = gcd(48, 18) = 6.</li>
+      <li>gcd(7, 0) = 7: vòng lặp không chạy lần nào, trả về luôn a.</li>
+      <li>gcd(0, 9) = 9: lần lặp đầu đổi thành (9, 0).</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="loi" number="6" title="Bốn lỗi hay gặp trong đề “tìm lỗi”">
+    <DataTable
+      head={['Code sai', 'Vì sao sai', 'Sửa']}
+      rows={[
+        ['`while b == 0:`', 'Điều kiện ngược: b khác 0 thì không lặp lần nào', '`while b != 0:`'],
+        ['`a, b = a % b, b`', 'Sai thứ tự: b không bao giờ đổi', '`a, b = b, a % b`'],
+        ['`a = b` rồi `b = a % b`', 'Dòng sau dùng a đã bị đổi', 'Gán cùng lúc trên một dòng'],
+        ['Không có `abs()`', 'Số âm có thể cho kết quả âm', '`a, b = abs(a), abs(b)`'],
+      ]}
+      minWidth={620}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="nhanh" number="7" title="Euclid chạy nhanh cỡ nào?">
+    <p>Rất nhanh. Cứ sau hai bước, số lớn nhất ít nhất giảm đi một nửa. Nên số bước chỉ tăng theo <strong>số chữ số</strong> của số đầu vào, không tăng theo độ lớn của số.</p>
+    <p>Ví dụ số có 100 chữ số cũng chỉ cần vài trăm bước. Đề viết điều này là <strong>O(log n)</strong>, đọc là “tăng theo logarit”. Ngược lại, thử chia lần lượt cho 1, 2, 3, … cho tới n là O(n), chậm hơn rất nhiều.</p>
+  </ArticleSection>
+
+  <ArticleSection id="doc-vong-lap" number="8" title="Đọc những vòng lặp khác hay gặp">
+    <p>Đề có câu tự luận ngắn “không chạy code, cho biết kết quả”. Cách làm như bài B1: kẻ bảng, theo từng lượt lặp.</p>
+    <p><strong>continue: bỏ qua phần còn lại của lượt này</strong>, sang lượt tiếp theo:</p>
+    <CodeBlock {...continueDict} />
+    <p>Số chẵn (2, 4) bị bỏ qua, nên dict chỉ có 1, 3, 5. Tổng các giá trị là 1 + 9 + 25 = 35.</p>
+    <p><strong>break: thoát hẳn khỏi vòng lặp</strong>:</p>
+    <CodeBlock {...breakCode} />
+    <p>Gặp 12 thì dừng hẳn, nên 7 không được in.</p>
+    <p><strong>Đếm bằng dict.get:</strong></p>
+    <CodeBlock {...demTu} />
+    <p><code>count.get(w, 0)</code> trả về 0 nếu chưa có từ đó. <code>sorted</code> xếp theo khóa: chữ hoa đứng trước chữ thường, nên 'AI' đứng đầu.</p>
+    <p><strong>List comprehension và cắt list:</strong></p>
+    <CodeBlock {...listComp} />
+    <p><code>nums[1:4]</code> lấy vị trí 1, 2, 3 (không lấy 4), tức [2, 3, 4], rồi nhân đôi từng số.</p>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="B31" />
+    <Check id="B32" />
+    <Check id="B33" />
+    <Check id="B34" />
+    <Check id="B35" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài B4">
+    <ul>
+      <li>ƯCLN là số lớn nhất chia hết cả hai số.</li>
+      <li>Euclid: (a, b) → (b, a % b), lặp tới khi b = 0, lúc đó a là ƯCLN.</li>
+      <li>Trong Python viết <code>a, b = b, a % b</code> trên một dòng để gán cùng lúc.</li>
+      <li>Đệ quy: <code>return a if b == 0 else gcd(b, a % b)</code>. Điểm dừng là b == 0.</li>
+      <li>Số âm thì dùng <code>abs()</code> trước. gcd(a, 0) = a.</li>
+      <li>Euclid rất nhanh: O(log n).</li>
+      <li><code>continue</code> bỏ qua lượt hiện tại, <code>break</code> thoát hẳn vòng lặp.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="11" title="Bài tập">
+    <Exercise title="Bài 1. Tìm lỗi">
+      <p>Đoạn code sau định tính ƯCLN nhưng sai. Chỉ ra hai lỗi và viết lại cho đúng, có xử lý số âm.</p>
+      <CodeBlock code={bt1} />
+    </Exercise>
+    <Exercise title="Bài 2. Lần theo Euclid">
+      <p>Kẻ bảng các cặp (a, b) khi tính ƯCLN của (48, 18), rồi của (391, 299). Mỗi trường hợp cần bao nhiêu bước?</p>
+    </Exercise>
+    <Exercise title="Bài 3. Đoạn này in ra gì?">
+      <CodeBlock code={bt3} />
+    </Exercise>
+    <Exercise title="Bài 4. Viết hàm">
+      <p>Viết hàm <code>gcd_list(nums)</code> trả về ƯCLN của cả một list số nguyên, ví dụ <code>gcd_list([12, 18, 30])</code> trả về 6. Gợi ý: ƯCLN của ba số là ƯCLN của (ƯCLN hai số đầu, số thứ ba).</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

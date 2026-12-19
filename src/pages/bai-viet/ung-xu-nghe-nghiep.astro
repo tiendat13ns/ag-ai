@@ -1,0 +1,157 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+
+const steps = [
+  ['Hiểu mục tiêu của senior', 'Senior muốn kịp deadline. Đó là mục tiêu chính đáng, đừng phủ nhận.'],
+  ['Nêu rủi ro bằng dữ kiện', 'Nói cụ thể chuyện gì có thể xảy ra và ảnh hưởng tới ai, không nói “em thấy không ổn”.'],
+  ['Đưa phương án thay thế', 'Một cách vẫn giữ được phần lớn mục tiêu mà bớt rủi ro.'],
+  ['Đề nghị cách kiểm chứng', 'Thử nhỏ, đo, rồi cùng quyết.'],
+  ['Vẫn bất đồng thì báo đúng kênh', 'Nêu rõ với quản lý dự án, ghi lại quyết định và rủi ro đã nêu. Không làm sau lưng, không nói xấu.'],
+];
+---
+<ArticleShell slug="ung-xu-nghe-nghiep">
+  <ArticleSection id="vi-sao" number="1" title="Vì sao đề hỏi chuyện ứng xử?">
+    <p>
+      Chương trình đào tạo người “làm được việc” trong doanh nghiệp. Ngoài kỹ thuật, họ muốn biết bạn có dám nói ra rủi ro không, có nhận lỗi không, có giữ bí mật của công ty không. Phần này thường là câu tình huống “bạn sẽ làm gì?”, có cả một câu tự luận ngắn.
+    </p>
+    <p>Mẫu đáp án đúng giống bài D1: <strong>bảo vệ người dùng và công ty, minh bạch, theo quy trình, tôn trọng người khác, vừa phải</strong>. Phương án cực đoan (im lặng làm theo, hoặc cãi tay đôi, hoặc tự ý làm khác) gần như luôn sai.</p>
+  </ArticleSection>
+
+  <ArticleSection id="gop-y-senior" number="2" title="Góp ý khi cấp trên đề xuất hướng có rủi ro">
+    <p>Đề tự luận đã gặp: senior đề xuất “<strong>bỏ bước validation để kịp deadline, đưa thẳng model lên dùng thử</strong>”. Bạn thấy rủi ro. Năm bước:</p>
+    <ol class="space-y-2">
+      {steps.map(([t, d]) => (
+        <li><strong class="text-ink">{t}.</strong> {d}</li>
+      ))}
+    </ol>
+    <p class="font-semibold text-ink">Bài mẫu</p>
+    <div class="rounded-xl border border-border bg-card px-5 py-4 text-[0.9375rem] leading-7">
+      <ul class="ml-5 list-disc space-y-1">
+        <li>Em hiểu mình cần kịp ngày ra mắt thứ sáu.</li>
+        <li>Rủi ro: chưa chấm trên validation thì mình không biết model có học vẹt không (bài E6). Nếu model sai với khách thật, chi phí sửa và mất uy tín sẽ lớn hơn vài ngày chậm.</li>
+        <li>Đề xuất: chạy validation rút gọn trên 500 mẫu, mất khoảng nửa ngày. Đồng thời chỉ mở cho 5% người dùng nội bộ trước, có nút tắt nhanh và quay về bản cũ.</li>
+        <li>Em chuẩn bị sẵn bảng kết quả để anh quyết trong chiều nay.</li>
+        <li>Nếu vẫn quyết định bỏ, em xin ghi lại rủi ro trong biên bản và báo quản lý dự án.</li>
+      </ul>
+    </div>
+    <Callout tone="tip" title="Hai tình huống tương tự">
+      Senior muốn <strong>gửi dữ liệu nhạy cảm dạng thô cho dịch vụ AI bên ngoài</strong>: đề xuất xóa thông tin nhận ra người trước, hoặc dùng công cụ công ty đã duyệt (bài D3). Senior muốn <strong>bỏ phân quyền và trích nguồn</strong> trong chatbot RAG: nêu rủi ro lộ dữ liệu giữa các nhóm, đề xuất giữ lọc quyền và làm gọn phần giao diện.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="nhan-loi" number="3" title="Khi chính mình làm sai">
+    <p>Bạn lỡ xóa nhầm một bảng dữ liệu, hoặc đẩy lên một bản code làm hỏng tính năng. Cách đúng:</p>
+    <ol>
+      <li><strong>Báo ngay</strong> cho trưởng nhóm, đừng chờ tự sửa xong mới nói. Báo sớm thì đội còn kịp chặn thiệt hại.</li>
+      <li>Nói rõ chuyện gì xảy ra, ảnh hưởng tới đâu, và bạn đang làm gì để khắc phục.</li>
+      <li>Sau khi ổn, cùng đội tìm <strong>nguyên nhân gốc</strong> để lần sau không lặp lại.</li>
+    </ol>
+    <p>Nhiều công ty làm buổi rà soát sau sự cố theo kiểu <strong>không đổ lỗi</strong> (blameless post-mortem): mục tiêu là sửa quy trình, không phải tìm người để phạt. Một cách tìm nguyên nhân gốc là <strong>hỏi “tại sao” năm lần</strong>:</p>
+    <DataTable
+      head={['Hỏi', 'Trả lời']}
+      rows={[
+        ['Tại sao bảng bị xóa?', 'Chạy nhầm lệnh xóa trên máy thật thay vì máy thử'],
+        ['Tại sao chạy nhầm?', 'Hai cửa sổ trông giống hệt nhau'],
+        ['Tại sao giống nhau?', 'Không có gì đánh dấu đâu là máy thật'],
+        ['Tại sao lệnh xóa chạy được ngay?', 'Không cần ai xác nhận'],
+        ['Tại sao không phục hồi nhanh được?', 'Bản sao lưu đã cũ một tuần'],
+      ]}
+      minWidth={480}
+    />
+    <p>Cách sửa là đánh dấu rõ máy thật, bắt xác nhận với lệnh xóa và sao lưu hằng ngày. Đó là sửa quy trình, không phải trách người.</p>
+  </ArticleSection>
+
+  <ArticleSection id="bao-som" number="4" title="Báo rủi ro sớm">
+    <p>Thấy dự án có thể trễ hạn, hoặc model không đạt chỉ số đã hứa, thì <strong>báo sớm kèm phương án</strong>: cắt bớt tính năng, lùi một phần, xin thêm người. Báo vào phút chót thì không ai kịp xoay xở.</p>
+    <p>Đề hay có phương án “cố làm thêm giờ, không nói với ai, hy vọng kịp”. Đó là phương án sai.</p>
+  </ArticleSection>
+
+  <ArticleSection id="bat-dong" number="5" title="Bất đồng kỹ thuật với đồng nghiệp">
+    <ul>
+      <li>Tranh luận về <strong>ý tưởng</strong>, không về <strong>người</strong>. Bác bỏ đề xuất vì “bạn mới vào nghề” là công kích cá nhân (bài D2).</li>
+      <li>Đưa dữ liệu ra so: chạy thử hai cách trên cùng bộ dữ liệu, hoặc làm A/B test (bài C3).</li>
+      <li>Thống nhất trước tiêu chí chọn: chính xác hơn, rẻ hơn hay nhanh hơn.</li>
+      <li>Đã quyết thì cùng làm, kể cả khi không phải ý của mình.</li>
+    </ul>
+    <p>Góp ý thẳng thắn nhưng tử tế, nói riêng trước khi nói trước đám đông.</p>
+  </ArticleSection>
+
+  <ArticleSection id="bao-mat" number="6" title="Giữ bí mật của công ty">
+    <p>Khi vào làm, bạn thường ký <strong>thỏa thuận bảo mật</strong> (NDA). Mã nguồn, dữ liệu, model và kế hoạch của công ty là tài sản của công ty.</p>
+    <DataTable
+      head={['Không làm', 'Làm thay vào đó']}
+      rows={[
+        ['Đưa code công ty lên GitHub cá nhân để làm portfolio', 'Mô tả dự án bằng lời, hoặc làm một dự án riêng tương tự bằng dữ liệu công khai'],
+        ['Dán code hoặc dữ liệu công ty vào AI công cộng chưa được duyệt', 'Dùng công cụ AI công ty đã duyệt'],
+        ['Mang dữ liệu khách sang công ty mới', 'Không mang gì theo'],
+        ['Kể chi tiết dự án chưa công bố với bạn bè', 'Chỉ nói những gì đã công khai'],
+      ]}
+      minWidth={560}
+    />
+    <p>Nhân viên tự dùng công cụ AI chưa được duyệt cho việc của công ty gọi là <strong>shadow AI</strong>. Cách xử lý đúng không phải cấm hết, mà là cung cấp công cụ an toàn và hướng dẫn rõ ràng.</p>
+  </ArticleSection>
+
+  <ArticleSection id="bi-yeu-cau-sai" number="7" title="Bị yêu cầu làm điều sai">
+    <p>Quản lý yêu cầu bạn viết công cụ thu thập dữ liệu cá nhân từ mạng xã hội khi chưa có sự đồng ý, để làm danh sách khách hàng. Cách trả lời:</p>
+    <ol>
+      <li>Từ chối lịch sự, nêu rõ rủi ro pháp lý và uy tín (bài D3).</li>
+      <li>Đề xuất cách hợp lệ đạt cùng mục tiêu: form đăng ký có đồng ý, dữ liệu mua từ nguồn hợp pháp, dữ liệu tổng hợp.</li>
+      <li>Nếu bị ép, báo lên bộ phận pháp chế hoặc cấp cao hơn theo quy trình.</li>
+    </ol>
+  </ArticleSection>
+
+  <ArticleSection id="mau-dap-an" number="8" title="Nhận ra đáp án đúng trong câu tình huống">
+    <DataTable
+      head={['Dấu hiệu đáp án sai', 'Dấu hiệu đáp án đúng']}
+      rows={[
+        ['Im lặng làm theo dù thấy rủi ro', 'Nói ra rủi ro kèm dữ kiện'],
+        ['Cãi tay đôi, nói trước đám đông, công kích người', 'Nói riêng, tôn trọng, tập trung vào vấn đề'],
+        ['Tự ý làm khác, không báo ai', 'Đề xuất phương án, cùng quyết, báo đúng kênh'],
+        ['Giấu lỗi, tự sửa lặng lẽ', 'Báo ngay, kèm cách khắc phục'],
+        ['Đổ lỗi cho người khác hoặc hoàn cảnh', 'Tìm nguyên nhân gốc, sửa quy trình'],
+        ['Mang tài sản công ty ra ngoài', 'Giữ bí mật, dùng công cụ được duyệt'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="D21" />
+    <Check id="D22" />
+    <Check id="D23" />
+    <Check id="D24" />
+    <Check id="D25" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài D4">
+    <ul>
+      <li>Góp ý cấp trên: hiểu mục tiêu, nêu rủi ro bằng dữ kiện, đưa phương án thay thế, đề nghị kiểm chứng, vẫn bất đồng thì báo đúng kênh.</li>
+      <li>Làm sai thì báo ngay, kèm cách khắc phục. Rà soát sau sự cố không đổ lỗi, hỏi “tại sao” năm lần để tìm nguyên nhân gốc.</li>
+      <li>Thấy rủi ro trễ hạn thì báo sớm, kèm phương án.</li>
+      <li>Bất đồng: tranh luận về ý tưởng, đưa dữ liệu ra so, đã quyết thì cùng làm.</li>
+      <li>Giữ bí mật công ty: không đưa code lên chỗ công khai, không dán vào AI chưa được duyệt.</li>
+      <li>Bị yêu cầu làm sai: từ chối lịch sự, đề xuất cách hợp lệ, báo lên nếu bị ép.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="11" title="Bài tập">
+    <Exercise title="Bài 1. Góp ý senior">
+      <p>Senior đề xuất “làm chatbot RAG nhưng bỏ phân quyền tài liệu và bỏ trích nguồn, vì người dùng nội bộ cả”. Viết câu trả lời theo năm bước.</p>
+    </Exercise>
+    <Exercise title="Bài 2. Tự nhận lỗi">
+      <p>Bạn phát hiện script bạn viết tuần trước đã tính sai doanh thu trong báo cáo gửi ban giám đốc. Viết tin nhắn báo cho trưởng nhóm (5 đến 7 dòng).</p>
+    </Exercise>
+    <Exercise title="Bài 3. Năm lần tại sao">
+      <p>Chatbot trả lời sai giá sản phẩm cho khách suốt một tuần. Hỏi “tại sao” năm lần để tìm nguyên nhân gốc (tự giả định câu trả lời hợp lý), rồi nêu hai việc sửa quy trình.</p>
+    </Exercise>
+    <Exercise title="Bài 4. Chọn đáp án">
+      <p>Một đồng nghiệp hay dán dữ liệu khách hàng vào ChatGPT bản miễn phí để viết email cho nhanh. Bạn nên làm gì trước tiên? Vì sao không nên báo ngay lên ban giám đốc, cũng không nên làm lơ?</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

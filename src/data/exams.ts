@@ -1,8 +1,13 @@
 // Đề luyện lấy từ github.com/hieubui2409/ai20k-exam-prep (file index.html, biến EXAMS).
-// 6 đề tổng hợp (60 câu, 90 phút) và 12 chuyên đề (30 câu, 45 phút).
+// ai20k.json: 6 đề tổng hợp (60 câu, 90 phút) và 12 chuyên đề (30 câu, 45 phút).
 // Đề ôn tập (on-tap.json): 3 đề 60 câu theo bài A, C, D, E1–E2, gồm câu chọn từ ngân hàng trên và câu tự soạn.
+// Đề sát cấu trúc thi (sat-de.json): 3 đề từ bộ mô phỏng ngày thi của hungbil.github.io/AI-TEST,
+// 2 đề ghép theo cùng cấu trúc từ bộ đề đó và github.com/LysLama/vinuni-ai-thuc-chien.
+// Đề nâng cao (nang-cao.json): 2 đề từ câu khó của LysLama. Lời giải chi tiết được soạn lại cho mọi câu.
 import raw from './de/ai20k.json';
 import review from './de/on-tap.json';
+import mock from './de/sat-de.json';
+import hard from './de/nang-cao.json';
 
 export type QType = 'mcq' | 'numeric' | 'output' | 'essay' | 'code';
 
@@ -36,7 +41,7 @@ export interface Exam {
   id: string;
   code: string;
   title: string;
-  kind: 'full' | 'topic' | 'review';
+  kind: 'full' | 'topic' | 'review' | 'mock' | 'hard';
   group?: 'toan' | 'code' | 'ai' | 'logic';
   duration_minutes: number;
   total_points: number;
@@ -47,7 +52,9 @@ export interface Exam {
 }
 
 export const reviewExams = review as unknown as Exam[];
-export const exams = [...reviewExams, ...(raw as unknown as Exam[])];
+export const mockExams = mock as unknown as Exam[];
+export const hardExams = hard as unknown as Exam[];
+export const exams = [...reviewExams, ...mockExams, ...hardExams, ...(raw as unknown as Exam[])];
 
 export const examSlug = (e: Exam) => e.id.toLowerCase();
 export const examHref = (e: Exam) => `/luyen-de/${examSlug(e)}`;
@@ -77,7 +84,7 @@ const REVIEW: Record<string, string> = {
   D: 'An toàn, đạo đức và lập luận',
   E: 'Machine Learning',
 };
-const NAMES = { full: MODULE, topic: PART, review: REVIEW };
+const NAMES = { full: MODULE, topic: PART, review: REVIEW, mock: MODULE, hard: MODULE };
 // Đề ôn tập bỏ phần B (lập trình) nên chỉ ghi tên phần, không ghi chữ cái
 export const sectionName = (e: Exam, m: string) =>
   e.kind === 'review' ? REVIEW[m] ?? '' : `Phần ${m} · ${NAMES[e.kind][m] ?? ''}`;

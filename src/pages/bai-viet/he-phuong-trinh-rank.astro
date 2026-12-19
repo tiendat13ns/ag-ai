@@ -1,0 +1,185 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+import Formula from '../../components/Formula.astro';
+import Matrix from '../../components/Matrix.astro';
+
+const line = 'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-border bg-card px-5 py-4';
+---
+<ArticleShell slug="he-phuong-trinh-rank">
+  <ArticleSection id="he-phuong-trinh" number="1" title="Hệ hai phương trình: cộng hoặc thế">
+    <p>Hệ phương trình là hai phương trình phải đúng cùng lúc. Đề thường cho thẳng hai phương trình hai ẩn, ví dụ:</p>
+    <Formula block text="x + y = 3     và     2x − y = 0" />
+    <p><strong>Cách cộng:</strong> thấy +y và −y triệt tiêu nhau, cộng hai phương trình:</p>
+    <Formula block text="3x = 3 → x = 1 → y = 3 − 1 = 2" />
+    <p><strong>Cách thế:</strong> từ phương trình 2 có y = 2x, thay vào phương trình 1: x + 2x = 3, ra x = 1, y = 2.</p>
+    <p><strong>Luôn kiểm tra lại</strong> bằng cách thay vào cả hai phương trình: 1 + 2 = 3 ✓, 2 × 1 − 2 = 0 ✓. Bước này giúp loại ngay phương án sai trong câu trắc nghiệm.</p>
+    <Callout tone="tip" title="Mẹo làm trắc nghiệm">
+      Không cần giải. Thay từng cặp (x, y) ở các phương án vào cả hai phương trình, cặp nào đúng cả hai thì chọn.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="ax-b" number="2" title="Viết hệ thành A · x = b">
+    <p>Hệ phương trình viết gọn được bằng ma trận ở bài A2. Ví dụ hệ x + y = 4 và 2x − y = 2:</p>
+    <div class={line}>
+      <Matrix rows={[[1, 1], [2, '−1']]} />
+      <span class="text-xl">·</span>
+      <Matrix rows={[['x'], ['y']]} />
+      <span class="text-xl">=</span>
+      <Matrix rows={[[4], [2]]} />
+    </div>
+    <p>Hàng 1 của A nhân với cột (x, y) cho ra x + y, đúng là vế trái của phương trình đầu. Giải bằng nghịch đảo: <strong>x = A⁻¹ · b</strong>.</p>
+    <ol>
+      <li>det A = 1 × (−1) − 1 × 2 = −3.</li>
+      <li>Đổi chỗ a và d, đổi dấu b và c, chia cho det:</li>
+    </ol>
+    <div class={line}>
+      <span class="font-semibold text-ink">A⁻¹ =</span>
+      <Formula text="{1/−3}" />
+      <Matrix rows={[['−1', '−1'], ['−2', 1]]} />
+    </div>
+    <ol start="3">
+      <li>Nhân với b: hàng 1 cho (−1) × 4 + (−1) × 2 = −6, hàng 2 cho (−2) × 4 + 1 × 2 = −6. Chia cho −3 được <strong>x = 2, y = 2</strong>.</li>
+      <li>Kiểm tra: 2 + 2 = 4 ✓, 2 × 2 − 2 = 2 ✓.</li>
+    </ol>
+    <p>Hệ hai ẩn thì cách cộng hoặc thế ở mục 1 nhanh hơn. Đề vẫn hay hỏi dạng ma trận để xem bạn có hiểu A · x = b không.</p>
+  </ArticleSection>
+
+  <ArticleSection id="det-bang-0" number="3" title="Khi det bằng 0: không có nghiệm duy nhất">
+    <p>Nếu det A = 0 thì A không có nghịch đảo, và hệ <strong>không có đúng một nghiệm</strong>. Có hai khả năng:</p>
+    <DataTable
+      head={['Hệ', 'Chuyện gì xảy ra', 'Số nghiệm']}
+      rows={[
+        ['x + 2y = 3 và 2x + 4y = 6', 'Phương trình 2 chỉ là phương trình 1 nhân 2, không cho thêm thông tin', 'Vô số'],
+        ['x + 2y = 3 và 2x + 4y = 7', 'Vế trái gấp đôi nhưng vế phải không gấp đôi, mâu thuẫn', 'Không có'],
+      ]}
+      minWidth={560}
+    />
+    <p>Cả hai hệ có cùng ma trận A = [[1, 2], [2, 4]], det = 1 × 4 − 2 × 2 = 0. Đề hỏi “A có nghịch đảo không?” thì chỉ cần tính det.</p>
+  </ArticleSection>
+
+  <ArticleSection id="rank" number="4" title="Rank: có mấy hàng thật sự khác nhau?">
+    <p><strong>Rank</strong> (hạng) của ma trận là số hàng <strong>không suy ra được</strong> từ các hàng còn lại. Hàng nào bằng một hàng khác nhân với một số, hoặc bằng tổng các hàng khác, thì không tính.</p>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="rounded-xl border border-border bg-card p-4 text-center">
+        <Matrix rows={[[1, 2], [3, 5]]} />
+        <p class="mt-3 text-sm">Hai hàng khác nhau hẳn<br /><strong class="text-ink">rank = 2</strong></p>
+      </div>
+      <div class="rounded-xl border border-border bg-card p-4 text-center">
+        <Matrix rows={[[1, 2], [3, 6]]} row={1} />
+        <p class="mt-3 text-sm">Hàng 2 = 3 × hàng 1<br /><strong class="text-ink">rank = 1</strong></p>
+      </div>
+      <div class="rounded-xl border border-border bg-card p-4 text-center">
+        <Matrix rows={[[0, 0], [0, 0]]} />
+        <p class="mt-3 text-sm">Toàn số 0<br /><strong class="text-ink">rank = 0</strong></p>
+      </div>
+    </div>
+    <p>Với ma trận vuông 2 × 2 có mẹo nhanh:</p>
+    <ul>
+      <li>det ≠ 0 thì rank = 2.</li>
+      <li>det = 0 nhưng còn ô khác 0 thì rank = 1.</li>
+    </ul>
+    <p>Ma trận 3 × 3: tìm xem có hàng nào là tổng hoặc bội của hàng khác không. Ví dụ hàng 3 = hàng 1 + hàng 2 thì chỉ còn 2 hàng thật sự khác nhau:</p>
+    <div class={line}>
+      <Matrix rows={[[1, 0, 2], [0, 1, 1], [1, 1, 3]]} row={2} />
+      <span>Hàng 3 = (1, 0, 2) + (0, 1, 1), nên <strong class="text-ink">rank = 2</strong>.</span>
+    </div>
+    <Callout title="Rank nói lên điều gì?">
+      Rank nhỏ hơn số hàng nghĩa là có thông tin bị lặp lại. Trong dữ liệu, hai cột lặp nhau kiểu “giá theo nghìn đồng” và “giá theo đồng” không cho model thêm thông tin gì.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="ma-tran-dac-biet" number="5" title="Mấy dạng ma trận hay gặp">
+    <DataTable
+      head={['Dạng', 'Cách làm', 'Ví dụ']}
+      rows={[
+        ['Nhân với ma trận đơn vị I', 'Không đổi gì: A · I = I · A = A', 'A = [[2, 1], [2, 3]] thì AI = A'],
+        ['Ma trận đường chéo nhân vector', 'Mỗi số trên đường chéo nhân với số cùng vị trí', 'diag(2, 3) · (2, 3) = (4, 9)'],
+        ['Chuyển vị của tổng', 'Cộng trước rồi chuyển vị, hoặc chuyển vị từng cái rồi cộng, kết quả như nhau', '(A + B)ᵀ = Aᵀ + Bᵀ'],
+        ['Tìm số chưa biết trong tích', 'Viết riêng ô được hỏi thành phương trình', 'xem ví dụ dưới'],
+      ]}
+      minWidth={620}
+    />
+    <p>Cho A = [[x, 2], [1, 3]] và B = [[2, 0], [1, 1]]. Biết ô hàng 1, cột 1 của AB bằng 8. Ô đó là hàng 1 của A nhân cột 1 của B:</p>
+    <Formula block text="x × 2 + 2 × 1 = 8 → 2x = 6 → x = 3" />
+  </ArticleSection>
+
+  <ArticleSection id="vector" number="6" title="Vector và cosine similarity">
+    <p><strong>Vector</strong> là một dãy số, ví dụ u = (1, −1, 2). Ở bài C2, mỗi đoạn tài liệu được đổi thành một vector gọi là embedding. Hai phép tính cần biết:</p>
+    <p><strong>Tích vô hướng:</strong> nhân từng cặp cùng vị trí rồi cộng.</p>
+    <Formula block text="(1, −1, 2) · (2, 1, 3) = 2 − 1 + 6 = 7" />
+    <p><strong>Độ dài:</strong> căn bậc hai của tổng bình phương. Ví dụ (3, 4) có độ dài √(9 + 16) = 5.</p>
+    <p><strong>Cosine similarity</strong> đo hai vector có <strong>cùng hướng</strong> không, bằng tích vô hướng chia cho tích hai độ dài:</p>
+    <DataTable
+      head={['Cosine', 'Hai vector', 'Với embedding nghĩa là']}
+      rows={[
+        ['1', 'Cùng hướng, ví dụ (1, 1) và (2, 2)', 'Rất giống nghĩa'],
+        ['0', 'Vuông góc, ví dụ (1, 0) và (0, 1)', 'Không liên quan'],
+        ['−1', 'Ngược hướng', 'Ngược nghĩa'],
+      ]}
+      minWidth={520}
+    />
+    <p>Ví dụ q = (2, 1, 0, 2) và d = (4, 0, 4, 2): tích vô hướng = 8 + 0 + 0 + 4 = 12; độ dài q = √9 = 3; độ dài d = √36 = 6.</p>
+    <Formula block text="cosine = {12/3 × 6} = {12/18} ≈ 0,667" />
+    <p>RAG dùng đúng phép tính này để tìm đoạn tài liệu gần nghĩa với câu hỏi nhất.</p>
+  </ArticleSection>
+
+  <ArticleSection id="lam-nhanh" number="7" title="Đề hỏi gì thì làm gì">
+    <DataTable
+      head={['Đề hỏi', 'Làm gì']}
+      rows={[
+        ['Nghiệm của hệ hai phương trình', 'Cộng hoặc thế; trắc nghiệm thì thay đáp án vào thử'],
+        ['Vector x thỏa Ax = b', 'Thay từng phương án vào, hoặc x = A⁻¹b'],
+        ['A có nghịch đảo không', 'Tính det: khác 0 thì có'],
+        ['Rank của ma trận 2 × 2', 'det ≠ 0 thì 2; det = 0 (còn số khác 0) thì 1'],
+        ['Rank của ma trận lớn hơn', 'Tìm hàng là bội hoặc tổng của hàng khác, bỏ đi rồi đếm'],
+        ['Cosine similarity', 'Tích vô hướng ÷ (độ dài × độ dài)'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="8" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="A32" />
+    <Check id="A33" />
+    <Check id="A34" />
+    <Check id="A35" />
+    <Check id="A36" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="9" title="Tóm tắt bài A4">
+    <ul>
+      <li>Hệ hai phương trình: cộng để triệt tiêu một ẩn, hoặc rút một ẩn rồi thế. Luôn thay lại để kiểm tra.</li>
+      <li>Hệ viết được thành A · x = b, giải bằng x = A⁻¹ · b.</li>
+      <li>det A = 0: không có nghịch đảo, hệ vô nghiệm hoặc vô số nghiệm.</li>
+      <li>Rank là số hàng không suy ra được từ hàng khác. Ma trận 2 × 2: det ≠ 0 thì rank 2, det = 0 thì rank 1 (trừ ma trận toàn số 0).</li>
+      <li>Tích vô hướng: nhân từng cặp rồi cộng. Cosine similarity đo hai vector có cùng hướng không, dùng để tìm tài liệu gần nghĩa trong RAG.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="10" title="Bài tập">
+    <Exercise title="Bài 1. Giải hệ">
+      <p>a) 2x + y = 7 và x − y = 2.</p>
+      <p>b) x + 3y = 5 và 2x + 6y = 10. Hệ này có bao nhiêu nghiệm? Vì sao?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Ax = b">
+      <p>Cho A = [[2, 1], [1, 1]] và b = (5, 3).</p>
+      <p>a) Tính det A và A⁻¹.</p>
+      <p>b) Tìm x = A⁻¹ b rồi thay lại để kiểm tra.</p>
+    </Exercise>
+    <Exercise title="Bài 3. Rank">
+      <p>Tìm rank của mỗi ma trận, giải thích bằng quan hệ giữa các hàng:</p>
+      <p>a) [[2, 4], [1, 2]] &nbsp; b) [[1, 2], [2, 3]] &nbsp; c) [[1, 1, 1], [2, 2, 2], [0, 1, 0]]</p>
+    </Exercise>
+    <Exercise title="Bài 4. Cosine similarity">
+      <p>Câu hỏi có vector q = (1, 2, 2). Hai đoạn tài liệu có d1 = (2, 4, 4) và d2 = (2, 0, −1).</p>
+      <p>a) Tính cosine của q với d1 và với d2.</p>
+      <p>b) RAG sẽ chọn đoạn nào? Vì sao?</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

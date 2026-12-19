@@ -1,0 +1,148 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+---
+<ArticleShell slug="du-lieu-ca-nhan-phan-quyen">
+  <ArticleSection id="du-lieu" number="1" title="Dữ liệu cá nhân và dữ liệu nhạy cảm">
+    <p>
+      <strong>Dữ liệu cá nhân</strong> là thông tin giúp nhận ra một người cụ thể: họ tên, số điện thoại, email, số căn cước, địa chỉ, số tài khoản. Bài D1 đã nói không dán những thứ này vào AI công cộng. Bài này đi tiếp: khi <strong>công ty bạn</strong> làm sản phẩm AI có dùng dữ liệu cá nhân, phải theo những nguyên tắc nào.
+    </p>
+    <p>Có một nhóm cần bảo vệ chặt hơn, gọi là <strong>dữ liệu nhạy cảm</strong>: lộ ra thì người đó dễ bị thiệt hại hoặc phân biệt đối xử.</p>
+    <DataTable
+      head={['Dữ liệu cơ bản', 'Dữ liệu nhạy cảm']}
+      rows={[
+        ['Họ tên, ngày sinh, giới tính', 'Sức khỏe, bệnh án'],
+        ['Số điện thoại, email', 'Sinh trắc học: khuôn mặt, vân tay, giọng nói'],
+        ['Địa chỉ liên lạc', 'Vị trí di chuyển của một người'],
+        ['Học vấn, nghề nghiệp', 'Tài khoản ngân hàng, lịch sử giao dịch, khoản vay'],
+        ['', 'Tôn giáo, quan điểm chính trị, đời sống riêng tư'],
+      ]}
+      minWidth={480}
+    />
+    <p>Việt Nam có <strong>Luật Bảo vệ dữ liệu cá nhân</strong>, hiệu lực từ 1/1/2026. Trước đó việc này chủ yếu theo Nghị định 13/2023, nên tài liệu cũ hay nhắc tên nghị định này. Đề không bắt nhớ số điều luật mà hỏi theo tình huống, nên chỉ cần nắm chắc các nguyên tắc ở mục 2.</p>
+  </ArticleSection>
+
+  <ArticleSection id="nguyen-tac" number="2" title="Bảy nguyên tắc, mỗi nguyên tắc một tình huống">
+    <DataTable
+      head={['Nguyên tắc', 'Nghĩa là', 'Tình huống trong đề']}
+      rows={[
+        ['**Đúng mục đích**', 'Thu để làm gì thì chỉ dùng cho việc đó', 'Dữ liệu thu để hỗ trợ kỹ thuật, muốn dùng cho quảng cáo → phải kiểm tra lại cơ sở, thông báo, xin đồng ý'],
+        ['**Tối thiểu**', 'Chỉ lấy phần thật sự cần', 'Ứng dụng đèn pin xin quyền đọc danh bạ → không cần thì không lấy'],
+        ['**Minh bạch và đồng ý**', 'Người dùng được biết và tự quyết; được **rút lại** sự đồng ý', 'Người dùng bấm “rút đồng ý” → phải ngừng xử lý dữ liệu đó'],
+        ['**Chính xác**', 'Dữ liệu sai thì sửa', 'Khách báo sai địa chỉ → cập nhật'],
+        ['**Lưu vừa đủ lâu**', 'Hết cần thì xóa', 'Hồ sơ ứng viên không trúng tuyển không giữ mãi'],
+        ['**Bảo mật**', 'Chống lộ, mất, sửa trái phép', 'Mã hóa, phân quyền, không để file khách hàng trên ổ chung'],
+        ['**Chịu trách nhiệm**', 'Công ty phải chứng minh được mình làm đúng', 'Có quy trình, có nhật ký, có người phụ trách'],
+      ]}
+      minWidth={680}
+    />
+    <Callout tone="warn" title="Bẫy">
+      “Đã ẩn tên cột rồi thì dùng thoải mái” là sai. Chỉ thay tên bằng mã mà vẫn tra ngược được thì vẫn là dữ liệu cá nhân (bút danh hóa, bài D1). Và đổi mục đích sử dụng vẫn phải kiểm tra lại cơ sở cho phép.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="quyen-toi-thieu" number="3" title="Quyền tối thiểu">
+    <p>
+      <strong>Quyền tối thiểu</strong> (least privilege): người, chương trình hay AI agent chỉ được cấp đúng quyền cần cho việc của mình, không hơn. Giống nhân viên lễ tân có thẻ vào sảnh, không có thẻ vào kho tiền.
+    </p>
+    <p>Ví dụ trong đề: một trợ lý AI chỉ cần <strong>kiểm tra trạng thái hồ sơ</strong> nhưng được cấp quyền <strong>đọc toàn bộ hệ thống ngân hàng</strong>. Nếu trợ lý bị lừa (prompt injection) hoặc có lỗi, thiệt hại sẽ lan ra cả hệ thống. Cách đúng: chỉ cho trợ lý quyền đọc trường “trạng thái” của hồ sơ người đang hỏi.</p>
+  </ArticleSection>
+
+  <ArticleSection id="phan-quyen" number="4" title="Phân quyền giữa các nhóm">
+    <p>Dữ liệu của nhóm A không được cho nhóm B xem. Cách bảo vệ đúng có ba điểm:</p>
+    <ol>
+      <li><strong>Kiểm tra người dùng là ai</strong> (đăng nhập) và thuộc nhóm nào.</li>
+      <li><strong>Lọc ở phía máy chủ</strong>, trước khi lấy dữ liệu: người nhóm B hỏi thì hệ thống chỉ tìm trong dữ liệu nhóm B.</li>
+      <li><strong>Kiểm thử</strong> bằng cách cố tình dùng tài khoản nhóm B hỏi dữ liệu nhóm A.</li>
+    </ol>
+    <DataTable
+      head={['Cách làm', 'Đúng hay sai', 'Vì sao']}
+      rows={[
+        ['Dặn trong prompt: “không tiết lộ dữ liệu nhóm A”', 'Sai', 'Dữ liệu đã nằm trong prompt, có thể bị lừa nói ra'],
+        ['Ẩn nút trên giao diện, máy chủ vẫn trả dữ liệu', 'Sai', 'Người rành kỹ thuật vẫn gọi thẳng được'],
+        ['Lọc theo quyền ở máy chủ trước khi tìm dữ liệu', '**Đúng**', 'Dữ liệu không được phép không bao giờ đi ra'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="du-lieu-gia" number="5" title="Làm demo và thử nghiệm: dùng dữ liệu giả">
+    <p>Nhóm muốn demo chatbot FAQ cho sếp, định dùng bản sao đầy đủ dữ liệu khách thật gồm tên và số tài khoản. Cách đúng:</p>
+    <ul>
+      <li>Dùng <strong>dữ liệu tổng hợp</strong> (tự tạo, giống thật nhưng không phải người thật), hoặc dữ liệu đã <strong>khử danh tính</strong>.</li>
+      <li>Chỉ giữ những trường demo thật sự cần. FAQ không cần số tài khoản.</li>
+      <li>Không đưa dữ liệu lên kho code công khai hay dịch vụ bên ngoài chưa được duyệt.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="audit-log" number="6" title="Audit log: ghi gì và không ghi gì">
+    <p><strong>Audit log</strong> là nhật ký ghi lại ai đã truy cập dữ liệu gì, để khi có chuyện thì truy được. Nhật ký cũng phải an toàn, không biến thành kho dữ liệu nhạy cảm thứ hai.</p>
+    <DataTable
+      head={['Nên ghi', 'Không ghi']}
+      rows={[
+        ['Ai hoặc dịch vụ nào truy cập', 'Mật khẩu, API key, token'],
+        ['Thời điểm', 'Toàn bộ hồ sơ gốc của khách'],
+        ['Truy cập phạm vi nào, làm hành động gì', 'Số thẻ, số căn cước đầy đủ (che bớt nếu cần)'],
+        ['Kết quả: thành công hay bị từ chối', ''],
+        ['Mã lượt (trace ID) để lần theo', ''],
+      ]}
+      minWidth={480}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="su-co" number="7" title="Khi dữ liệu bị lộ">
+    <p>Phát hiện chatbot trả nhầm dữ liệu nhạy cảm cho người không có quyền. Việc <strong>đầu tiên</strong> là <strong>chặn thiệt hại</strong>: tắt tính năng đó hoặc chặn đường rò rỉ, rồi báo ngay cho người phụ trách theo quy trình. Sau đó mới tìm phạm vi, thông báo cho người bị ảnh hưởng và cơ quan có thẩm quyền theo quy định, rồi sửa tận gốc (bài D1).</p>
+    <p>Không giấu, không chờ xem có ai phát hiện không, không xóa log.</p>
+  </ArticleSection>
+
+  <ArticleSection id="quyet-dinh-lon" number="8" title="AI trong ngân hàng và những quyết định lớn">
+    <p>Đề hay đặt tình huống ở ngân hàng: duyệt vay, khóa tài khoản, đánh dấu hồ sơ rủi ro. Bốn ý luôn đúng:</p>
+    <ul>
+      <li><strong>Người duyệt:</strong> model đánh dấu hồ sơ rủi ro cao và đề xuất hành động lớn thì một người có thẩm quyền xem lại trước khi làm.</li>
+      <li><strong>Không chắc thì chuyển:</strong> câu trả lời có thể ảnh hưởng quyết định pháp lý hay tài chính mà AI không chắc thì chuyển cho người, không đoán.</li>
+      <li><strong>Có nguồn:</strong> trả lời về quy định thì kèm tên văn bản để người dùng kiểm chứng.</li>
+      <li><strong>Kiểm tra công bằng:</strong> chấm kết quả của model <strong>riêng theo từng nhóm người dùng</strong> (vùng miền, giới tính, độ tuổi) để xem có nhóm nào bị đối xử kém hơn không, như quy tắc 4/5 ở bài D1.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="D16" />
+    <Check id="D17" />
+    <Check id="D18" />
+    <Check id="D19" />
+    <Check id="D20" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài D3">
+    <ul>
+      <li>Dữ liệu nhạy cảm (sức khỏe, sinh trắc học, vị trí, tài chính…) cần bảo vệ chặt hơn.</li>
+      <li>Bảy nguyên tắc: đúng mục đích, tối thiểu, minh bạch và đồng ý, chính xác, lưu vừa đủ lâu, bảo mật, chịu trách nhiệm.</li>
+      <li>Quyền tối thiểu: chỉ cấp đúng quyền cần cho việc.</li>
+      <li>Phân quyền nhóm: lọc ở máy chủ trước khi lấy dữ liệu; dặn trong prompt là không đủ.</li>
+      <li>Demo và thử nghiệm dùng dữ liệu giả hoặc đã khử danh tính.</li>
+      <li>Audit log ghi ai, khi nào, làm gì, kết quả; không ghi mật khẩu hay hồ sơ gốc.</li>
+      <li>Quyết định lớn cần người duyệt; trả lời có nguồn; kiểm tra công bằng theo từng nhóm.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="11" title="Bài tập">
+    <Exercise title="Bài 1. Nguyên tắc nào?">
+      <p>Mỗi tình huống vi phạm nguyên tắc nào? Nên sửa thế nào?</p>
+      <p>a) Form đăng ký nhận bản tin bắt nhập số căn cước. &nbsp; b) Dữ liệu khám bệnh được bán cho công ty bảo hiểm. &nbsp; c) Giữ hồ sơ ứng viên trượt từ năm 2015. &nbsp; d) Người dùng đã rút đồng ý nhưng vẫn nhận tin quảng cáo.</p>
+    </Exercise>
+    <Exercise title="Bài 2. Trợ lý ngân hàng">
+      <p>Thiết kế quyền cho một trợ lý AI trả lời “hồ sơ vay của tôi đang ở bước nào?”. Trợ lý được đọc gì, không được đọc gì? Ghi gì vào audit log?</p>
+    </Exercise>
+    <Exercise title="Bài 3. Hai phòng ban">
+      <p>Phòng nhân sự và phòng kinh doanh dùng chung một chatbot nội bộ. Nhân viên kinh doanh không được xem bảng lương. Mô tả cách chặn và ba trường hợp kiểm thử.</p>
+    </Exercise>
+    <Exercise title="Bài 4. Sự cố">
+      <p>Sáng thứ hai bạn phát hiện chatbot đã trả lời một khách bằng thông tin đơn hàng của khách khác. Liệt kê năm việc theo đúng thứ tự.</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

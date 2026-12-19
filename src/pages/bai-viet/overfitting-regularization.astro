@@ -1,0 +1,205 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+
+// Cùng một bộ điểm, ba model. Mỗi khung rộng 150, cao 130.
+const noise = [0.6, -0.5, 0.4, -0.6, 0.5, -0.4, 0.6, -0.5];
+const pts = noise.map((e, i) => {
+  const x = i + 1;
+  return [x, 6 - 0.35 * (x - 4.5) ** 2 + e];
+});
+const sx = (x: number) => 14 + (x - 0.5) * 16.5;
+const sy = (y: number) => 112 - y * 14;
+const smooth = Array.from({ length: 41 }, (_, i) => 0.7 + (i * 7.6) / 40)
+  .map((x, i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(6 - 0.35 * (x - 4.5) ** 2).toFixed(1)}`)
+  .join('');
+const zigzag = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join('');
+const avg = pts.reduce((s, [, y]) => s + y, 0) / pts.length;
+const panels = [
+  { title: 'Underfitting', sub: 'Quá đơn giản', path: `M${sx(0.7)} ${sy(avg)}L${sx(8.3)} ${sy(avg)}` },
+  { title: 'Vừa đủ', sub: 'Bắt được xu hướng', path: smooth },
+  { title: 'Overfitting', sub: 'Học vẹt từng điểm', path: zigzag },
+];
+
+// Đường loss theo epoch: train giảm mãi, validation giảm rồi tăng lại. Epoch tốt nhất (best) tính từ chính số liệu.
+const ex = (e: number) => 40 + e * 12;
+const ly = (l: number) => 170 - l * 140;
+const trainLoss = Array.from({ length: 21 }, (_, e) => 0.12 + 0.75 * Math.exp(-e / 5));
+const valLoss = Array.from({ length: 21 }, (_, e) => 0.3 + 0.6 * Math.exp(-e / 4.5) + 0.0016 * Math.max(0, e - 6) ** 2);
+const toPath = (arr: number[]) => arr.map((l, e) => `${e ? 'L' : 'M'}${ex(e).toFixed(1)} ${ly(l).toFixed(1)}`).join('');
+const best = valLoss.indexOf(Math.min(...valLoss));
+---
+<ArticleShell slug="overfitting-regularization">
+  <ArticleSection id="hoc-vet" number="1" title="Học vẹt và học hiểu">
+    <p>
+      Hai bạn cùng ôn 100 câu trong đề cương. Bạn thứ nhất <strong>học thuộc lòng</strong> cả đáp án lẫn lỗi chính tả trong đề cương. Bạn thứ hai <strong>hiểu cách làm</strong>. Thi đúng 100 câu đó thì cả hai cùng điểm cao. Thi câu mới thì chỉ bạn thứ hai làm được.
+    </p>
+    <p>Model cũng vậy. Mục tiêu không phải đúng trên train set, mà là <strong>đúng trên dữ liệu mới</strong>. Khả năng này gọi là <strong>generalization</strong>.</p>
+  </ArticleSection>
+
+  <ArticleSection id="ba-muc" number="2" title="Ba mức: quá đơn giản, vừa đủ, học vẹt">
+    <figure class="space-y-3">
+      <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+        <svg class="fit-plot mx-auto block" viewBox="0 0 480 160" style="min-width:460px;max-width:720px" role="img" aria-label="Ba khung cùng một bộ điểm hình vòm. Khung trái: một đường thẳng nằm ngang, bỏ qua hình vòm. Khung giữa: đường cong mượt đi theo hình vòm. Khung phải: đường gấp khúc đi qua đúng từng điểm.">
+          {panels.map((p, k) => (
+            <g transform={`translate(${k * 160} 0)`}>
+              <rect class="frame" x="2" y="2" width="150" height="126" rx="8" />
+              <path class="model" d={p.path} />
+              {pts.map(([x, y]) => <circle class="dot" cx={sx(x)} cy={sy(y)} r="3.8" />)}
+              <text class="strong" x="77" y="146" text-anchor="middle">{p.title}</text>
+              <text x="77" y="159" text-anchor="middle">{p.sub}</text>
+            </g>
+          ))}
+        </svg>
+      </div>
+      <figcaption class="text-center text-sm text-muted-foreground">Cùng một bộ điểm, ba model khác nhau. Số liệu minh họa.</figcaption>
+    </figure>
+    <DataTable
+      head={['', 'Underfitting', 'Vừa đủ', 'Overfitting']}
+      rows={[
+        ['Model', 'Quá đơn giản, bỏ qua quy luật', 'Bắt được xu hướng chính', 'Quá phức tạp, học cả nhiễu'],
+        ['Điểm trên train', 'Thấp', 'Cao', '**Rất cao**'],
+        ['Điểm trên validation', 'Thấp', 'Cao, gần bằng train', '**Thấp hơn train nhiều**'],
+        ['Giống như', 'Chưa học bài', 'Học hiểu', 'Học vẹt'],
+      ]}
+      minWidth={600}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="chan-doan" number="3" title="Chẩn đoán bằng hai con số: train và validation">
+    <p>Nhớ bài E1: validation là “đề thi thử” mà model chưa được học. So điểm train với điểm validation là biết model đang ở mức nào:</p>
+    <DataTable
+      head={['Train', 'Validation', 'Kết luận']}
+      rows={[
+        ['60%', '58%', 'Cả hai đều thấp → **underfitting**'],
+        ['92%', '90%', 'Cả hai cao, gần nhau → **ổn**'],
+        ['97%', '70%', 'Train cao, validation thấp hơn nhiều → **overfitting**'],
+      ]}
+      minWidth={460}
+    />
+    <Callout tone="warn" title="Đừng nhầm với data leakage">
+      Overfitting lộ ra ngay trên <strong>validation</strong>: validation thấp hơn train. Data leakage (bài E1) thì ngược lại: validation và test đều <strong>rất cao</strong>, nhưng chạy thật lại kém, vì model đã “nhìn trộm” thông tin.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="chua" number="4" title="Chữa thế nào?">
+    <DataTable
+      head={['Bị', 'Thử', 'Vì sao']}
+      rows={[
+        ['Underfitting', 'Dùng model mạnh hơn', 'Đường thẳng không vẽ được hình vòm'],
+        ['', 'Thêm feature có ích', 'Cho model thêm thông tin để đoán'],
+        ['', 'Train lâu hơn, giảm regularization', 'Model chưa học đủ'],
+        ['Overfitting', '**Thêm dữ liệu**', 'Nhiều ví dụ thì khó học vẹt hơn'],
+        ['', 'Dùng model đơn giản hơn, bớt feature thừa', 'Bớt chỗ để ghi nhớ nhiễu'],
+        ['', '**Regularization**', 'Phạt model khi weight quá lớn (mục 5)'],
+        ['', '**Early stopping**', 'Dừng train đúng lúc (mục 6)'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="regularization" number="5" title="Regularization: phạt khi model quá phức tạp">
+    <p>
+      Model học vẹt thường có <strong>weight rất lớn</strong> để uốn theo từng điểm. <strong>Regularization</strong> thêm vào loss một khoản phạt: weight càng lớn thì loss càng cao. Model phải tự cân nhắc: chỉ dùng weight lớn khi thật sự giúp đoán đúng hơn nhiều.
+    </p>
+    <p>Giống công ty khoán chi phí: muốn chi nhiều thì phải chứng minh đáng tiền.</p>
+    <DataTable
+      head={['Loại', 'Làm gì với weight', 'Hệ quả']}
+      rows={[
+        ['L1 (Lasso)', 'Đẩy weight của feature ít có ích **về đúng 0**', 'Tự bỏ bớt feature, model gọn hơn'],
+        ['L2 (Ridge)', 'Kéo mọi weight **nhỏ lại**, ít khi bằng 0', 'Đường đoán mượt hơn, bớt uốn éo'],
+      ]}
+      minWidth={520}
+    />
+    <p>Mức phạt do người chọn. <strong>Phạt quá nặng</strong> thì model sợ dùng weight, thành ra quá đơn giản, tức là <strong>underfitting</strong>. Phải thử vài mức rồi chọn mức cho điểm validation tốt nhất.</p>
+  </ArticleSection>
+
+  <ArticleSection id="early-stopping" number="6" title="Early stopping: dừng đúng lúc">
+    <p>Train càng nhiều epoch (bài E3) thì loss trên train càng giảm. Nhưng loss trên validation chỉ giảm tới một lúc rồi <strong>tăng lại</strong>: đó là lúc model bắt đầu học vẹt.</p>
+    <figure class="space-y-3">
+      <div class="mx-auto max-w-xl rounded-xl border border-border bg-card p-4">
+        <svg class="fit-plot" viewBox="0 0 320 200" role="img" aria-label={`Hai đường loss theo epoch. Loss train giảm dần đều. Loss validation giảm tới epoch ${best} rồi tăng lại. Vạch dọc đánh dấu epoch ${best} là lúc nên dừng.`}>
+          <path class="axis" d="M40 10V170H300" />
+          <line class="stop" x1={ex(best)} y1="14" x2={ex(best)} y2="170" />
+          <path class="train" d={toPath(trainLoss)} />
+          <path class="val" d={toPath(valLoss)} />
+          <text class="strong" x={ex(best) + 5} y="24">Dừng ở đây</text>
+          <text x="296" y={ly(trainLoss[20]) + 15} text-anchor="end">train</text>
+          <text x="296" y={ly(valLoss[20]) - 7} text-anchor="end">validation</text>
+          <text x="170" y="190" text-anchor="middle">Epoch</text>
+          <text x="-90" y="26" text-anchor="middle" transform="rotate(-90)">Loss</text>
+        </svg>
+      </div>
+      <figcaption class="text-center text-sm text-muted-foreground">Số liệu minh họa.</figcaption>
+    </figure>
+    <p><strong>Early stopping</strong>: theo dõi loss validation sau mỗi epoch, thấy nó không giảm nữa thì dừng, và giữ lại model ở epoch tốt nhất.</p>
+  </ArticleSection>
+
+  <ArticleSection id="bias-variance" number="7" title="Hai chữ đề hay dùng: bias và variance">
+    <DataTable
+      head={['', 'Nghĩa', 'Ứng với']}
+      rows={[
+        ['**Bias cao**', 'Model có định kiến quá đơn giản, sai đều trên mọi dữ liệu', 'Underfitting'],
+        ['**Variance cao**', 'Model quá nhạy: đổi một ít dữ liệu train là đổi hẳn kết quả', 'Overfitting'],
+        ['Bias thấp, variance thấp', 'Đúng trên cả train lẫn dữ liệu mới', 'Model tốt'],
+      ]}
+      minWidth={540}
+    />
+    <p>Chữ “bias” ở đây khác với bias (b) trong y = wx + b ở bài E2, và khác với thiên vị ở bài D1. Đề sẽ nói rõ theo ngữ cảnh.</p>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="8" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="E26" />
+    <Check id="E27" />
+    <Check id="E28" />
+    <Check id="E29" />
+    <Check id="E30" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="9" title="Tóm tắt bài E6">
+    <ul>
+      <li>Mục tiêu của model là đúng trên dữ liệu mới (generalization), không phải đúng trên train.</li>
+      <li>Underfitting: train và validation đều thấp. Overfitting: train cao, validation thấp hơn nhiều.</li>
+      <li>Chữa overfitting: thêm dữ liệu, model đơn giản hơn, bớt feature thừa, regularization, early stopping.</li>
+      <li>Regularization phạt weight lớn. L1 đẩy weight về 0, L2 kéo weight nhỏ lại. Phạt quá nặng thì underfitting.</li>
+      <li>Early stopping: dừng khi loss validation không giảm nữa.</li>
+      <li>Bias cao ứng với underfitting, variance cao ứng với overfitting.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="10" title="Bài tập">
+    <Exercise title="Bài 1. Chẩn đoán">
+      <p>Ba model có điểm (train, validation) lần lượt là: (99%, 72%), (65%, 63%), (88%, 86%). Model nào underfit, overfit, ổn? Mỗi model nên làm gì tiếp?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Đọc đường loss">
+      <p>Loss validation qua các epoch: 0,90 → 0,60 → 0,45 → 0,41 → 0,43 → 0,50 → 0,58. Nên dừng ở epoch nào? Chuyện gì xảy ra sau đó?</p>
+    </Exercise>
+    <Exercise title="Bài 3. Overfit hay leakage?">
+      <p>Một model đoán khách sắp hủy đơn đạt 99% trên cả validation lẫn test, nhưng chạy thật chỉ đúng 60%. Đây là overfitting hay data leakage? Giải thích.</p>
+    </Exercise>
+    <Exercise title="Bài 4. Mức phạt">
+      <p>Thử regularization với ba mức phạt: nhẹ, vừa, rất nặng. Điểm validation lần lượt là 75%, 86%, 62%. Chọn mức nào? Vì sao mức rất nặng lại tệ?</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>
+
+<style>
+  .fit-plot { display: block; width: 100%; height: auto; }
+  .fit-plot .frame { fill: none; stroke: var(--border); }
+  .fit-plot .dot { fill: #2563eb; stroke: var(--card); stroke-width: 1.2; }
+  :global(.dark) .fit-plot .dot { fill: #3b82f6; }
+  .fit-plot .model { fill: none; stroke: var(--primary); stroke-width: 2.2; stroke-linejoin: round; }
+  .fit-plot .axis { fill: none; stroke: var(--muted-foreground); stroke-opacity: 0.45; }
+  .fit-plot .train { fill: none; stroke: #2563eb; stroke-width: 2.2; }
+  .fit-plot .val { fill: none; stroke: #db2777; stroke-width: 2.2; stroke-dasharray: 6 4; }
+  :global(.dark) .fit-plot .train { stroke: #3b82f6; }
+  :global(.dark) .fit-plot .val { stroke: #ec4899; }
+  .fit-plot .stop { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .fit-plot text { fill: var(--muted-foreground); font-size: 11.5px; }
+  .fit-plot text.strong { fill: var(--ink); font-weight: 600; }
+</style>

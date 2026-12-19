@@ -1,0 +1,182 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+import Formula from '../../components/Formula.astro';
+
+// Hình SVM: đường chia đi qua (90, 200) và (250, 20); hai đường biên song song cách 26 đơn vị.
+const nx = 0.7474, ny = 0.6644, d = 26;
+const shift = (k: number) => ({ x1: 90 + k * d * nx, y1: 200 + k * d * ny, x2: 250 + k * d * nx, y2: 20 + k * d * ny });
+const mid = shift(0), lo = shift(-1), hi = shift(1);
+const classA = [[60, 120], [40, 170], [100, 90], [70, 60], [45, 95]];
+const classB = [[220, 150], [260, 110], [200, 190], [280, 170], [265, 60]];
+const supA = [[115, 130], [150, 95]];
+const supB = [[170, 150], [210, 105]];
+const tri = (x: number, y: number) => `${x},${y - 6.5} ${x + 6},${y + 4.5} ${x - 6},${y + 4.5}`;
+
+const kmeans = [
+  ['Bắt đầu', 'Chọn bừa 2 tâm: 1 và 2', ''],
+  ['Lượt 1', 'Nhóm của tâm 1: {1}. Nhóm của tâm 2: {2, 3, 10, 11, 12}', 'Tâm mới: 1 và (2 + 3 + 10 + 11 + 12) ÷ 5 = 7,6'],
+  ['Lượt 2', 'Số 2 và 3 gần 1 hơn 7,6. Nhóm: {1, 2, 3} và {10, 11, 12}', 'Tâm mới: 2 và 11'],
+  ['Lượt 3', 'Không điểm nào đổi nhóm', '**Dừng**'],
+];
+---
+<ArticleShell slug="classification-clustering">
+  <ArticleSection id="nhac-lai" number="1" title="Nhắc lại: đoán loại và gom nhóm">
+    <p>Bài E1 đã chia hai việc:</p>
+    <DataTable
+      head={['', 'Classification', 'Clustering']}
+      rows={[
+        ['Kiểu học', 'Supervised: có label', 'Unsupervised: không có label'],
+        ['Máy làm gì', 'Đoán một mẫu mới thuộc **loại có sẵn** nào', 'Tự **gom** những mẫu giống nhau thành nhóm'],
+        ['Ví dụ', 'Email rác hay không; ticket khẩn cấp hay thường', 'Chia khách hàng thành vài nhóm thói quen'],
+      ]}
+      minWidth={540}
+    />
+    <p>Bài này giới thiệu bốn cách làm classification hay gặp, tập trung vào <strong>SVM</strong> vì đề có hỏi, rồi đến một cách làm clustering là <strong>K-means</strong>. Chỉ cần hiểu ý tưởng, không cần tính toán phức tạp.</p>
+  </ArticleSection>
+
+  <ArticleSection id="ranh-gioi" number="2" title="Classification là vẽ ranh giới">
+    <p>Mỗi mẫu là một điểm trên hình, vị trí theo các feature. Model classification đi tìm một <strong>ranh giới</strong> (decision boundary): bên này là loại 1, bên kia là loại 2. Có mẫu mới, xem nó rơi vào bên nào.</p>
+    <p>Chỉ hai loại gọi là <strong>binary classification</strong>, ví dụ rác/không rác. Nhiều loại hơn gọi là multi-class, ví dụ phân loại câu hỏi theo 5 chủ đề.</p>
+    <p>Nhiều model không chỉ nói “loại 1” mà cho ra <strong>xác suất</strong>, ví dụ “82% là thư rác”. Sau đó so với một <strong>ngưỡng</strong> (threshold), thường là 0,5: từ 0,5 trở lên thì là rác. Bài E5 sẽ cho thấy đổi ngưỡng thì kết quả đổi thế nào.</p>
+  </ArticleSection>
+
+  <ArticleSection id="ba-cach" number="3" title="Ba cách làm classification đơn giản">
+    <p><strong>Logistic Regression.</strong> Tính một con số giống bài E2 (nhân feature với weight, cộng bias), rồi ép con số đó vào khoảng từ 0 đến 1 để thành xác suất. Từ 0,5 trở lên là loại 1. Tên có chữ “Regression” nhưng dùng để <strong>phân loại</strong>, đề hay bẫy chỗ này.</p>
+    <p><strong>KNN (K-Nearest Neighbors).</strong> Không học gì trước. Có mẫu mới thì tìm <strong>k mẫu cũ gần nó nhất</strong> rồi bỏ phiếu. Ví dụ k = 3, có 2 hàng xóm nghỉ học và 1 học tiếp, thì đoán là nghỉ học. Giống “nhìn bạn biết người”.</p>
+    <p><strong>Decision Tree.</strong> Một chuỗi câu hỏi có/không, giống trò hỏi đáp:</p>
+    <div class="rounded-xl border border-border bg-card px-5 py-4 text-[0.9375rem] leading-7">
+      <p class="font-semibold text-ink">Vắng quá 5 buổi?</p>
+      <ul class="ml-5 list-disc">
+        <li>Không → <strong class="text-ink">Học tiếp</strong></li>
+        <li>Có → <span class="font-semibold text-ink">Điểm trung bình dưới 5?</span>
+          <ul class="ml-5 list-disc">
+            <li>Có → <strong class="text-ink">Nghỉ học</strong></li>
+            <li>Không → <strong class="text-ink">Học tiếp</strong></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <p>Ưu điểm lớn của cây là <strong>dễ giải thích</strong>: đọc từng câu hỏi là biết vì sao model quyết định như vậy.</p>
+  </ArticleSection>
+
+  <ArticleSection id="svm" number="4" title="SVM: chia sao cho khoảng trống rộng nhất">
+    <p>Có rất nhiều đường thẳng chia đúng hai loại. <strong>SVM</strong> (Support Vector Machine) chọn đường để lại <strong>khoảng trống rộng nhất</strong> giữa hai bên. Khoảng trống đó gọi là <strong>margin</strong>.</p>
+    <figure class="space-y-3">
+      <div class="mx-auto max-w-xl rounded-xl border border-border bg-card p-4">
+        <svg class="svm-plot" viewBox="0 0 320 220" role="img" aria-label="Hai nhóm điểm: hình tròn ở bên trái, hình tam giác ở bên phải. Một đường liền chia hai nhóm, hai đường nét đứt song song hai bên tạo thành margin. Bốn điểm nằm sát đường nét đứt được khoanh tròn: đó là support vectors.">
+          <defs><clipPath id="svm-clip"><rect x="0" y="0" width="320" height="220" /></clipPath></defs>
+          <g clip-path="url(#svm-clip)">
+            <polygon class="band" points={`${lo.x1},${lo.y1} ${lo.x2},${lo.y2} ${hi.x2},${hi.y2} ${hi.x1},${hi.y1}`} />
+            <line class="edge" x1={lo.x1} y1={lo.y1} x2={lo.x2} y2={lo.y2} />
+            <line class="edge" x1={hi.x1} y1={hi.y1} x2={hi.x2} y2={hi.y2} />
+            <line class="boundary" x1={mid.x1} y1={mid.y1} x2={mid.x2} y2={mid.y2} />
+          </g>
+          {classA.map(([x, y]) => <circle class="dot-a" cx={x} cy={y} r="5.5" />)}
+          {supA.map(([x, y]) => <g><circle class="ring" cx={x} cy={y} r="10" /><circle class="dot-a" cx={x} cy={y} r="5.5" /></g>)}
+          {classB.map(([x, y]) => <polygon class="dot-b" points={tri(x, y)} />)}
+          {supB.map(([x, y]) => <g><circle class="ring" cx={x} cy={y} r="10" /><polygon class="dot-b" points={tri(x, y)} /></g>)}
+        </svg>
+      </div>
+      <figcaption class="text-center text-sm text-muted-foreground">Đường liền là ranh giới. Vùng tô màu giữa hai đường nét đứt là margin. Các điểm được khoanh tròn là support vectors. Số liệu minh họa.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Margin rộng</strong> thì an toàn hơn: một mẫu mới hơi lệch một chút vẫn được xếp đúng.</li>
+      <li><strong>Support vectors</strong> là những điểm <strong>nằm sát ranh giới nhất</strong>, chạm vào hai đường nét đứt. Chỉ chúng quyết định vị trí đường chia. Xóa một điểm ở xa thì đường chia không đổi; dời một support vector thì đường chia đổi.</li>
+    </ul>
+    <p class="font-semibold text-ink">Hàm quyết định</p>
+    <p>SVM tuyến tính tính một con số cho mỗi mẫu rồi xem dấu. Ví dụ đề cho:</p>
+    <Formula block text="f(x) = x_{1} − x_{2} + 1;   f ≥ 0 → lớp dương,   f < 0 → lớp âm" />
+    <DataTable
+      head={['Mẫu', 'Tính f', 'Kết luận']}
+      rows={[
+        ['(2, 2)', '2 − 2 + 1 = 1', '1 ≥ 0 → **lớp dương**'],
+        ['(1, 3)', '1 − 3 + 1 = −1', '−1 < 0 → **lớp âm**'],
+        ['(3, 4)', '3 − 4 + 1 = 0', 'Nằm đúng trên ranh giới, theo đề thì xếp lớp dương'],
+      ]}
+      minWidth={440}
+    />
+    <Callout title="Khi hai loại không chia được bằng đường thẳng">
+      SVM có một mẹo gọi là <strong>kernel</strong>: nhìn dữ liệu theo một cách khác để chia được bằng đường cong. Chỉ cần biết tên này.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="kmeans" number="5" title="K-means: gom nhóm quanh tâm">
+    <p>K-means chia dữ liệu thành <strong>k nhóm</strong>, k do người chọn. Mỗi nhóm có một <strong>tâm</strong>. Lặp lại hai bước:</p>
+    <ol>
+      <li>Mỗi điểm về nhóm của <strong>tâm gần nhất</strong>.</li>
+      <li>Dời mỗi tâm về <strong>giữa nhóm</strong> của nó (lấy trung bình).</li>
+    </ol>
+    <p>Dừng khi không điểm nào đổi nhóm nữa. Ví dụ chia 6 số 1, 2, 3, 10, 11, 12 thành 2 nhóm:</p>
+    <DataTable head={['Lượt', 'Gán điểm', 'Dời tâm']} rows={kmeans} minWidth={560} />
+    <p>Máy chỉ ra “nhóm 1, nhóm 2”. Đặt tên như “khách mua ít” hay “khách mua nhiều” là việc của người, như đã nói ở bài E1.</p>
+  </ArticleSection>
+
+  <ArticleSection id="chon" number="6" title="Đề hỏi gì thì chọn gì">
+    <DataTable
+      head={['Tình huống', 'Chọn']}
+      rows={[
+        ['Có label là loại, cần đoán loại', 'Classification'],
+        ['Không có label, muốn chia nhóm', 'Clustering, ví dụ K-means'],
+        ['Cần giải thích từng quyết định cho người không rành kỹ thuật', 'Decision Tree hoặc Logistic Regression'],
+        ['Hỏi “điểm nào quyết định vị trí ranh giới của SVM”', 'Support vectors'],
+        ['Hai ranh giới đều chia đúng, SVM chọn cái nào', 'Cái có margin rộng hơn'],
+        ['Label là con số (giá, doanh thu)', 'Không phải classification: dùng regression (bài E2)'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="7" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="E16" />
+    <Check id="E17" />
+    <Check id="E18" />
+    <Check id="E19" />
+    <Check id="E20" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="8" title="Tóm tắt bài E4">
+    <ul>
+      <li>Classification tìm ranh giới giữa các loại. Nhiều model cho ra xác suất rồi so với ngưỡng, thường là 0,5.</li>
+      <li>Logistic Regression dùng để phân loại. KNN bỏ phiếu theo k hàng xóm gần nhất. Decision Tree là chuỗi câu hỏi có/không, dễ giải thích.</li>
+      <li>SVM chọn ranh giới có margin rộng nhất. Support vectors là các điểm sát ranh giới nhất, quyết định vị trí ranh giới.</li>
+      <li>Hàm quyết định của SVM tuyến tính: tính f(x) rồi xem dấu.</li>
+      <li>K-means: gán điểm về tâm gần nhất, dời tâm về giữa nhóm, lặp tới khi không đổi.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="9" title="Bài tập">
+    <Exercise title="Bài 1. Bài toán nào?">
+      <p>Mỗi việc sau là classification, regression hay clustering?</p>
+      <p>a) Đoán email có phải lừa đảo không. &nbsp; b) Đoán doanh thu tháng sau. &nbsp; c) Chia 10.000 khách thành 4 nhóm theo thói quen mua, chưa có nhóm nào đặt sẵn. &nbsp; d) Xếp câu hỏi của học viên vào một trong 5 chủ đề.</p>
+    </Exercise>
+    <Exercise title="Bài 2. Hàm quyết định">
+      <p>SVM có f(x) = 2x₁ − x₂ − 3, f ≥ 0 là lớp “khẩn cấp”. Xếp loại ba mẫu (2, 1), (1, 1), (3, 3).</p>
+    </Exercise>
+    <Exercise title="Bài 3. K-means bằng tay">
+      <p>Chia các số 2, 4, 5, 20, 22, 25 thành 2 nhóm. Bắt đầu với hai tâm 2 và 4. Kẻ bảng từng lượt tới khi dừng.</p>
+    </Exercise>
+    <Exercise title="Bài 4. Support vectors">
+      <p>Giải thích bằng lời: nếu xóa một điểm nằm rất xa ranh giới thì ranh giới SVM có đổi không? Nếu xóa một support vector thì sao?</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>
+
+<style>
+  .svm-plot { display: block; width: 100%; height: auto; --a: #2563eb; --b: #db2777; }
+  :global(.dark) .svm-plot { --a: #3b82f6; --b: #ec4899; }
+  .dot-a { fill: var(--a); }
+  .dot-b { fill: var(--b); }
+  .dot-a, .dot-b { stroke: var(--card); stroke-width: 1.5; }
+  .band { fill: var(--primary-soft); }
+  .edge { stroke: var(--muted-foreground); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .boundary { stroke: var(--ink); stroke-width: 2.2; }
+  .ring { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .svm-plot text { fill: var(--muted-foreground); font-size: 12.5px; }
+  .svm-plot text.strong { fill: var(--ink); font-weight: 600; }
+</style>

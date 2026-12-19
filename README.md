@@ -25,6 +25,8 @@ Cách làm bài: chọn hoặc điền đáp án cho mọi câu (sửa thoải m
 
 Ba đề ôn tập (`OT1`–`OT3`, 60 câu mỗi đề) ở `src/data/de/on-tap.json`, chỉ gồm nội dung bài A, C, D, E1–E2 (bỏ lập trình). Mỗi đề có 15 câu Toán, 15 câu AI, 18 câu an toàn và lập luận, 12 câu Machine Learning; 108 câu lấy từ ngân hàng đề trên (bỏ các câu về luật như EU AI Act, GDPR), 72 câu tự soạn (mã `OT-xx`).
 
+Năm đề sát cấu trúc thi (`CT1`–`CT5`, 60 câu, 100 điểm, 90 phút) ở `src/data/de/sat-de.json`. `CT1`–`CT3` là ba đề "mô phỏng ngày thi" của [hungbil/AI-TEST](https://hungbil.github.io/AI-TEST/); `CT4`–`CT5` ghép theo cùng cấu trúc (A 20, B 20, C 12, D 8 câu) từ các đề khác của bộ đó, phần D bổ sung câu của [LysLama/vinuni-ai-thuc-chien](https://github.com/LysLama/vinuni-ai-thuc-chien). Hai đề nâng cao (`NC1`–`NC2`, khoảng 40 câu) ở `src/data/de/nang-cao.json`, chọn từ câu khó của LysLama, bỏ các câu ngoài phạm vi (kiến trúc Transformer, GIL, SQL, metaclass, điều khoản nghị định). Câu LysLama có mã `LY-xx`. Lời giải chi tiết của cả hai bộ được soạn lại (bước giải, hình minh họa, lý do từng phương án sai). Vị trí đáp án đúng được trộn đều trong mỗi đề.
+
 ## Thành phần dùng trong bài
 
 | Thành phần | Dùng để |

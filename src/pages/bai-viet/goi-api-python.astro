@@ -1,0 +1,226 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import Exercise from '../../components/Exercise.astro';
+
+// Địa chỉ api.example.com chỉ để minh họa. Đoạn nào có "Kết quả" là kết quả chạy thật (không cần mạng).
+const getCode = {
+  code: `import requests
+
+response = requests.get(
+    "https://api.example.com/search",
+    params={"q": "ai", "limit": 3},
+    timeout=5,
+)
+print(response.url)`,
+  output: `https://api.example.com/search?q=ai&limit=3`,
+};
+const postCode = {
+  code: `payload = {"text": "Giao hàng chậm quá"}
+
+response = requests.post(
+    "https://api.example.com/predict",
+    json=payload,
+    timeout=6,
+)`,
+};
+const headerCode = {
+  code: `import os
+
+token = os.environ["API_TOKEN"]          # lấy từ biến môi trường
+
+response = requests.get(
+    "https://api.example.com/scores",
+    headers={"Authorization": f"Bearer {token}"},
+    timeout=5,
+)`,
+};
+const readCode = {
+  code: `response.raise_for_status()      # mã 4xx, 5xx thì báo lỗi ngay
+data = response.json()           # chữ JSON → dict của Python
+print(data["label"], data["probability"])   # với JSON ở mục 1: negative 0.91`,
+};
+const tryCode = {
+  code: `try:
+    response = requests.get(url, timeout=5)
+    response.raise_for_status()
+    data = response.json()
+except requests.RequestException as e:
+    print("Gọi API thất bại:", e)
+    data = None`,
+};
+const checkCode = {
+  code: `values = data.get("values")
+if not isinstance(values, list) or len(values) == 0:
+    raise ValueError("API không trả về danh sách values hợp lệ")
+if "probability" not in data:
+    raise ValueError("Thiếu trường probability")`,
+};
+const fullCode = {
+  code: `import os
+import requests
+
+def fetch_average(url, token):
+    try:
+        response = requests.get(
+            url,
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=5,
+        )
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException as e:
+        raise RuntimeError(f"Gọi API thất bại: {e}")
+
+    scores = data.get("scores")
+    if not isinstance(scores, list) or len(scores) == 0:
+        raise ValueError("Dữ liệu scores không hợp lệ")
+    return sum(scores) / len(scores)
+
+avg = fetch_average("https://api.example.com/scores", os.environ["API_TOKEN"])`,
+};
+const unsafe = `def get_score(url):
+    r = requests.get(url + "?key=abc123")
+    data = r.json()
+    return data["score"] * 100`;
+---
+<ArticleShell slug="goi-api-python">
+  <ArticleSection id="api" number="1" title="API là gì?">
+    <p>
+      Hình dung một quầy giao dịch: bạn đưa tờ phiếu yêu cầu, nhân viên xử lý rồi đưa lại kết quả. Bạn không cần biết bên trong làm thế nào. <strong>API</strong> là quầy giao dịch giữa hai chương trình: chương trình của bạn gửi một <strong>request</strong> (yêu cầu) tới một địa chỉ web, và nhận về một <strong>response</strong> (phản hồi).
+    </p>
+    <p>Phản hồi thường viết bằng <strong>JSON</strong>, một kiểu chữ trông rất giống dict của Python:</p>
+    <CodeBlock title="json" code={`{"label": "negative", "probability": 0.91}`} />
+    <p>Gọi ChatGPT, Gemini hay Claude từ code cũng là gọi API. Trong Python, thư viện hay dùng nhất là <code>requests</code>.</p>
+  </ArticleSection>
+
+  <ArticleSection id="get" number="2" title="GET: lấy dữ liệu về">
+    <CodeBlock {...getCode} />
+    <ul>
+      <li><code>params=</code>: các tham số tìm kiếm. requests tự ghép thành phần <code>?q=ai&amp;limit=3</code> ở cuối địa chỉ, tự xử lý dấu cách và chữ có dấu.</li>
+      <li><code>timeout=5</code>: chờ tối đa 5 giây. <strong>Không có timeout</strong> thì nếu máy chủ treo, chương trình của bạn treo theo mãi.</li>
+    </ul>
+    <Callout tone="warn" title="Bẫy">
+      Tự cộng chuỗi kiểu <code>url + "q=ai"</code> dễ sai (thiếu dấu <code>?</code>, lỗi chữ có dấu). Đề hay đưa phương án này để bẫy. Dùng <code>params=</code>.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="post" number="3" title="POST: gửi dữ liệu lên">
+    <CodeBlock {...postCode} />
+    <p><code>json=payload</code> đổi dict thành chữ JSON và báo cho máy chủ biết “đây là JSON”. Ba cách truyền dữ liệu hay bị nhầm:</p>
+    <DataTable
+      head={['Cách', 'Dữ liệu nằm ở đâu', 'Dùng khi']}
+      rows={[
+        ['`params=`', 'Trên địa chỉ, sau dấu `?`', 'GET, tham số tìm kiếm ngắn'],
+        ['`json=`', 'Trong thân request, dạng JSON', 'POST gửi dict lên API'],
+        ['`data=`', 'Trong thân request, dạng form', 'Gửi form kiểu trang web cũ'],
+      ]}
+      minWidth={520}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="token" number="4" title="Header, Bearer token và API key">
+    <p>Nhiều API yêu cầu chứng minh “tôi là ai” bằng một <strong>token</strong> hay <strong>API key</strong>, giống thẻ ra vào. Token gửi trong <strong>header</strong> (phần thông tin kèm theo request):</p>
+    <CodeBlock {...headerCode} />
+    <p>Ba điều <strong>không bao giờ</strong> làm với API key:</p>
+    <ul>
+      <li>Viết thẳng vào code, rồi đưa code lên GitHub. Người khác lấy được key là dùng tiền của bạn.</li>
+      <li>Gắn vào địa chỉ kiểu <code>?key=abc123</code>, vì địa chỉ hay bị ghi lại trong log.</li>
+      <li>In ra màn hình hoặc ghi vào log.</li>
+    </ul>
+    <p>Cách đúng: để key trong <strong>biến môi trường</strong> và đọc bằng <code>os.environ</code>, hoặc dùng kho bí mật của công ty.</p>
+  </ArticleSection>
+
+  <ArticleSection id="doc-phan-hoi" number="5" title="Đọc phản hồi và mã trạng thái">
+    <p>Mỗi phản hồi có một <strong>mã trạng thái</strong> (status code) cho biết thành công hay lỗi:</p>
+    <DataTable
+      head={['Mã', 'Nghĩa', 'Ví dụ']}
+      rows={[
+        ['**200**', 'Thành công', 'Lấy được dữ liệu'],
+        ['**201**', 'Đã tạo mới', 'Tạo tài khoản thành công'],
+        ['**400**', 'Request gửi sai', 'Thiếu trường bắt buộc'],
+        ['**401**', 'Chưa xác thực, hoặc token sai', 'Quên gửi token'],
+        ['**403**', 'Đã biết bạn là ai nhưng không có quyền', 'Nhân viên xem dữ liệu của sếp'],
+        ['**404**', 'Không tìm thấy', 'Sai địa chỉ'],
+        ['**429**', 'Gọi quá nhiều trong thời gian ngắn', 'Gửi 1.000 request mỗi giây'],
+        ['**500**', 'Lỗi phía máy chủ', 'Máy chủ bị lỗi, không phải lỗi của bạn'],
+      ]}
+      minWidth={520}
+    />
+    <p>Dễ nhớ: <strong>2xx</strong> là thành công, <strong>4xx</strong> là lỗi phía người gọi, <strong>5xx</strong> là lỗi phía máy chủ.</p>
+    <CodeBlock {...readCode} />
+    <ul>
+      <li><code>raise_for_status()</code>: gặp mã 4xx hoặc 5xx thì báo lỗi ngay, thay vì chạy tiếp với dữ liệu hỏng.</li>
+      <li><code>response.json()</code>: đổi chữ JSON thành dict để dùng.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="loi" number="6" title="Bắt lỗi bằng try/except">
+    <p>Gọi API có thể hỏng vì mất mạng, quá thời gian chờ, hoặc máy chủ trả mã lỗi. Mọi lỗi đó trong requests đều thuộc một lớp chung là <code>requests.RequestException</code>:</p>
+    <CodeBlock {...tryCode} />
+    <p><code>Timeout</code>, <code>ConnectionError</code>, <code>HTTPError</code> đều là “con” của <code>RequestException</code>, nên bắt lớp cha là bắt được hết.</p>
+  </ArticleSection>
+
+  <ArticleSection id="kiem-tra" number="7" title="Kiểm tra dữ liệu trước khi dùng">
+    <p>API trả về thành công chưa chắc dữ liệu đúng khuôn. Có thể thiếu trường, sai kiểu, hoặc danh sách rỗng (chia cho 0). Kiểm tra trước khi tính:</p>
+    <CodeBlock {...checkCode} />
+    <p><code>data.get("values")</code> trả về None nếu thiếu trường, không làm chương trình dừng đột ngột như <code>data["values"]</code>. Muốn bắt buộc phải có thì kiểm tra rồi báo lỗi rõ ràng.</p>
+  </ArticleSection>
+
+  <ArticleSection id="ghep-lai" number="8" title="Ghép lại: một hàm gọi API hoàn chỉnh">
+    <p>Đề hay có câu code viết tay kiểu: “viết hàm gọi GET có token, timeout, xử lý lỗi, kiểm tra dữ liệu rồi tính trung bình”. Một bài làm đủ ý:</p>
+    <CodeBlock {...fullCode} />
+    <DataTable
+      head={['Ý giám khảo tìm', 'Dòng nào']}
+      rows={[
+        ['Có timeout', '`timeout=5`'],
+        ['Token trong header, không viết thẳng key', '`headers=...`, `os.environ`'],
+        ['Kiểm tra mã lỗi', '`raise_for_status()`'],
+        ['Bắt lỗi mạng', '`except requests.RequestException`'],
+        ['Kiểm tra dữ liệu, tránh chia cho 0', '`isinstance(...)`, `len(scores) == 0`'],
+      ]}
+      minWidth={480}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="B36" />
+    <Check id="B37" />
+    <Check id="B38" />
+    <Check id="B39" />
+    <Check id="B40" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài B5">
+    <ul>
+      <li>API: gửi request tới một địa chỉ, nhận response, thường là JSON.</li>
+      <li>GET lấy dữ liệu, tham số đi qua <code>params=</code>. POST gửi dữ liệu, dict đi qua <code>json=</code>. Luôn có <code>timeout=</code>.</li>
+      <li>Token gửi trong header <code>Authorization: Bearer ...</code>. Key để trong biến môi trường, không viết vào code, không gắn vào địa chỉ.</li>
+      <li>2xx thành công, 4xx lỗi phía người gọi (401 chưa xác thực, 403 không có quyền, 404 không thấy, 429 gọi quá nhiều), 5xx lỗi máy chủ.</li>
+      <li><code>raise_for_status()</code> báo lỗi khi gặp 4xx, 5xx. <code>response.json()</code> đổi JSON thành dict.</li>
+      <li>Bắt mọi lỗi của requests bằng <code>except requests.RequestException</code>. Kiểm tra dữ liệu trước khi tính.</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="11" title="Bài tập">
+    <Exercise title="Bài 1. Tìm lỗi">
+      <p>Đoạn code sau có ít nhất bốn vấn đề. Chỉ ra từng vấn đề và viết lại cho an toàn.</p>
+      <CodeBlock code={unsafe} />
+    </Exercise>
+    <Exercise title="Bài 2. Đọc mã trạng thái">
+      <p>Mỗi tình huống sau nhiều khả năng nhận mã nào? Nên làm gì tiếp?</p>
+      <p>a) Quên gửi token. &nbsp; b) Gõ sai địa chỉ. &nbsp; c) Gọi liên tục 500 lần trong một giây. &nbsp; d) Máy chủ đang bảo trì bị lỗi.</p>
+    </Exercise>
+    <Exercise title="Bài 3. GET hay POST">
+      <p>Viết lời gọi requests cho hai việc: a) tìm sản phẩm với từ khóa “laptop”, trang 2; b) gửi đoạn văn bản <code>{'{"text": "Sản phẩm tốt"}'}</code> lên API phân loại cảm xúc. Nhớ thêm timeout.</p>
+    </Exercise>
+    <Exercise title="Bài 4. Viết hàm">
+      <p>Viết hàm <code>fetch_pass_rate(url)</code>: gọi GET với timeout 5 giây, API trả về <code>{'{"scores": [...]}'}</code>. Trả về tỉ lệ điểm từ 5 trở lên. Xử lý lỗi mạng và danh sách rỗng.</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

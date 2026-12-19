@@ -1,0 +1,104 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+import { href } from '../../data/series';
+
+const recap = [
+  ['E1', 'machine-learning-fundamentals', 'Feature là thông tin đưa vào, label là đáp án cần đoán. Train để học, validation để chọn model, test để chấm một lần. Data leakage: model thấy thông tin lúc dùng thật chưa có.'],
+  ['E2', 'linear-regression', 'Đoán con số bằng đường thẳng y = wx + b. Weight là độ dốc, bias là mức khởi điểm. Residual = thật − đoán.'],
+  ['E3', 'gradient-descent', 'w mới = w cũ − learning rate × gradient. Learning rate quá lớn thì loss tăng, quá nhỏ thì học chậm. Batch là một bước, epoch là một lượt hết train set.'],
+  ['E4', 'classification-clustering', 'Classification tìm ranh giới. SVM chọn margin rộng nhất, support vectors quyết định ranh giới. K-means: gán về tâm gần nhất, dời tâm, lặp.'],
+  ['E5', 'evaluation-metrics', 'Precision = TP ÷ (TP + FP), recall = TP ÷ (TP + FN). Lệch lớp thì accuracy đánh lừa. Bỏ sót nguy hiểm thì ưu tiên recall.'],
+  ['E6', 'overfitting-regularization', 'Train cao, validation thấp là overfitting. Chữa bằng thêm dữ liệu, model đơn giản hơn, regularization, early stopping.'],
+];
+---
+<ArticleShell slug="on-tap-machine-learning">
+  <ArticleSection id="tom-tat-module" number="1" title="Cả module E trên một trang">
+    <div class="overflow-x-auto rounded-xl border border-border bg-card">
+      <table class="w-full text-left text-[0.9375rem]" style="min-width:560px">
+        <thead class="bg-primary-soft text-sm font-semibold text-primary-dark">
+          <tr><th class="px-4 py-3">Bài</th><th class="px-4 py-3">Phải nhớ</th></tr>
+        </thead>
+        <tbody>
+          {recap.map(([code, slug, text]) => (
+            <tr class="border-t border-border">
+              <td class="px-4 py-3 align-top font-semibold"><a class="text-primary underline-offset-2 hover:underline" href={href(slug)}>{code}</a></td>
+              <td class="px-4 py-3 align-top leading-6">{text}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </ArticleSection>
+
+  <ArticleSection id="mot-du-an" number="2" title="Ghép lại thành một dự án">
+    <p>Một công ty muốn đoán ticket hỗ trợ nào là <strong>khẩn cấp</strong>. Toàn bộ module E nằm trong các bước sau:</p>
+    <ol>
+      <li><strong>Xác định bài toán (E1, E4):</strong> label là “khẩn cấp / thường”, tức classification. Feature là nội dung ticket, loại khách, giờ gửi. Bỏ cột “thời gian xử lý thực tế” vì lúc ticket mới đến chưa có, dùng là data leakage.</li>
+      <li><strong>Chia dữ liệu (E1):</strong> 70% train, 15% validation, 15% test.</li>
+      <li><strong>Train (E2, E3):</strong> model học weight bằng Gradient Descent, theo dõi loss qua từng epoch.</li>
+      <li><strong>Chọn model (E4, E6):</strong> thử Logistic Regression và SVM, so điểm validation. Model nào train 98%, validation 75% là đang overfit: thêm regularization hoặc dừng sớm.</li>
+      <li><strong>Chấm (E5):</strong> ticket khẩn cấp chỉ chiếm 5%, nên không nhìn accuracy mà nhìn recall: bỏ sót ticket khẩn cấp là tệ nhất. Hạ ngưỡng nếu recall thấp.</li>
+      <li><strong>Chấm lần cuối</strong> trên test set, một lần duy nhất, rồi mới đưa vào dùng.</li>
+    </ol>
+  </ArticleSection>
+
+  <ArticleSection id="de-hay-hoi" number="3" title="Đề hay hỏi gì">
+    <DataTable
+      head={['Đề cho', 'Trả lời']}
+      rows={[
+        ['“Dự đoán … có hay không”, “thuộc loại nào”', 'Classification (supervised)'],
+        ['“Dự đoán giá, số lượng, doanh thu”', 'Regression'],
+        ['“Chưa có nhãn, muốn chia nhóm”', 'Clustering, ví dụ K-means'],
+        ['Vai trò của validation set', 'Chọn model, chỉnh tham số; không phải chấm cuối'],
+        ['Điểm test rất cao nhưng chạy thật kém', 'Data leakage'],
+        ['Train 97%, validation 70%', 'Overfitting'],
+        ['Loss tăng dần qua các epoch', 'Learning rate quá lớn: giảm learning rate'],
+        ['Accuracy cao trên dữ liệu lệch lớp', 'Hỏi recall và precision'],
+        ['Cho TP, FP, FN, TN', 'Tính bốn chỉ số theo bài E5'],
+        ['Mục tiêu của SVM', 'Ranh giới có margin rộng nhất'],
+      ]}
+      minWidth={560}
+    />
+    <Callout tone="tip" title="Làm đề">
+      Muốn luyện cả bộ, vào mục <a class="font-semibold underline underline-offset-2" href="/luyen-de">Luyện đề</a>. Các đề mô phỏng cấu trúc thi có phần Machine Learning ở module C.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="4" title="Tự kiểm tra: 10 câu tổng hợp">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="E31" />
+    <Check id="E32" />
+    <Check id="E33" />
+    <Check id="E34" />
+    <Check id="E35" />
+    <Check id="E8" />
+    <Check id="E12" />
+    <Check id="E18" />
+    <Check id="E23" />
+    <Check id="E27" />
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="5" title="Bài tập tổng hợp">
+    <Exercise title="Bài 1. Dự án đoán khách rời bỏ">
+      <p>Một ứng dụng học tiếng Anh muốn đoán người dùng nào sẽ hủy gói trong tháng tới.</p>
+      <p>a) Đây là regression, classification hay clustering? Label là gì? Kể ba feature hợp lý và một cột gây data leakage.</p>
+      <p>b) Chỉ 4% người dùng hủy gói. Nên nhìn chỉ số nào? Vì sao?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Đọc kết quả">
+      <p>Ba model cho kết quả (train, validation, recall trên validation): A (99%, 80%, 50%), B (90%, 89%, 75%), C (70%, 69%, 40%). Chọn model nào? Hai model còn lại bị gì?</p>
+    </Exercise>
+    <Exercise title="Bài 3. Tính toán">
+      <p>a) w = 3, gradient = −2, learning rate = 0,5. Tính w mới.</p>
+      <p>b) TP = 45, FP = 15, FN = 5, TN = 135. Tính accuracy, precision, recall.</p>
+      <p>c) SVM có f(x) = x₁ + x₂ − 4. Mẫu (1, 2) thuộc lớp nào nếu f ≥ 0 là lớp dương?</p>
+    </Exercise>
+    <Exercise title="Bài 4. Giải thích cho sếp">
+      <p>Sếp hỏi: “Model đạt 96% accuracy, sao em vẫn chưa cho chạy?”. Biết đây là model phát hiện hàng lỗi, hàng lỗi chiếm 3%, recall chỉ 40%. Viết câu trả lời 4 đến 5 dòng, không dùng thuật ngữ khó.</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>

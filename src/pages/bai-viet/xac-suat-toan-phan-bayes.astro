@@ -1,0 +1,226 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ArticleSection from '../../components/ArticleSection.astro';
+import DataTable from '../../components/DataTable.astro';
+import Callout from '../../components/Callout.astro';
+import Check from '../../components/Check.astro';
+import Exercise from '../../components/Exercise.astro';
+import Formula from '../../components/Formula.astro';
+
+// Cây xác suất máy A / máy B dùng cho mục 3 và 4
+const tree = [
+  { y: 50, label: 'Máy A', p: '0,6', leaves: [{ y: 22, label: 'Lỗi', p: '0,02', out: '0,6 × 0,02 = 0,012', hit: true }, { y: 78, label: 'Tốt', p: '0,98', out: '0,6 × 0,98 = 0,588' }] },
+  { y: 170, label: 'Máy B', p: '0,4', leaves: [{ y: 142, label: 'Lỗi', p: '0,05', out: '0,4 × 0,05 = 0,020', hit: true }, { y: 198, label: 'Tốt', p: '0,95', out: '0,4 × 0,95 = 0,380' }] },
+];
+
+// 8 kết quả khi tung đồng xu 3 lần, đánh dấu những chuỗi có đúng 2 lần ngửa
+const coins = ['NNN', 'NNS', 'NSN', 'SNN', 'NSS', 'SNS', 'SSN', 'SSS'];
+const twoHeads = (s: string) => [...s].filter((c) => c === 'N').length === 2;
+---
+<ArticleShell slug="xac-suat-toan-phan-bayes">
+  <ArticleSection id="on-lai" number="1" title="Ôn lại: “trong số” nhóm nào thì chia cho nhóm đó">
+    <p>
+      Bài A1 đã có xác suất có điều kiện: <strong>P(A | B)</strong> đọc là “xác suất A, khi đã biết B xảy ra”. Cách làm luôn giống nhau: chỉ nhìn vào nhóm B, rồi đếm xem trong nhóm đó có bao nhiêu phần là A.
+    </p>
+    <p>Ví dụ: lớp có 14 người biết Python, trong đó 5 người biết cả SQL. Chọn một người <strong>trong số</strong> những người biết Python:</p>
+    <Formula block text="P(biết SQL | biết Python) = {5/14}" />
+    <p>Bài này đi tiếp ba dạng đề rất hay gặp: phân biệt độc lập với xung khắc, xác suất toàn phần, và Bayes. Thêm hai dạng ngắn: “đúng k lần” và kỳ vọng của biến có–không.</p>
+  </ArticleSection>
+
+  <ArticleSection id="doc-lap" number="2" title="Độc lập và xung khắc: hai chữ hay bị nhầm">
+    <DataTable
+      head={['', 'Độc lập', 'Xung khắc']}
+      rows={[
+        ['Nghĩa là', 'Biết A xảy ra **không làm đổi** khả năng của B', 'A và B **không thể cùng** xảy ra'],
+        ['Ví dụ', 'Tung đồng xu hai lần: lần 1 ngửa không ảnh hưởng lần 2', 'Gieo xúc xắc một lần: ra 1 và ra 6'],
+        ['Cách kiểm tra', 'P(A và B) = P(A) × P(B)', 'P(A và B) = 0'],
+      ]}
+      minWidth={520}
+    />
+    <p>Đề hay cho ba con số rồi hỏi “A và B có độc lập không?”. Chỉ cần nhân thử:</p>
+    <p>Trong 100 quan sát có 50 thuộc A, 40 thuộc B, 20 thuộc cả hai. Vậy P(A) = 0,5, P(B) = 0,4, P(A và B) = 0,2.</p>
+    <Formula block text="0,5 × 0,4 = 0,2 = P(A và B) → độc lập" />
+    <p>Nếu P(A và B) là 0,3 thì hai việc <strong>không độc lập</strong>: biết A xảy ra thì B dễ xảy ra hơn.</p>
+    <Callout tone="warn" title="Bẫy: xung khắc không phải là độc lập">
+      Hai việc xung khắc (có xác suất khác 0) thì <strong>luôn phụ thuộc</strong>: biết A đã xảy ra là biết chắc B không xảy ra. Đừng chọn “độc lập” chỉ vì hai việc “không liên quan gì đến nhau” theo cảm giác.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="cay" number="3" title="Cây xác suất: nhân dọc theo nhánh">
+    <p>Một nhà máy có hai máy. Máy A làm 60% sản phẩm, tỉ lệ lỗi 2%. Máy B làm 40% còn lại, tỉ lệ lỗi 5%. Vẽ thành cây:</p>
+    <figure class="space-y-3">
+      <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+        <svg class="pb-tree mx-auto block" viewBox="0 0 560 220" style="min-width:520px;max-width:640px" role="img" aria-label="Cây xác suất. Gốc tách thành máy A 0,6 và máy B 0,4. Mỗi máy tách thành lỗi và tốt. Nhánh A lỗi cho 0,012, nhánh B lỗi cho 0,020.">
+          {tree.map((b) => (
+            <g>
+              <line x1="20" y1="110" x2="110" y2={b.y} />
+              <text x="58" y={(110 + b.y) / 2 - 6} text-anchor="middle">{b.p}</text>
+              <text class="strong" x="116" y={b.y + 4}>{b.label}</text>
+              {b.leaves.map((l) => (
+                <g>
+                  <line x1="176" y1={b.y} x2="262" y2={l.y} class={l.hit ? 'hit' : undefined} />
+                  <text x="216" y={(b.y + l.y) / 2 - 5} text-anchor="middle">{l.p}</text>
+                  <text class="strong" x="268" y={l.y + 4}>{l.label}</text>
+                  <text class={l.hit ? 'hit' : undefined} x="318" y={l.y + 4}>{l.out}</text>
+                </g>
+              ))}
+            </g>
+          ))}
+          <circle cx="20" cy="110" r="5" />
+        </svg>
+      </div>
+      <figcaption class="text-center text-sm text-muted-foreground">Nhánh tô màu là hai đường dẫn tới sản phẩm lỗi.</figcaption>
+    </figure>
+    <p>Quy tắc của cây: <strong>đi dọc một nhánh thì nhân</strong>. Xác suất “sản phẩm do máy A làm và bị lỗi”:</p>
+    <Formula block text="P(A và lỗi) = P(A) × P(lỗi | A) = 0,6 × 0,02 = 0,012" />
+    <p>Chú ý số trên nhánh thứ hai là xác suất <strong>khi đã ở máy A</strong>, tức là xác suất có điều kiện.</p>
+  </ArticleSection>
+
+  <ArticleSection id="toan-phan" number="4" title="Xác suất toàn phần: cộng các nhánh cùng kết quả">
+    <p>Chọn ngẫu nhiên một sản phẩm. Xác suất nó bị lỗi là bao nhiêu? Có hai đường dẫn tới “lỗi”, nên <strong>cộng hai nhánh</strong>:</p>
+    <Formula block text="P(lỗi) = 0,012 + 0,020 = 0,032 = 3,2%" />
+    <p>Đây là <strong>xác suất toàn phần</strong>: chia theo nguồn, tính từng nguồn, rồi cộng lại. Nó giống trung bình có trọng số ở bài A1: tỉ lệ lỗi 2% có trọng số 60%, tỉ lệ lỗi 5% có trọng số 40%.</p>
+    <Callout tone="warn" title="Bẫy">
+      Lấy (2% + 5%) ÷ 2 = 3,5% là sai, vì hai máy làm số lượng khác nhau. Lấy 2% + 5% = 7% còn sai hơn.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="bayes" number="5" title="Bayes: biết kết quả, đoán ngược về nguồn">
+    <p>Câu hỏi ngược lại: lấy được một sản phẩm <strong>lỗi</strong>, xác suất nó do máy A làm là bao nhiêu? Lần này “trong số” là trong số sản phẩm lỗi:</p>
+    <Formula block text="P(A | lỗi) = {nhánh A lỗi/tất cả nhánh lỗi} = {0,012/0,032} = 37,5%" />
+    <p>Đó là <strong>định lý Bayes</strong>. Không cần thuộc công thức dài, chỉ cần nhớ: <strong>tử số là nhánh mình hỏi, mẫu số là tổng mọi nhánh cho ra kết quả đã biết</strong>.</p>
+
+    <p class="font-semibold text-ink">Ví dụ xét nghiệm bệnh, một lần dương tính</p>
+    <p>Bệnh có tỉ lệ 20%. Xét nghiệm phát hiện đúng 75% người bệnh, và báo dương nhầm 25% người khỏe. Một người có kết quả dương tính. Đếm trên 1.000 người cho dễ:</p>
+    <DataTable
+      head={['', 'Dương tính', 'Âm tính', 'Cộng']}
+      rows={[
+        ['Bệnh (200 người)', '200 × 75% = **150**', '50', '200'],
+        ['Khỏe (800 người)', '800 × 25% = **200**', '600', '800'],
+        ['Cộng', '**350**', '650', '1.000'],
+      ]}
+      minWidth={480}
+    />
+    <Formula block text="P(bệnh | dương tính) = {150/350} ≈ 42,9%" />
+
+    <p class="font-semibold text-ink">Hai lần dương tính</p>
+    <p>Bệnh có tỉ lệ 10%. Xét nghiệm phát hiện đúng 80%, báo nhầm 20%. Hai lần xét nghiệm độc lập, cả hai đều dương tính. Mỗi nhánh nhân thêm một lần nữa:</p>
+    <DataTable
+      head={['Nhánh', 'Tính', 'Kết quả']}
+      rows={[
+        ['Bệnh, dương cả hai lần', '0,1 × 0,8 × 0,8', '**0,064**'],
+        ['Khỏe, dương nhầm cả hai lần', '0,9 × 0,2 × 0,2', '**0,036**'],
+      ]}
+      minWidth={440}
+    />
+    <Formula block text="P(bệnh | dương 2 lần) = {0,064/0,064 + 0,036} = {0,064/0,1} = 64%" />
+    <p>Một lần dương tính chỉ khoảng 31%. Làm thêm lần thứ hai thì lên 64%. Đó là lý do bác sĩ hay cho xét nghiệm lại.</p>
+    <Callout title="Nối với bài D2">
+      Đây chính là bẫy tỉ lệ nền ở bài D2: bệnh càng hiếm thì một kết quả dương tính càng dễ là báo nhầm, dù xét nghiệm “đúng 80%” hay “đúng 99%”.
+    </Callout>
+  </ArticleSection>
+
+  <ArticleSection id="dung-k-lan" number="6" title="“Đúng k lần”: đếm số cách xếp chỗ">
+    <p>Tung đồng xu công bằng 3 lần. Xác suất có <strong>đúng 2 lần ngửa</strong> (N là ngửa, S là sấp)?</p>
+    <div class="flex flex-wrap gap-2">
+      {coins.map((c) => (
+        <span class={`rounded-lg border px-3 py-1.5 font-mono text-sm ${twoHeads(c) ? 'border-primary bg-primary-soft font-semibold text-primary-dark' : 'border-border text-muted-foreground'}`}>{c}</span>
+      ))}
+    </div>
+    <p>Có 8 chuỗi như nhau về khả năng, 3 chuỗi có đúng 2 lần ngửa, nên xác suất là <Formula text="{3/8}" />.</p>
+    <p>Khi xác suất mỗi lần không phải một nửa, làm theo hai bước:</p>
+    <ol>
+      <li><strong>Đếm số cách xếp chỗ</strong> cho những lần thành công: chọn 2 trong 3 lần là C(3, 2) = 3 cách.</li>
+      <li><strong>Nhân với xác suất của một chuỗi</strong>: thành công nhân p, thất bại nhân (1 − p).</li>
+    </ol>
+    <p>Ví dụ một chatbot trả lời sai với xác suất 0,2. Hỏi 3 câu, xác suất sai đúng 1 câu:</p>
+    <Formula block text="3 × 0,2 × 0,8 × 0,8 = 0,384" />
+    <p>Còn “ít nhất một lần” thì vẫn dùng cách ở bài A1: lấy 1 trừ đi xác suất không lần nào. Ví dụ 1 − 0,8 × 0,8 × 0,8 = 0,488.</p>
+  </ArticleSection>
+
+  <ArticleSection id="ky-vong" number="7" title="Kỳ vọng và phương sai của biến có–không">
+    <p>Một biến chỉ có hai giá trị: 1 (có, đúng, mua hàng) với xác suất p, và 0 với xác suất 1 − p. Ví dụ: một khách có bấm vào quảng cáo không. Hai kết quả đáng nhớ:</p>
+    <DataTable
+      head={['', 'Công thức', 'Ví dụ p = 0,25']}
+      rows={[
+        ['Kỳ vọng', 'p', '0,25'],
+        ['Phương sai', 'p × (1 − p)', '0,25 × 0,75 = **0,1875**'],
+        ['Độ lệch chuẩn', 'căn bậc hai của phương sai', '≈ 0,433'],
+      ]}
+      minWidth={440}
+    />
+    <p>Phương sai lớn nhất khi p = 0,5 (0,5 × 0,5 = 0,25): lúc đó khó đoán nhất. p gần 0 hoặc gần 1 thì gần như biết trước kết quả.</p>
+    <p class="font-semibold text-ink">Xúc xắc 6 mặt</p>
+    <p>Kỳ vọng = (1 + 2 + 3 + 4 + 5 + 6) ÷ 6 = <strong>3,5</strong>. Phương sai làm theo cách ở bài A1: khoảng cách tới 3,5 là 2,5; 1,5; 0,5; 0,5; 1,5; 2,5, bình phương rồi lấy trung bình:</p>
+    <Formula block text="(6,25 + 2,25 + 0,25 + 0,25 + 2,25 + 6,25) ÷ 6 = 17,5 ÷ 6 ≈ 2,92" />
+    <p>Độ lệch chuẩn ≈ 1,71.</p>
+  </ArticleSection>
+
+  <ArticleSection id="lam-nhanh" number="8" title="Đề hỏi gì thì làm gì">
+    <DataTable
+      head={['Đề có chữ', 'Làm gì']}
+      rows={[
+        ['“trong số…”, “biết rằng…”', 'Chỉ nhìn nhóm đã biết, chia cho nhóm đó'],
+        ['“có độc lập không”', 'Nhân thử P(A) × P(B), so với P(A và B)'],
+        ['Hai nguồn, mỗi nguồn một tỉ lệ, hỏi tỉ lệ chung', 'Xác suất toàn phần: nhân từng nhánh rồi cộng'],
+        ['Biết kết quả, hỏi nguồn (“dương tính thì bệnh thật?”)', 'Bayes: nhánh mình hỏi ÷ tổng các nhánh cho kết quả đó'],
+        ['“đúng 2 lần”', 'Số cách xếp chỗ × xác suất một chuỗi'],
+        ['“ít nhất một lần”', '1 − xác suất không lần nào'],
+        ['Biến 0/1, hỏi phương sai', 'p × (1 − p)'],
+      ]}
+      minWidth={560}
+    />
+  </ArticleSection>
+
+  <ArticleSection id="tu-kiem-tra" number="9" title="Tự kiểm tra">
+    <p>Chọn một đáp án để xem giải thích.</p>
+    <Check id="A27" />
+    <Check id="A28" />
+    <Check id="A29" />
+    <Check id="A30" />
+    <Check id="A31" />
+  </ArticleSection>
+
+  <ArticleSection id="tom-tat" number="10" title="Tóm tắt bài A3">
+    <ul>
+      <li>Độc lập: P(A và B) = P(A) × P(B). Xung khắc: không thể cùng xảy ra. Hai chữ này khác nhau.</li>
+      <li>Cây xác suất: đi dọc nhánh thì nhân, các nhánh cùng kết quả thì cộng.</li>
+      <li>Xác suất toàn phần: nhân từng nguồn với tỉ lệ của nguồn đó rồi cộng lại.</li>
+      <li>Bayes: nhánh mình hỏi chia cho tổng mọi nhánh cho ra kết quả đã biết. Đếm trên 1.000 người cho dễ.</li>
+      <li>“Đúng k lần”: số cách xếp chỗ nhân với xác suất của một chuỗi.</li>
+      <li>Biến có–không: kỳ vọng là p, phương sai là p × (1 − p).</li>
+    </ul>
+  </ArticleSection>
+
+  <ArticleSection id="bai-tap" number="11" title="Bài tập">
+    <Exercise title="Bài 1. Hai nhà cung cấp">
+      <p>Công ty mua linh kiện từ hai nơi: nơi X cung cấp 70%, hỏng 1%; nơi Y cung cấp 30%, hỏng 4%.</p>
+      <p>a) Vẽ cây và tính xác suất một linh kiện bất kỳ bị hỏng.</p>
+      <p>b) Một linh kiện bị hỏng. Xác suất nó đến từ nơi Y là bao nhiêu?</p>
+    </Exercise>
+    <Exercise title="Bài 2. Lọc thư rác">
+      <p>30% email là thư rác. Bộ lọc bắt được 90% thư rác, và đánh dấu nhầm 5% thư thường là rác.</p>
+      <p>a) Lập bảng đếm trên 1.000 email.</p>
+      <p>b) Một email bị đánh dấu là rác. Xác suất nó thật sự là rác là bao nhiêu?</p>
+    </Exercise>
+    <Exercise title="Bài 3. Độc lập hay không">
+      <p>Trong 200 khách: 80 người mua áo, 50 người mua quần, 30 người mua cả hai. Việc mua áo và mua quần có độc lập không? Giải thích bằng phép nhân.</p>
+    </Exercise>
+    <Exercise title="Bài 4. Đúng k lần">
+      <p>Một học viên đoán bừa 4 câu trắc nghiệm, mỗi câu 4 đáp án.</p>
+      <p>a) Xác suất đoán đúng đúng 1 câu.</p>
+      <p>b) Xác suất đoán đúng ít nhất 1 câu.</p>
+      <p>c) Với một câu (đúng là 1, sai là 0), tính kỳ vọng và phương sai.</p>
+    </Exercise>
+  </ArticleSection>
+</ArticleShell>
+
+<style>
+  .pb-tree line { stroke: var(--muted-foreground); stroke-opacity: 0.55; stroke-width: 1.6; }
+  .pb-tree line.hit { stroke: var(--primary); stroke-opacity: 1; stroke-width: 2.6; }
+  .pb-tree circle { fill: var(--ink); }
+  .pb-tree text { fill: var(--muted-foreground); font-size: 13px; }
+  .pb-tree text.strong { fill: var(--ink); font-weight: 600; }
+  .pb-tree text.hit { fill: var(--primary-dark); font-weight: 700; }
+  :global(.dark) .pb-tree text.hit { fill: var(--primary); }
+</style>

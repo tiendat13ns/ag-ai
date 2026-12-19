@@ -183,7 +183,7 @@ const btnGhost = 'inline-flex items-center rounded-lg border border-border bg-ca
                         <p class="q-why hidden" data-why={k}><strong class="text-ink">Vì sao {k} sai:</strong> <span set:html={mdInline(why)} /></p>
                       ))}
 
-                      <div class="md" set:html={md(q.explanation)} />
+                      {q.explanation && <div class="md" set:html={md(q.explanation)} />}
 
                       {q.rubric && (
                         <div>
