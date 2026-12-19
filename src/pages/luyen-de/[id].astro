@@ -1,0 +1,542 @@
+---
+// Trang làm một đề: làm hết rồi bấm "Nộp bài" mới hiện điểm, câu đúng và câu sai, kèm lời giải. Bài đang làm lưu trong trình duyệt.
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Icon from '../../components/Icon.astro';
+import { exams, examSlug, sectionName, TYPE, pts, type Exam, type Question } from '../../data/exams';
+import { md, mdInline } from '../../lib/md';
+
+export function getStaticPaths() {
+  return exams.map((exam) => ({ params: { id: examSlug(exam) }, props: { exam } }));
+}
+
+const { exam } = Astro.props as { exam: Exam };
+
+// Gom các câu liền nhau cùng phần
+const sections: { name: string; items: { q: Question; n: number; i: number }[] }[] = [];
+exam.questions.forEach((q, i) => {
+  const name = sectionName(exam, q.module);
+  if (sections.at(-1)?.name !== name) sections.push({ name, items: [] });
+  sections.at(-1)!.items.push({ q, n: i + 1, i });
+});
+const navLabel = (s: (typeof sections)[number]) => (exam.kind === 'review' ? s.name : `Phần ${s.items[0].q.module}`);
+
+// Phần đáp án trình duyệt cần để chấm
+const key = exam.questions.map((q) => ({
+  type: q.type,
+  answer: q.answer,
+  value: q.value,
+  tol: q.tol,
+  accept: q.accept,
+  ic: q.ignore_case,
+  mistakes: q.mistakes?.map((m) => m.value),
+  sec: sections.findIndex((s) => s.items.some((it) => it.q === q)),
+}));
+const keyJson = JSON.stringify({ key, sections: sections.map((s) => s.name) }).replace(/</g, '\\u003c');
+
+const modelAnswer = (q: Question) => {
+  const a = q.model_answer?.trim() ?? '';
+  return q.type === 'code' && !a.startsWith('```') ? '```python\n' + a + '\n```' : a;
+};
+const selfGraded = (q: Question) => q.type === 'essay' || q.type === 'code';
+const btn = 'inline-flex items-center rounded-lg border border-primary bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-default disabled:opacity-50';
+const btnGhost = 'inline-flex items-center rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-primary/60';
+---
+<Base title={`${exam.code} · ${exam.title} | Luyện đề`} description={`${exam.title}: ${exam.questions.length} câu có đáp án và lời giải chi tiết.`}>
+  <main class="article-reading-bg flex min-h-screen flex-col text-foreground transition-colors duration-300">
+    <SiteHeader />
+
+    <div id="exam" data-exam={exam.id} class="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[11rem_minmax(0,1fr)] lg:py-14">
+      <!-- Cột trái: số câu, bấm để nhảy tới -->
+      <aside class="hidden lg:block">
+        <nav class="article-toc sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1" aria-label="Danh sách câu">
+          {sections.map((s) => (
+            <div class="mb-4">
+              <p class="mb-2 text-xs font-semibold text-muted-foreground">{navLabel(s)}</p>
+              <div class="grid grid-cols-5 gap-1.5">
+                {s.items.map(({ q, n, i }) => (
+                  <a href={`#q-${q.id}`} data-nav={i} class="nav-cell flex h-7 items-center justify-center rounded-md border border-border bg-card text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/60">{n}</a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+      </aside>
+
+      <div class="min-w-0">
+        <a class="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary" href="/luyen-de">
+          <Icon name="left" size={14} /> Luyện đề
+        </a>
+        <p class="section-eyebrow mt-6">{exam.code}</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-ink">{exam.title}</h1>
+
+        <!-- Thanh trên cùng, dính khi cuộn -->
+        <div class="sticky top-16 z-40 mt-6 flex items-center justify-between gap-4 border-b border-border/80 bg-background/90 py-3 backdrop-blur-xl">
+          <p class="text-sm text-muted-foreground" id="bar-doing">
+            Đã làm <strong class="text-ink" data-count="done">0</strong>/{exam.questions.length}
+          </p>
+          <p class="hidden text-sm text-muted-foreground" id="bar-done">
+            Đã nộp{' · '}Đúng <strong class="text-emerald-600 dark:text-emerald-400" data-count="right">0</strong>/{exam.questions.length}
+          </p>
+          <div class="flex items-center gap-2">
+            <button type="button" id="reset" class={btnGhost}>Làm lại</button>
+            <button type="button" class={`submit ${btn} py-1.5`}>Nộp bài</button>
+          </div>
+        </div>
+
+        <!-- Kết quả, hiện sau khi nộp -->
+        <section id="summary" class="mt-8 hidden scroll-mt-36 rounded-2xl border border-border bg-card p-6" aria-label="Kết quả">
+          <div class="flex flex-wrap items-end gap-x-8 gap-y-3">
+            <p><span class="text-5xl font-bold tracking-tight text-ink" data-sum="score">0</span> <span class="text-lg text-muted-foreground">/ 10 điểm</span></p>
+            <p class="pb-1.5 text-muted-foreground">
+              Đúng <strong class="text-emerald-600 dark:text-emerald-400" data-sum="right">0</strong>{' · '}
+              Sai <strong class="text-rose-600 dark:text-rose-400" data-sum="wrong">0</strong>{' · '}
+              Bỏ trống <strong class="text-ink" data-sum="blank">0</strong>
+              <span data-sum="self-wrap" class="hidden">{' · '}Chưa tự chấm <strong class="text-ink" data-sum="self">0</strong></span>
+            </p>
+          </div>
+          <table class="mt-5 w-full text-sm">
+            <tbody data-sum="sections" />
+          </table>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a href="#g-wrong" class={btnGhost} data-jump="wrong">Xem câu sai</a>
+            <a href="#g-self" class={btnGhost} data-jump="self" hidden>Xem câu tự luận</a>
+            <a href="#g-right" class={btnGhost} data-jump="right">Xem câu đúng</a>
+          </div>
+        </section>
+
+        <div id="groups" class="hidden">
+          <section id="g-wrong" class="mt-10 scroll-mt-36">
+            <h2 class="text-lg font-bold tracking-tight text-rose-600 dark:text-rose-400">Câu sai · <span data-gcount="wrong">0</span></h2>
+            <div class="mt-4 space-y-5" data-group="wrong" />
+          </section>
+          <section id="g-self" class="mt-10 hidden scroll-mt-36">
+            <h2 class="text-lg font-bold tracking-tight text-ink">Câu tự luận cần tự chấm · <span data-gcount="self">0</span></h2>
+            <p class="mt-1 text-sm text-muted-foreground">So bài của bạn với bài làm mẫu rồi bấm Đạt hoặc Chưa đạt.</p>
+            <div class="mt-4 space-y-5" data-group="self" />
+          </section>
+          <section id="g-right" class="mt-10 scroll-mt-36">
+            <h2 class="text-lg font-bold tracking-tight text-emerald-600 dark:text-emerald-400">Câu đúng · <span data-gcount="right">0</span></h2>
+            <div class="mt-4 space-y-5" data-group="right" />
+          </section>
+        </div>
+
+        <div id="paper">
+          {sections.map((s) => (
+            <section class="mt-10">
+              <h2 class="text-lg font-bold tracking-tight text-ink">{s.name}</h2>
+              <div class="mt-4 space-y-5">
+                {s.items.map(({ q, n, i }) => (
+                  <article id={`q-${q.id}`} data-q={i} class="q scroll-mt-36 rounded-2xl border border-border bg-card p-6">
+                    <p class="text-sm font-bold text-primary">
+                      Câu {n}{q.type !== 'mcq' && <span class="font-medium text-muted-foreground"> · {TYPE[q.type]}</span>}
+                      <span class="q-tag ml-2 hidden rounded-md px-2 py-0.5 text-xs font-semibold" />
+                    </p>
+                    <div class="md mt-2" set:html={md(q.prompt)} />
+
+                    {q.type === 'mcq' && (
+                      <div class="mt-4 grid gap-2">
+                        {q.options!.map((o) => (
+                          <button type="button" data-key={o.key} class="q-opt flex items-start gap-3 rounded-lg border border-border bg-background/60 px-4 py-2.5 text-left text-[0.9375rem] leading-7 text-foreground transition-colors hover:border-primary/50">
+                            <span class="font-bold text-muted-foreground">{o.key}</span>
+                            <span class="md-inline min-w-0" set:html={mdInline(o.text)} />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {(q.type === 'numeric' || q.type === 'output') && (
+                      <form class="q-fill mt-4 flex flex-wrap items-start gap-2">
+                        {q.type === 'numeric' ? (
+                          <input name="v" autocomplete="off" inputmode="decimal" placeholder="Nhập đáp án" class="w-48 rounded-lg border border-input bg-background px-3 py-2 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-ring/30" />
+                        ) : (
+                          <textarea name="v" rows="2" spellcheck="false" placeholder="Nhập kết quả" class="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 font-mono text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-ring/30" />
+                        )}
+                        {q.unit && <span class="py-2 text-muted-foreground">{q.unit}</span>}
+                      </form>
+                    )}
+
+                    {selfGraded(q) && (
+                      <form class="q-fill mt-4">
+                        <textarea name="v" rows="4" spellcheck="false" placeholder="Ghi bài làm của bạn (không bắt buộc). Bài làm mẫu hiện sau khi nộp bài." class="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-ring/30" />
+                      </form>
+                    )}
+
+                    <div class="q-result mt-5 hidden space-y-4 rounded-xl bg-primary-soft px-5 py-4">
+                      <p class="font-semibold text-ink" data-verdict></p>
+
+                      {q.type === 'numeric' && (
+                        <p class="q-correct hidden">Đáp án: <strong class="text-ink">{String(q.value).replace('.', ',')}{q.unit ? ` ${q.unit}` : ''}</strong></p>
+                      )}
+                      {q.type === 'output' && (
+                        <div class="q-correct hidden">
+                          <p>Đáp án:</p>
+                          <pre class="md-code mt-1"><code>{String(q.value)}</code></pre>
+                        </div>
+                      )}
+                      {q.mistakes?.map((m, mi) => (
+                        <p class="q-mistake hidden" data-mi={mi} set:html={mdInline(m.why)} />
+                      ))}
+                      {q.distractors && Object.entries(q.distractors).map(([k, why]) => (
+                        <p class="q-why hidden" data-why={k}><strong class="text-ink">Vì sao {k} sai:</strong> <span set:html={mdInline(why)} /></p>
+                      ))}
+
+                      <div class="md" set:html={md(q.explanation)} />
+
+                      {q.rubric && (
+                        <div>
+                          <p class="font-semibold text-ink">Ý cần có</p>
+                          <ul class="mt-2 list-disc space-y-1 pl-5">
+                            {q.rubric.map((r) => (
+                              <li><span set:html={mdInline(r.criterion)} /> <span class="text-sm text-muted-foreground">({pts(r.points)} điểm)</span></li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {q.model_answer && (
+                        <div>
+                          <p class="font-semibold text-ink">Bài làm mẫu</p>
+                          <div class="md mt-2" set:html={md(modelAnswer(q))} />
+                        </div>
+                      )}
+
+                      {q.long && (
+                        <details class="q-more rounded-lg border border-border bg-card">
+                          <summary class="cursor-pointer px-4 py-2.5 text-sm font-semibold text-primary-dark">Lời giải chi tiết</summary>
+                          <div class="md border-t border-border px-4 py-4" set:html={md(q.long)} />
+                        </details>
+                      )}
+
+                      {selfGraded(q) && (
+                        <div class="q-self flex flex-wrap items-center gap-2">
+                          <span class="text-sm font-semibold text-ink">Tự chấm:</span>
+                          <button type="button" data-self="right" class={btnGhost}>Đạt</button>
+                          <button type="button" data-self="wrong" class={btnGhost}>Chưa đạt</button>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <div class="mt-10 flex justify-end">
+            <button type="button" class={`submit ${btn}`}>Nộp bài</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <SiteFooter />
+  </main>
+</Base>
+
+<script type="application/json" id="exam-key" set:html={keyJson} />
+
+<script>
+  type Key = {
+    type: 'mcq' | 'numeric' | 'output' | 'essay' | 'code';
+    answer?: string;
+    value?: number | string;
+    tol?: number;
+    accept?: string[];
+    ic?: boolean;
+    mistakes?: (number | string)[];
+    sec: number;
+  };
+  type Result = 'right' | 'wrong' | 'blank' | 'self';
+
+  const root = document.getElementById('exam')!;
+  const data: { key: Key[]; sections: string[] } = JSON.parse(document.getElementById('exam-key')!.textContent || '{}');
+  const keys = data.key;
+  const STORE = `onthi-de-${root.dataset.exam}`;
+  const cards = [...document.querySelectorAll<HTMLElement>('.q')];
+  const isSelf = (k: Key) => k.type === 'essay' || k.type === 'code';
+
+  // answers: bài làm từng câu; self: kết quả tự chấm câu tự luận; score: lưu lại để trang danh sách hiện
+  let state: {
+    answers: Record<number, string>;
+    submitted?: boolean;
+    self: Record<number, 'right' | 'wrong'>;
+    score?: { right: number; total: number };
+  } = { answers: {}, self: {} };
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || '{}');
+    state = { answers: s.answers ?? {}, submitted: !!s.submitted, self: s.self ?? {}, score: s.score };
+  } catch {}
+  const save = () => {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(state));
+    } catch {}
+  };
+  const filled = (i: number) => (state.answers[i] ?? '').trim() !== '';
+
+  // ---------- Chấm câu điền: chấp nhận 0,5 / 0.5 / 1/2 / 50%, bỏ khoảng trắng thừa ----------
+  function numCands(raw: string): number[] {
+    let s = String(raw ?? '').trim().replace(/\u2212/g, '-').replace(/[\s\u00a0]/g, '');
+    const pct = s.endsWith('%');
+    if (pct) s = s.slice(0, -1);
+    if (s.includes(',') && s.includes('.'))
+      s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    else if (/^-?\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replace(/\./g, '');
+    else s = s.replace(/,/g, '.');
+    let x: number;
+    if (/^-?[\d.]+\/-?[\d.]+$/.test(s)) {
+      const [a, b] = s.split('/');
+      x = Number(a) / Number(b);
+    } else x = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN;
+    return isFinite(x) ? (pct ? [x, x / 100] : [x]) : [];
+  }
+  const near = (c: number, v: number, tol: number) => Math.abs(c - v) <= tol + 1e-9 * Math.max(1, Math.abs(v));
+  function normText(s: unknown, ic?: boolean) {
+    const lines = String(s ?? '').replace(/\r\n/g, '\n').split('\n').map((x) => x.trim());
+    while (lines.length && !lines[0]) lines.shift();
+    while (lines.length && !lines[lines.length - 1]) lines.pop();
+    const t = lines.join('\n');
+    return ic ? t.toLowerCase() : t;
+  }
+
+  function grade(i: number): Result {
+    const k = keys[i];
+    const v = state.answers[i] ?? '';
+    if (isSelf(k)) return state.self[i] ?? 'self';
+    if (!v.trim()) return 'blank';
+    if (k.type === 'mcq') return v === k.answer ? 'right' : 'wrong';
+    if (k.type === 'numeric') return numCands(v).some((c) => near(c, Number(k.value), k.tol ?? 0)) ? 'right' : 'wrong';
+    return [k.value, ...(k.accept ?? [])].some((x) => normText(x, k.ic) === normText(v, k.ic)) ? 'right' : 'wrong';
+  }
+  // Câu trả lời sai có trùng một lỗi hay gặp không
+  function mistakeIndex(k: Key, v: string) {
+    return (k.mistakes ?? []).findIndex((m) =>
+      k.type === 'numeric'
+        ? numCands(v).some((c) => near(c, Number(m), Math.max(k.tol ?? 0, 1e-3 * Math.max(1, Math.abs(Number(m))))))
+        : normText(m, k.ic) === normText(v, k.ic),
+    );
+  }
+
+  // ---------- Sơ đồ mermaid: chỉ tải thư viện khi có sơ đồ đang hiện ----------
+  let mermaidLib: Promise<typeof import('mermaid').default> | null = null;
+  async function drawDiagrams(scope: ParentNode) {
+    const nodes = [...scope.querySelectorAll<HTMLElement>('pre.mermaid:not([data-processed])')].filter(
+      (n) => n.getClientRects().length > 0,
+    );
+    if (!nodes.length) return;
+    mermaidLib ??= import('mermaid').then((m) => {
+      m.default.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
+      });
+      return m.default;
+    });
+    try {
+      await (await mermaidLib).run({ nodes, suppressErrors: true });
+    } catch {}
+  }
+
+  // ---------- Lúc đang làm ----------
+  function markChosen(i: number) {
+    const card = cards[i];
+    const v = state.answers[i];
+    card.querySelectorAll<HTMLButtonElement>('.q-opt').forEach((o) => {
+      const on = o.dataset.key === v;
+      ['border-primary', 'bg-primary/10', 'ring-2', 'ring-primary/30', 'font-semibold'].forEach((c) => o.classList.toggle(c, on));
+      o.classList.toggle('border-border', !on);
+      o.classList.toggle('bg-background/60', !on);
+      o.setAttribute('aria-pressed', String(on));
+    });
+    const nav = document.querySelector<HTMLElement>(`[data-nav="${i}"]`);
+    const f = filled(i);
+    nav?.classList.toggle('bg-primary', f);
+    nav?.classList.toggle('border-primary', f);
+    nav?.classList.toggle('text-primary-foreground', f);
+    nav?.classList.toggle('bg-card', !f);
+    nav?.classList.toggle('border-border', !f);
+    nav?.classList.toggle('text-muted-foreground', !f);
+  }
+  function updateDone() {
+    const el = document.querySelector('[data-count="done"]');
+    if (el) el.textContent = String(cards.filter((_, i) => filled(i)).length);
+  }
+
+  cards.forEach((card, i) => {
+    card.querySelectorAll<HTMLButtonElement>('.q-opt').forEach((o) =>
+      o.addEventListener('click', () => {
+        if (state.submitted) return;
+        state.answers[i] = o.dataset.key!;
+        save();
+        markChosen(i);
+        updateDone();
+      }),
+    );
+    const form = card.querySelector<HTMLFormElement>('.q-fill');
+    const field = form?.elements.namedItem('v') as HTMLInputElement | HTMLTextAreaElement | null;
+    if (field) {
+      field.value = state.answers[i] ?? '';
+      field.addEventListener('input', () => {
+        state.answers[i] = field.value;
+        save();
+        markChosen(i);
+        updateDone();
+      });
+    }
+    form?.addEventListener('submit', (e) => e.preventDefault());
+    card.querySelectorAll<HTMLButtonElement>('[data-self]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.self[i] = b.dataset.self as 'right' | 'wrong';
+        finish();
+        cards[i].scrollIntoView({ block: 'start' });
+      }),
+    );
+    card.querySelectorAll<HTMLDetailsElement>('details').forEach((d) => d.addEventListener('toggle', () => d.open && drawDiagrams(d)));
+    markChosen(i);
+  });
+  updateDone();
+
+  // ---------- Sau khi nộp: hiện lời giải từng câu ----------
+  const TAG: Record<Result, [string, string]> = {
+    right: ['Đúng', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'],
+    wrong: ['Sai', 'bg-rose-500/15 text-rose-700 dark:text-rose-300'],
+    blank: ['Bỏ trống', 'bg-muted text-muted-foreground'],
+    self: ['Tự chấm', 'bg-primary-soft text-primary-dark'],
+  };
+  function reveal(i: number, r: Result) {
+    const card = cards[i];
+    const k = keys[i];
+    const v = state.answers[i] ?? '';
+    const verdict = card.querySelector<HTMLElement>('[data-verdict]')!;
+    const tag = card.querySelector<HTMLElement>('.q-tag')!;
+    tag.className = `q-tag ml-2 rounded-md px-2 py-0.5 text-xs font-semibold ${TAG[r][1]}`;
+    tag.textContent = TAG[r][0];
+
+    if (k.type === 'mcq') {
+      card.querySelectorAll<HTMLButtonElement>('.q-opt').forEach((o) => {
+        o.disabled = true;
+        o.classList.remove('hover:border-primary/50', 'border-primary', 'bg-primary/10', 'ring-2', 'ring-primary/30', 'font-semibold', 'border-border', 'bg-background/60');
+        if (o.dataset.key === k.answer) o.classList.add('border-emerald-500', 'bg-emerald-500/10', 'text-ink', 'font-semibold');
+        else if (o.dataset.key === v) o.classList.add('border-rose-500', 'bg-rose-500/10');
+        else o.classList.add('opacity-60');
+      });
+      if (r === 'wrong') card.querySelector(`[data-why="${v}"]`)?.classList.remove('hidden');
+      verdict.textContent =
+        r === 'right' ? `Bạn chọn ${v}, chính xác.` : r === 'blank' ? `Bạn bỏ trống. Đáp án đúng là ${k.answer}.` : `Bạn chọn ${v}. Đáp án đúng là ${k.answer}.`;
+    } else {
+      const field = card.querySelector<HTMLInputElement | HTMLTextAreaElement>('.q-fill [name="v"]');
+      if (field) {
+        field.readOnly = true;
+        if (r === 'right' || r === 'wrong') field.classList.add(r === 'right' ? 'border-emerald-500' : 'border-rose-500');
+        if (isSelf(k) && !v.trim()) field.closest('form')?.classList.add('hidden');
+      }
+      if (r === 'wrong' || r === 'blank') card.querySelector('.q-correct')?.classList.remove('hidden');
+      if (r === 'wrong') {
+        const mi = mistakeIndex(k, v);
+        if (mi >= 0) card.querySelector(`[data-mi="${mi}"]`)?.classList.remove('hidden');
+      }
+      verdict.textContent = isSelf(k)
+        ? r === 'self'
+          ? 'Đối chiếu bài làm mẫu và các ý cần có, rồi tự chấm ở cuối.'
+          : r === 'right'
+            ? 'Bạn tự chấm: Đạt.'
+            : 'Bạn tự chấm: Chưa đạt.'
+        : r === 'right'
+          ? 'Chính xác.'
+          : r === 'blank'
+            ? 'Bạn bỏ trống.'
+            : 'Chưa đúng.';
+    }
+    // Câu sai mở sẵn lời giải chi tiết
+    const more = card.querySelector<HTMLDetailsElement>('.q-more');
+    if (more) more.open = r === 'wrong' || r === 'blank' || r === 'self';
+    card.querySelector('.q-self')?.classList.toggle('hidden', r !== 'self');
+    card.querySelector('.q-result')!.classList.remove('hidden');
+
+    const nav = document.querySelector<HTMLElement>(`[data-nav="${i}"]`);
+    if (nav) {
+      const color =
+        r === 'right'
+          ? 'border-emerald-500 bg-emerald-500/15'
+          : r === 'wrong' || r === 'blank'
+            ? 'border-rose-500 bg-rose-500/15'
+            : 'border-primary/50 bg-primary-soft';
+      nav.className = `nav-cell flex h-7 items-center justify-center rounded-md border text-xs font-semibold text-ink transition-colors hover:border-primary/60 ${color}`;
+    }
+  }
+
+  function finish() {
+    const results = cards.map((_, i) => grade(i));
+    const count = (r: Result) => results.filter((x) => x === r).length;
+    const right = count('right');
+    state.score = { right, total: cards.length };
+    save();
+
+    document.getElementById('paper')!.classList.add('hidden');
+    document.getElementById('groups')!.classList.remove('hidden');
+    document.getElementById('summary')!.classList.remove('hidden');
+    document.getElementById('bar-doing')!.classList.add('hidden');
+    document.getElementById('bar-done')!.classList.remove('hidden');
+    document.querySelectorAll<HTMLElement>('.submit').forEach((b) => (b.hidden = true));
+
+    // Xếp câu vào ba nhóm, giữ thứ tự câu trong đề
+    const box = (g: string) => document.querySelector<HTMLElement>(`[data-group="${g}"]`)!;
+    results.forEach((r, i) => {
+      reveal(i, r);
+      box(r === 'right' ? 'right' : r === 'self' ? 'self' : 'wrong').append(cards[i]);
+    });
+    const groupSize = { wrong: count('wrong') + count('blank'), self: count('self'), right };
+    Object.entries(groupSize).forEach(([g, n]) => {
+      document.querySelector(`[data-gcount="${g}"]`)!.textContent = String(n);
+      document.getElementById(`g-${g}`)!.classList.toggle('hidden', n === 0);
+      (document.querySelector(`[data-jump="${g}"]`) as HTMLElement).hidden = n === 0;
+    });
+
+    // Tổng điểm, thang 10 theo số câu đúng
+    const set = (name: string, text: string) => {
+      const el = document.querySelector(`[data-sum="${name}"]`);
+      if (el) el.textContent = text;
+    };
+    set('score', ((right / cards.length) * 10).toLocaleString('vi-VN', { maximumFractionDigits: 1 }));
+    set('right', String(right));
+    set('wrong', String(count('wrong')));
+    set('blank', String(count('blank')));
+    set('self', String(count('self')));
+    document.querySelector('[data-sum="self-wrap"]')!.classList.toggle('hidden', !count('self'));
+    document.querySelector('[data-count="right"]')!.textContent = String(right);
+
+    // Kết quả theo từng phần
+    const rows = data.sections.map((name, s) => {
+      const idx = keys.map((k, i) => (k.sec === s ? i : -1)).filter((i) => i >= 0);
+      const ok = idx.filter((i) => results[i] === 'right').length;
+      const pct = Math.round((ok / idx.length) * 100);
+      return `<tr class="border-t border-border"><td class="py-2 pr-4 text-ink">${name}</td><td class="w-40 py-2 pr-4"><div class="h-2 rounded-full bg-muted"><div class="h-2 rounded-full bg-primary" style="width:${pct}%"></div></div></td><td class="w-20 py-2 text-right font-semibold text-ink">${ok}/${idx.length}</td></tr>`;
+    });
+    document.querySelector('[data-sum="sections"]')!.innerHTML = rows.join('');
+    drawDiagrams(document);
+  }
+
+  function submit() {
+    const blank = cards.filter((_, i) => !isSelf(keys[i]) && !filled(i)).length;
+    const msg = blank
+      ? `Còn ${blank} câu chưa làm, sẽ tính là sai. Nộp bài luôn?`
+      : 'Nộp bài? Sau khi nộp sẽ không sửa được đáp án.';
+    if (!confirm(msg)) return;
+    state.submitted = true;
+    finish();
+    document.getElementById('summary')!.scrollIntoView({ block: 'start' });
+  }
+  document.querySelectorAll('.submit').forEach((b) => b.addEventListener('click', submit));
+
+  if (state.submitted) finish();
+  else drawDiagrams(document);
+
+  document.getElementById('reset')!.addEventListener('click', () => {
+    if (!Object.keys(state.answers).length && !state.submitted) return;
+    if (!confirm('Xóa hết bài đã làm của đề này để làm lại từ đầu?')) return;
+    try {
+      localStorage.removeItem(STORE);
+    } catch {}
+    location.reload();
+  });
+</script>

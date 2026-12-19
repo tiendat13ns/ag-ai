@@ -17,6 +17,14 @@ npm run build     # xuất ra dist/
 3. Ảnh để trong `public/images/<bai>/`, chèn bằng `<Figure>` kèm chú thích và nguồn.
 4. Câu hỏi tự kiểm tra: thêm vào `src/data/quiz.ts`, rồi chèn `<Check id="..." />`.
 
+## Luyện đề
+
+Trang `/luyen-de` (danh sách) và `/luyen-de/<mã đề>` (làm bài). Đề lấy từ [hieubui2409/ai20k-exam-prep](https://github.com/hieubui2409/ai20k-exam-prep), lưu ở `src/data/de/ai20k.json`; kiểu dữ liệu và nhóm đề ở `src/data/exams.ts`. Nội dung đề là Markdown có công thức `$...$`, được `src/lib/md.ts` chuyển sang HTML lúc build (KaTeX vẽ công thức, mermaid vẽ sơ đồ trên trình duyệt). Bài đang làm lưu trong localStorage, khóa `onthi-de-<mã đề>`.
+
+Cách làm bài: chọn hoặc điền đáp án cho mọi câu (sửa thoải mái), bấm "Nộp bài". Sau khi nộp trang hiện điểm thang 10, kết quả từng phần, rồi xếp câu thành ba nhóm: câu sai (gồm câu bỏ trống, lời giải chi tiết mở sẵn), câu tự luận cần tự chấm (bấm Đạt hoặc Chưa đạt), câu đúng. Câu nào cũng phải có trường `long` (lời giải chi tiết, câu khó có bảng hoặc hình minh họa).
+
+Ba đề ôn tập (`OT1`–`OT3`, 60 câu mỗi đề) ở `src/data/de/on-tap.json`, chỉ gồm nội dung bài A, C, D, E1–E2 (bỏ lập trình). Mỗi đề có 15 câu Toán, 15 câu AI, 18 câu an toàn và lập luận, 12 câu Machine Learning; 108 câu lấy từ ngân hàng đề trên (bỏ các câu về luật như EU AI Act, GDPR), 72 câu tự soạn (mã `OT-xx`).
+
 ## Thành phần dùng trong bài
 
 | Thành phần | Dùng để |
